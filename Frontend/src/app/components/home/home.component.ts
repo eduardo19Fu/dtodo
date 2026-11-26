@@ -6,12 +6,13 @@ import { IndicadoresMesDto, VentaVendedorDto } from '../../dtos/indicadores-dto'
 import { PedidoDto, EstadoPedido, etiquetaEtapa } from '../../dtos/pedido-dto';
 import { ProductoDto } from '../../dtos/productoDto';
 import { AuthService } from '../../services/auth.service';
-import { CobranzaService } from '../../services/cobranza.service';
 import { DespachoBodegaService } from '../../services/despacho-bodega.service';
 import { IndicadoresService } from '../../services/indicadores.service';
 import { PedidoService } from '../../services/pedido.service';
 import { ProductoService } from '../../services/producto.service';
 import { crearGraficaEntregas, GraficaEntregas, PuntoEntrega } from './home-charts';
+import { DashboardInventario, DashboardPersonal, ResumenDocumentos } from '../../dtos/dashboard-dto';
+import { DashboardService } from '../../services/dashboard.service';
 
 interface ResumenCartera {
   total: number;
@@ -58,9 +59,13 @@ export class HomeComponent implements OnInit, OnDestroy {
   mes = this.hoy.getMonth() + 1;
   fechaConsulta: Date;
   indicadores: IndicadoresMesDto = null;
+  personal: DashboardPersonal = null;
+  inventarioResumen: DashboardInventario = null;
+  graficaPersonal: GraficaEntregas = null;
+  tipoActividad: 'ventas' | 'proformas' = 'proformas';
   cartera: ResumenCartera = null;
   pedidos: PedidoDto[] = [];
-  productos: ProductoDto[] = [];
+  productos: Array<ProductoDto & { stockMinimo?: number }> = [];
   totalProductos = 0;
   despachosPendientes: number = null;
   cargando: { [seccion: string]: boolean } = {};
@@ -82,9 +87,9 @@ export class HomeComponent implements OnInit, OnDestroy {
     public auth: AuthService,
     private indicadoresService: IndicadoresService,
     private pedidoService: PedidoService,
-    private cobranzaService: CobranzaService,
     private despachoService: DespachoBodegaService,
-    private productoService: ProductoService
+    private productoService: ProductoService,
+    private dashboardService: DashboardService
   ) { }
 
   ngOnInit(): void {
@@ -97,8 +102,30 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   get esAdmin(): boolean { return this.auth.hasRole('ROLE_ADMIN'); }
   get puedeVerPedidos(): boolean { return this.tieneRol(['ROLE_ADMIN', 'ROLE_BODEGA', 'ROLE_VENDEDOR', 'ROLE_REPARTIDOR']); }
-  get puedeVerCartera(): boolean { return this.tieneRol(['ROLE_ADMIN', 'ROLE_COBRADOR']); }
-  get puedeVerInventario(): boolean { return this.tieneRol(['ROLE_ADMIN', 'ROLE_INVENTARIO', 'ROLE_COBRADOR', 'ROLE_VENDEDOR']); }
+  get puedeVerCartera(): boolean { return this.esAdmin; }
+  get puedeCrearVenta(): boolean { return this.tieneRol(['ROLE_ADMIN', 'ROLE_COBRADOR']); }
+  get puedeVerInventario(): boolean { return this.tieneRol(['ROLE_ADMIN', 'ROLE_INVENTARIO']); }
+  get puedeVerPersonal(): boolean { return !this.esAdmin && this.tieneRol(['ROLE_COBRADOR', 'ROLE_VENDEDOR']); }
+  get puedeVerVentasPropias(): boolean { return this.auth.hasRole('ROLE_COBRADOR'); }
+  get puedeCambiarPeriodo(): boolean { return this.esAdmin || this.puedeVerPersonal; }
+  get esRepartidorAcotado(): boolean {
+    return this.auth.hasRole('ROLE_REPARTIDOR') && !this.tieneRol([
+      'ROLE_ADMIN', 'ROLE_BODEGA', 'ROLE_VENDEDOR', 'ROLE_COBRADOR', 'ROLE_INVENTARIO'
+    ]);
+  }
+  get tituloDashboard(): string {
+    if (this.esAdmin) { return 'Resumen del negocio'; }
+    if (this.puedeVerPersonal) { return 'Mi actividad comercial'; }
+    if (this.puedeVerBodega) { return 'Operación de bodega'; }
+    if (this.puedeVerInventario) { return 'Inventario de sucursal'; }
+    if (this.puedeVerPedidos) { return 'Mis entregas'; }
+    return 'Inicio';
+  }
+  get alcancePedidos(): string {
+    if (this.esRepartidorAcotado) { return 'Solo pedidos asignados a tu usuario'; }
+    return this.auth.hasRole('ROLE_VENDEDOR') && !this.tieneRol(['ROLE_ADMIN', 'ROLE_COBRADOR', 'ROLE_INVENTARIO'])
+      ? 'Solo pedidos creados por tu usuario' : 'Pedidos pendientes · situación actual';
+  }
   get puedeVerBodega(): boolean { return this.tieneRol(['ROLE_ADMIN', 'ROLE_BODEGA']); }
   get actualizando(): boolean { return Object.keys(this.cargando).some(clave => this.cargando[clave]); }
   get accesosVisibles(): AccesoInicio[] { return this.accesos.filter(acceso => this.tieneRol(acceso.roles)); }
@@ -120,9 +147,8 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.fechaConsulta = this.hoy;
     if (this.esAdmin) {
       this.cargarComercial();
-    } else if (this.puedeVerCartera) {
-      this.cartera = null;
-      this.consultar('cartera', this.cobranzaService.cuentasPorCobrar(), datos => this.cartera = datos);
+    } else if (this.puedeVerPersonal) {
+      this.cargarPersonal();
     }
     if (this.puedeVerPedidos) {
       this.pedidos = [];
@@ -134,23 +160,75 @@ export class HomeComponent implements OnInit, OnDestroy {
       this.despachosPendientes = null;
       this.consultar('bodega', this.despachoService.getTotalPendientes(), total => this.despachosPendientes = total);
     }
-    if (this.puedeVerInventario) {
+    if (this.esAdmin) {
       this.productos = [];
       this.consultar('inventario', this.productoService.getProductosDtoPaginados(0, 5, 'stock', 'asc'), pagina => {
         this.productos = pagina.content;
         this.totalProductos = pagina.totalElements;
       });
+    } else if (this.puedeVerInventario) {
+      this.inventarioResumen = null;
+      this.productos = [];
+      this.consultar('inventario', this.dashboardService.inventario(), datos => {
+        this.inventarioResumen = datos;
+        this.totalProductos = datos.productos;
+        this.productos = datos.menorExistencia.map(p => ({ codProducto: p.codProducto, nombre: p.nombreProducto,
+          stock: p.stock, stockMinimo: p.stockMinimo } as ProductoDto & { stockMinimo?: number }));
+      });
     }
   }
 
   cambiarMes(delta: number): void {
-    if (!this.esAdmin || this.actualizando || (delta < 0 && !this.puedeRetroceder) || (delta > 0 && this.esMesActual)) {
+    if (!this.puedeCambiarPeriodo || this.actualizando || Math.abs(delta) !== 1
+      || (delta < 0 && !this.puedeRetroceder) || (delta > 0 && this.esMesActual)) {
       return;
     }
     const fecha = new Date(this.anio, this.mes - 1 + delta, 1);
     this.anio = fecha.getFullYear();
     this.mes = fecha.getMonth() + 1;
-    this.cargarComercial();
+    if (this.esAdmin) { this.cargarComercial(); } else { this.cargarPersonal(); }
+  }
+
+  get resumenActividad(): ResumenDocumentos | null { return this.personal?.[this.tipoActividad] || null; }
+
+  get documentosPersonales(): Array<{ titulo: string; ruta: string; resumen: ResumenDocumentos }> {
+    if (!this.personal) { return []; }
+    const documentos = [{ titulo: 'Mis proformas recientes', ruta: '/proformas/index', resumen: this.personal.proformas }];
+    if (this.puedeVerVentasPropias && this.personal.ventas) {
+      documentos.unshift({ titulo: 'Mis ventas recientes', ruta: '/facturas/index', resumen: this.personal.ventas });
+    }
+    return documentos;
+  }
+
+  get unidadesPendientes(): number { return this.pedidos.reduce((total, pedido) => total + (pedido.unidades || 0), 0); }
+
+  cambiarActividad(tipo: 'ventas' | 'proformas'): void {
+    if (tipo === 'ventas' && !this.puedeVerVentasPropias) { return; }
+    this.tipoActividad = tipo;
+    this.construirGraficaPersonal();
+  }
+
+  private cargarPersonal(): void {
+    this.personal = null;
+    this.graficaPersonal = null;
+    this.consultar('personal', this.dashboardService.personal(this.anio, this.mes), datos => {
+      this.personal = datos;
+      if (!datos.ventas) { this.tipoActividad = 'proformas'; }
+      this.construirGraficaPersonal();
+    });
+  }
+
+  private construirGraficaPersonal(): void {
+    const resumen = this.resumenActividad;
+    if (!resumen) { this.graficaPersonal = null; return; }
+    const dias = this.esMesActual ? this.hoy.getDate() : new Date(this.anio, this.mes, 0).getDate();
+    this.graficaPersonal = crearGraficaEntregas(Array.from({ length: dias }, (_, indice) => {
+      const dia = indice + 1;
+      const actividad = resumen.actividad.find(a => a.dia === dia);
+      return { fecha: `${this.anio}-${String(this.mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`,
+        importe: actividad ? actividad.cantidad : 0 };
+    }), false);
+    this.graficaPersonal.marcas = this.graficaPersonal.marcas.filter(marca => Number.isInteger(marca.valor));
   }
 
   get vendedores(): VentaVendedorDto[] {

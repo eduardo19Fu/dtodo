@@ -160,6 +160,18 @@ dt { font-weight: 400; }
 .inline-error { padding: 0 22px 16px; margin: 0; font-size: 12px; color: #a63f38; }
 .empty-message { color: #718198; font-size: 13px; padding: 24px 22px; margin: 0; }
 .section-note { font-size: 11px; color: #718198; margin: 0; padding: 12px 22px; border-top: 1px solid #edf1f5; }
+.scope-note { color: #52647a; font-size: 13px; margin: 0 0 16px; }
+.scope-note i { color: var(--app-accent); margin-right: 6px; }
+.personal-summary { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.personal-activity, .personal-documents, .stock-overview { margin-bottom: 24px; }
+.personal-activity .section-heading { flex-wrap: wrap; }
+.personal-documents { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 450px), 1fr)); gap: 20px; }
+.personal-documents .section-heading { margin-bottom: 0; }
+.personal-table { min-width: 480px; }
+.personal-point { fill: var(--app-accent); stroke: #fff; stroke-width: 1.5; }
+.stock-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 0 22px; }
+.stock-summary dt { color: #52647a; font-size: 13px; }
+.stock-summary dd { font-size: 28px; font-weight: 600; margin: 6px 0; }
 @media (max-width: 1199.98px) {
   .evolution-panel { grid-column: span 12; }
   .portfolio-panel, .ranking-panel { grid-column: span 6; }
@@ -194,6 +206,8 @@ dt { font-weight: 400; }
   .quick-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 575.98px) {
+  .personal-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stock-summary { grid-template-columns: minmax(0, 1fr); }
   .home-dashboard { padding: 20px 14px 32px; }
   .home-heading h1 { font-size: 24px; }
   .home-heading p { font-size: 12px; line-height: 1.6; }

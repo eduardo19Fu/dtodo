@@ -21,6 +21,12 @@ import java.util.Optional;
 
 public interface IProformaRepository extends JpaRepository<Proforma, Long> {
 
+    @Query("select new xyz.pangosoft.dtodo.dto.ActividadDashboardDto(day(p.fechaEmision), count(p), sum(p.total)) " +
+            "from Proforma p where p.usuario.idUsuario = :idUsuario and p.fechaEmision >= :desde and p.fechaEmision < :hasta " +
+            "and p.estado.estado <> 'ANULADO' group by day(p.fechaEmision) order by day(p.fechaEmision)")
+    List<xyz.pangosoft.dtodo.dto.ActividadDashboardDto> actividadDashboard(@Param("idUsuario") Integer idUsuario,
+            @Param("desde") Date desde, @Param("hasta") Date hasta);
+
     /** Todos los pedidos mayoristas vigentes (no anulados), del más antiguo al más reciente. */
     @Query("select p from Proforma p where p.tipoProforma = xyz.pangosoft.dtodo.model.enums.TipoProformaEnum.MAYORISTA "
             + "and p.estadoPedido is not null and p.estado.estado <> 'ANULADO' order by p.idProforma")

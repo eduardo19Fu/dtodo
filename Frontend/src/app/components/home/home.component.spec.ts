@@ -12,6 +12,7 @@ import { IndicadoresService } from '../../services/indicadores.service';
 import { PedidoService } from '../../services/pedido.service';
 import { ProductoService } from '../../services/producto.service';
 import { HomeComponent } from './home.component';
+import { DashboardService } from '../../services/dashboard.service';
 
 const indicadores: IndicadoresMesDto = {
   anio: 2026, mes: 11, desde: '2026-11-01', hasta: '2026-11-30', vendedores: [],
@@ -29,8 +30,16 @@ function crear(roles: string[] = ['ROLE_ADMIN']) {
   const inventario: any = { getProductosDtoPaginados: jasmine.createSpy('inventario').and.returnValue(of({
     content: [{ codProducto: 'P01', nombre: 'Producto de prueba', stock: 0, tipoProducto: 'General' }], totalElements: 100
   })) };
-  return { component: new HomeComponent(auth, comercial, pedidos, cartera, bodega, inventario),
-    auth, comercial, pedidos, cartera, bodega, inventario };
+  const documentos = { cantidad: 2, total: 250, actividad: [{ dia: 2, cantidad: 2, total: 250 }],
+    recientes: [{ id: 1, numero: 'MIO-1', fecha: '2026-11-02', cliente: 'Mi cliente', estado: 'ACTIVO', total: 250 }] };
+  const dashboard: any = {
+    personal: jasmine.createSpy('personal').and.returnValue(of({ anio: 2026, mes: 11,
+      ventas: roles.includes('ROLE_COBRADOR') ? documentos : null, proformas: documentos })),
+    inventario: jasmine.createSpy('resumenInventario').and.returnValue(of({ productos: 20, sinExistencia: 3,
+      bajoMinimo: 2, menorExistencia: [{ codProducto: 'P01', nombreProducto: 'Producto de prueba', stock: 0 }] }))
+  };
+  return { component: new HomeComponent(auth, comercial, pedidos, bodega, inventario, dashboard),
+    auth, comercial, pedidos, cartera, bodega, inventario, dashboard };
 }
 
 describe('Dashboard de inicio', () => {
@@ -46,11 +55,11 @@ describe('Dashboard de inicio', () => {
   });
 
   [
-    { rol: 'ROLE_BODEGA', pedidos: true, inventario: false, bodega: true, cartera: false },
-    { rol: 'ROLE_REPARTIDOR', pedidos: true, inventario: false, bodega: false, cartera: false },
-    { rol: 'ROLE_VENDEDOR', pedidos: true, inventario: true, bodega: false, cartera: false },
-    { rol: 'ROLE_INVENTARIO', pedidos: false, inventario: true, bodega: false, cartera: false },
-    { rol: 'ROLE_COBRADOR', pedidos: false, inventario: true, bodega: false, cartera: true }
+    { rol: 'ROLE_BODEGA', pedidos: true, inventario: false, bodega: true, personal: false, stock: false },
+    { rol: 'ROLE_REPARTIDOR', pedidos: true, inventario: false, bodega: false, personal: false, stock: false },
+    { rol: 'ROLE_VENDEDOR', pedidos: true, inventario: false, bodega: false, personal: true, stock: false },
+    { rol: 'ROLE_INVENTARIO', pedidos: false, inventario: false, bodega: false, personal: false, stock: true },
+    { rol: 'ROLE_COBRADOR', pedidos: false, inventario: false, bodega: false, personal: true, stock: false }
   ].forEach(perfil => {
     it(`consulta únicamente las fuentes permitidas a ${perfil.rol}`, () => {
       const caso = crear([perfil.rol]);
@@ -59,7 +68,9 @@ describe('Dashboard de inicio', () => {
       expect(caso.pedidos.listar.calls.any()).toBe(perfil.pedidos);
       expect(caso.inventario.getProductosDtoPaginados.calls.any()).toBe(perfil.inventario);
       expect(caso.bodega.getTotalPendientes.calls.any()).toBe(perfil.bodega);
-      expect(caso.cartera.cuentasPorCobrar.calls.any()).toBe(perfil.cartera);
+      expect(caso.cartera.cuentasPorCobrar).not.toHaveBeenCalled();
+      expect(caso.dashboard.personal.calls.any()).toBe(!!perfil.personal);
+      expect(caso.dashboard.inventario.calls.any()).toBe(!!perfil.stock);
       if (perfil.rol === 'ROLE_REPARTIDOR') {
         expect(caso.component.accesosVisibles.map(acceso => acceso.ruta)).toEqual(['/pedidos/index']);
       }
@@ -76,6 +87,57 @@ describe('Dashboard de inicio', () => {
     expect(caso.component.despachosPendientes).toBeNull();
     expect(caso.component.productos.length).toBe(1);
     expect(caso.component.actualizando).toBeFalse();
+  });
+
+  it('el cobrador consulta su actividad sin recibir cartera global, inventario ni indicadores del administrador', () => {
+    const caso = crear(['ROLE_COBRADOR']);
+    caso.component.ngOnInit();
+    expect(caso.dashboard.personal).toHaveBeenCalledWith(caso.component.anio, caso.component.mes);
+    expect(caso.component.personal.ventas.total).toBe(250);
+    expect(caso.component.puedeVerCartera).toBeFalse();
+    expect(caso.component.puedeVerInventario).toBeFalse();
+    expect(caso.component.documentosPersonales.length).toBe(2);
+    caso.component.cambiarActividad('ventas');
+    expect(caso.component.graficaPersonal.puntos[1].valor).toBe(2);
+    expect(caso.component.graficaPersonal.marcas.every(marca => Number.isInteger(marca.valor))).toBeTrue();
+    const anterior = caso.component.mes === 1 ? 12 : caso.component.mes - 1;
+    caso.component.cambiarMes(-1);
+    expect(caso.component.mes).toBe(anterior);
+    expect(caso.dashboard.personal).toHaveBeenCalledTimes(2);
+  });
+
+  it('el vendedor nunca recibe ni habilita la gráfica de facturas', () => {
+    const caso = crear(['ROLE_VENDEDOR']);
+    caso.component.ngOnInit();
+    caso.component.cambiarActividad('ventas');
+    expect(caso.component.tipoActividad).toBe('proformas');
+    expect(caso.component.documentosPersonales.map(d => d.ruta)).toEqual(['/proformas/index']);
+    expect(caso.component.alcancePedidos).toContain('creados por tu usuario');
+  });
+
+  it('combina únicamente los paneles autorizados cuando el usuario tiene varios roles', () => {
+    const caso = crear(['ROLE_COBRADOR', 'ROLE_INVENTARIO', 'ROLE_REPARTIDOR']);
+    caso.component.ngOnInit();
+    expect(caso.dashboard.personal).toHaveBeenCalled();
+    expect(caso.dashboard.inventario).toHaveBeenCalled();
+    expect(caso.comercial.mes).not.toHaveBeenCalled();
+    expect(caso.bodega.getTotalPendientes).not.toHaveBeenCalled();
+    expect(caso.component.esRepartidorAcotado).toBeFalse();
+  });
+
+  it('un rol desconocido no consulta fuentes y una falla personal nunca conserva cifras anteriores', () => {
+    const vacio = crear(['ROLE_OTRO']);
+    vacio.component.ngOnInit();
+    expect(vacio.dashboard.personal).not.toHaveBeenCalled();
+    expect(vacio.dashboard.inventario).not.toHaveBeenCalled();
+    expect(vacio.inventario.getProductosDtoPaginados).not.toHaveBeenCalled();
+    const caso = crear(['ROLE_COBRADOR']);
+    caso.component.ngOnInit();
+    caso.dashboard.personal.and.returnValue(throwError({ status: 403 }));
+    caso.component.actualizar();
+    expect(caso.component.personal).toBeNull();
+    expect(caso.component.graficaPersonal).toBeNull();
+    expect(caso.component.errores.personal).toBeTrue();
   });
 
   it('prioriza fechas antiguas y cuenta autorizaciones una sola vez por pedido', () => {
@@ -154,7 +216,8 @@ describe('Vista del dashboard', () => {
       providers: [
         { provide: AuthService, useValue: caso.auth }, { provide: IndicadoresService, useValue: caso.comercial },
         { provide: PedidoService, useValue: caso.pedidos }, { provide: CobranzaService, useValue: caso.cartera },
-        { provide: DespachoBodegaService, useValue: caso.bodega }, { provide: ProductoService, useValue: caso.inventario }
+        { provide: DespachoBodegaService, useValue: caso.bodega }, { provide: ProductoService, useValue: caso.inventario },
+        { provide: DashboardService, useValue: caso.dashboard }
       ]
     }).compileComponents();
     fixture = TestBed.createComponent(HomeComponent);
@@ -192,6 +255,40 @@ describe('Vista del dashboard', () => {
       root.querySelectorAll('.dashboard-section').forEach((section: HTMLElement) => {
         expect(section.getBoundingClientRect().width).toBeLessThanOrEqual(page.getBoundingClientRect().width);
       });
+    });
+  });
+});
+
+describe('Paneles visibles según el rol', () => {
+  [
+    { rol: 'ROLE_COBRADOR', personal: true, ventas: true, pedidos: false, stock: false },
+    { rol: 'ROLE_VENDEDOR', personal: true, ventas: false, pedidos: true, stock: false },
+    { rol: 'ROLE_BODEGA', personal: false, ventas: false, pedidos: true, stock: false },
+    { rol: 'ROLE_REPARTIDOR', personal: false, ventas: false, pedidos: true, stock: false },
+    { rol: 'ROLE_INVENTARIO', personal: false, ventas: false, pedidos: false, stock: true }
+  ].forEach(perfil => {
+    it(`muestra solo la información autorizada para ${perfil.rol}`, async () => {
+      const caso = crear([perfil.rol]);
+      await TestBed.configureTestingModule({
+        imports: [CommonModule, RouterTestingModule], declarations: [HomeComponent],
+        providers: [
+          { provide: AuthService, useValue: caso.auth }, { provide: IndicadoresService, useValue: caso.comercial },
+          { provide: PedidoService, useValue: caso.pedidos }, { provide: DespachoBodegaService, useValue: caso.bodega },
+          { provide: ProductoService, useValue: caso.inventario }, { provide: DashboardService, useValue: caso.dashboard }
+        ]
+      }).compileComponents();
+      const fixture = TestBed.createComponent(HomeComponent);
+      fixture.detectChanges();
+      const root: HTMLElement = fixture.nativeElement;
+      expect(!!root.querySelector('.personal-dashboard')).toBe(perfil.personal);
+      expect(!!root.querySelector('.orders-section')).toBe(perfil.pedidos);
+      expect(!!root.querySelector('.stock-overview')).toBe(perfil.stock);
+      expect(root.querySelector('.portfolio-panel')).toBeNull();
+      expect(root.querySelector('.ranking-panel')).toBeNull();
+      expect(root.textContent.includes('Mi total facturado')).toBe(perfil.ventas);
+      if (perfil.personal) { expect(root.textContent).toContain('Mis proformas'); }
+      if (perfil.rol === 'ROLE_REPARTIDOR') { expect(root.textContent).toContain('Solo pedidos asignados'); }
+      fixture.destroy();
     });
   });
 });

@@ -1,6 +1,6 @@
 <section class="home-dashboard" aria-labelledby="home-title">
   <header class="home-heading">
-    <div><h1 id="home-title">Resumen del negocio</h1>
+    <div><h1 id="home-title">{{tituloDashboard}}</h1>
       <p><i class="fas fa-store" aria-hidden="true"></i> {{auth.usuario?.sucursal?.nombre || 'Dtodo'}}
         <span class="heading-separator">·</span>{{etiquetaFecha}}</p></div>
     <div class="home-tools"><span *ngIf="fechaConsulta">Consulta {{fechaConsulta | date:'HH:mm'}}</span>
@@ -12,10 +12,10 @@
 
   <div class="dashboard-toolbar">
     <nav class="quick-actions" aria-label="Accesos de trabajo">
-      <a *ngIf="puedeVerCartera" class="btn listing-page-action quick-primary" routerLink="/facturas/create"><i class="fas fa-plus" aria-hidden="true"></i> Nueva venta</a>
+      <a *ngIf="puedeCrearVenta" class="btn listing-page-action quick-primary" routerLink="/facturas/create"><i class="fas fa-plus" aria-hidden="true"></i> Nueva venta</a>
       <a *ngFor="let acceso of accesosVisibles" class="btn listing-page-action" [ngClass]="acceso.clase" [routerLink]="acceso.ruta"><i class="fas" [ngClass]="acceso.icono" aria-hidden="true"></i>{{acceso.titulo}}</a>
     </nav>
-    <div class="period-control" *ngIf="esAdmin"><span>Período comercial</span>
+    <div class="period-control" *ngIf="puedeCambiarPeriodo"><span>Período comercial</span>
       <div class="month-selector" role="group" aria-label="Período de ventas">
         <button type="button" (click)="cambiarMes(-1)" [disabled]="actualizando || !puedeRetroceder" aria-label="Mes anterior"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
         <span>{{etiquetaMes}}</span>
@@ -23,6 +23,94 @@
       </div>
     </div>
   </div>
+
+  <section class="personal-dashboard" *ngIf="puedeVerPersonal" aria-label="Actividad de tu usuario">
+    <p class="scope-note"><i class="fas fa-user" aria-hidden="true"></i> Tus documentos de {{etiquetaMes}}.
+      Las cifras excluyen documentos anulados.</p>
+    <p class="section-state" *ngIf="cargando.personal" role="status">Consultando tu actividad...</p>
+    <div class="section-state load-error" *ngIf="errores.personal" role="alert">
+      <p>No pudimos consultar tu actividad.</p><button type="button" (click)="actualizar()" [disabled]="actualizando">Reintentar</button>
+    </div>
+    <ng-container *ngIf="personal">
+      <dl class="business-summary personal-summary" aria-label="Resumen de tus documentos">
+        <ng-container *ngIf="puedeVerVentasPropias && personal.ventas">
+          <div><dt>Mis ventas</dt><dd>{{personal.ventas.cantidad | number}}</dd><span>Facturas del mes</span></div>
+          <div><dt>Mi total facturado</dt><dd>{{personal.ventas.total | currency:'GTQ':'symbol-narrow':'1.2-2'}}</dd>
+            <span>Antes de notas de crédito</span></div>
+        </ng-container>
+        <div><dt>Mis proformas</dt><dd>{{personal.proformas.cantidad | number}}</dd><span>Documentos creados por ti</span></div>
+        <div><dt>Importe de mis proformas</dt><dd>{{personal.proformas.total | currency:'GTQ':'symbol-narrow':'1.2-2'}}</dd>
+          <span>Cotizado; no equivale a una venta</span></div>
+      </dl>
+      <section class="dashboard-section personal-activity" aria-labelledby="personal-activity-title">
+        <header class="section-heading"><div><h2 id="personal-activity-title"><i class="fas fa-chart-line" aria-hidden="true"></i>
+          Mi actividad diaria</h2><p>Cantidad de documentos emitidos por tu usuario</p></div>
+          <div class="chart-switch" role="group" aria-label="Documento de la gráfica">
+            <button *ngIf="puedeVerVentasPropias && personal.ventas" type="button" [class.active]="tipoActividad === 'ventas'"
+              [attr.aria-pressed]="tipoActividad === 'ventas'" (click)="cambiarActividad('ventas')">Mis ventas</button>
+            <button type="button" [class.active]="tipoActividad === 'proformas'" [attr.aria-pressed]="tipoActividad === 'proformas'"
+              (click)="cambiarActividad('proformas')">Mis proformas</button>
+          </div>
+        </header>
+        <div class="area-chart" *ngIf="graficaPersonal">
+          <svg viewBox="0 0 760 270" role="img" aria-labelledby="personal-chart-title">
+            <title id="personal-chart-title">{{tipoActividad === 'ventas' ? 'Mis ventas' : 'Mis proformas'}} por día de {{etiquetaMes}}</title>
+            <g *ngFor="let marca of graficaPersonal.marcas"><line x1="58" x2="740" [attr.y1]="marca.y" [attr.y2]="marca.y"
+              class="chart-gridline"></line><text x="46" [attr.y]="marca.y + 4" text-anchor="end" class="axis-label">{{marca.valor | number:'1.0-1'}}</text></g>
+            <path [attr.d]="graficaPersonal.area" class="area-fill"></path><path [attr.d]="graficaPersonal.linea" class="series-line"></path>
+            <g *ngFor="let punto of graficaPersonal.etiquetas"><text [attr.x]="punto.x" y="256" text-anchor="middle"
+              class="axis-label">{{punto.fecha | date:'dd'}}</text></g>
+            <circle *ngFor="let punto of graficaPersonal.puntos" [attr.cx]="punto.x" [attr.cy]="punto.y" r="4" class="personal-point">
+              <title>{{punto.fecha | date:'dd/MM'}}: {{punto.valor}} documentos</title></circle>
+          </svg>
+        </div>
+        <p class="chart-note">{{resumenActividad?.cantidad ? 'Cada punto representa los documentos de ese día.' :
+          'Todavía no tienes documentos vigentes de este tipo en el mes seleccionado.'}}</p>
+      </section>
+      <div class="personal-documents">
+        <section class="dashboard-section" *ngFor="let bloque of documentosPersonales" [attr.aria-label]="bloque.titulo">
+          <header class="section-heading"><div><h2>{{bloque.titulo}}</h2><p>Últimos 5 documentos del mes; incluye anulados</p></div>
+            <a class="section-link" [routerLink]="bloque.ruta">Ver listado</a></header>
+          <div class="dashboard-table-scroll" *ngIf="bloque.resumen.recientes.length; else sinDocumentosPersonales">
+            <table class="dashboard-table personal-table"><thead><tr><th scope="col">Documento / cliente</th><th scope="col">Fecha</th>
+              <th scope="col">Estado</th><th scope="col" class="numeric">Importe</th></tr></thead>
+              <tbody><tr *ngFor="let doc of bloque.resumen.recientes"><td>{{doc.numero}}<span class="secondary-text">{{doc.cliente}}</span></td>
+                <td>{{doc.fecha | date:'dd/MM/yyyy'}}</td><td>{{doc.estado}}</td><td class="numeric">{{doc.total | currency:'GTQ':'symbol-narrow':'1.2-2'}}</td></tr></tbody>
+            </table>
+          </div>
+          <ng-template #sinDocumentosPersonales><p class="empty-message">No tienes documentos de este tipo en este mes.</p></ng-template>
+        </section>
+      </div>
+    </ng-container>
+  </section>
+
+  <dl class="business-summary" *ngIf="!esAdmin && puedeVerPedidos" aria-label="Resumen de los pedidos a tu alcance">
+    <div><dt>{{esRepartidorAcotado ? 'Mis pedidos asignados' : 'Pedidos por entregar'}}</dt>
+      <dd>{{cargando.pedidos || errores.pedidos ? '—' : pedidos.length}}</dd><span>{{alcancePedidos}}</span></div>
+    <div><dt>Entrega estimada hoy</dt><dd>{{cargando.pedidos || errores.pedidos ? '—' : pedidosParaHoy}}</dd><span>Pedidos pendientes</span></div>
+    <div><dt>Entregas atrasadas</dt><dd class="overdue">{{cargando.pedidos || errores.pedidos ? '—' : pedidosAtrasados}}</dd>
+      <span>Según la fecha estimada</span></div>
+    <div *ngIf="puedeVerBodega"><dt>Despachos por aprobar</dt><dd>{{despachosPendientes === null ? '—' : despachosPendientes}}</dd>
+      <span>Pendientes de aprobación del administrador</span></div>
+    <div *ngIf="!puedeVerBodega"><dt>Unidades en pedidos</dt><dd>{{cargando.pedidos || errores.pedidos ? '—' : unidadesPendientes}}</dd>
+      <span>Incluye unidades ya entregadas parcialmente</span></div>
+  </dl>
+
+  <section class="dashboard-section stock-overview" *ngIf="!esAdmin && puedeVerInventario" aria-labelledby="stock-overview-title">
+    <header class="section-heading"><div><h2 id="stock-overview-title"><i class="fas fa-boxes" aria-hidden="true"></i>
+      Estado del inventario</h2><p>Existencias actuales de tu sucursal</p></div></header>
+    <p class="section-state" *ngIf="cargando.inventario" role="status">Consultando existencias...</p>
+    <p class="section-state load-error" *ngIf="errores.inventario" role="alert">No pudimos consultar las existencias.</p>
+    <dl class="stock-summary" *ngIf="inventarioResumen">
+      <div><dt>Productos registrados</dt><dd>{{inventarioResumen.productos | number}}</dd></div>
+      <div><dt>Sin existencia</dt><dd class="overdue">{{inventarioResumen.sinExistencia | number}}</dd></div>
+      <div><dt>Bajo el mínimo</dt><dd>{{inventarioResumen.bajoMinimo | number}}</dd></div>
+    </dl>
+    <p class="chart-note" *ngIf="inventarioResumen">El mínimo se evalúa solo en productos con existencia positiva y mínimo configurado.</p>
+  </section>
+
+  <p class="empty-message" *ngIf="!esAdmin && !puedeVerPersonal && !puedeVerPedidos && !puedeVerInventario && !puedeVerBodega">
+    Tu usuario no tiene módulos de trabajo asignados.</p>
 
   <dl class="business-summary" *ngIf="esAdmin" aria-label="Resumen comercial y operativo">
     <div><dt>Ventas mayoristas netas</dt><dd>{{indicadores ? (indicadores.totalNeto | currency:'GTQ':'symbol-narrow':'1.2-2') : '—'}}</dd>
@@ -106,7 +194,7 @@
     </section>
 
     <section class="dashboard-section fulfillment-panel" *ngIf="puedeVerPedidos" aria-labelledby="fulfillment-title">
-      <header class="section-heading"><div><h2 id="fulfillment-title"><i class="fas fa-truck" aria-hidden="true"></i> Operación de entregas</h2><p>Pedidos pendientes · situación actual</p></div><a class="section-link" routerLink="/pedidos/index" aria-label="Ver pedidos"><i class="fas fa-arrow-right" aria-hidden="true"></i></a></header>
+      <header class="section-heading"><div><h2 id="fulfillment-title"><i class="fas fa-truck" aria-hidden="true"></i> Operación de entregas</h2><p>{{alcancePedidos}}</p></div><a class="section-link" routerLink="/pedidos/index" aria-label="Ver pedidos"><i class="fas fa-arrow-right" aria-hidden="true"></i></a></header>
       <p class="section-state" *ngIf="cargando.pedidos" role="status">Consultando pedidos...</p>
       <p class="section-state load-error" *ngIf="errores.pedidos" role="alert">No pudimos consultar las etapas de los pedidos.</p>
       <div class="stage-chart" *ngIf="!cargando.pedidos && !errores.pedidos">
@@ -127,7 +215,7 @@
   <div class="operations-layout" *ngIf="puedeVerPedidos || puedeVerBodega" [class.with-priorities]="puedeVerBodega || esAdmin">
     <section class="dashboard-section orders-section" *ngIf="puedeVerPedidos" aria-labelledby="orders-title"
       [attr.aria-busy]="cargando.pedidos || false">
-      <header class="section-heading"><h2 id="orders-title"><i class="fas fa-dolly" aria-hidden="true"></i> Pedidos por entregar</h2><a class="section-link" routerLink="/pedidos/index">Ver pedidos</a></header>
+      <header class="section-heading"><div><h2 id="orders-title"><i class="fas fa-dolly" aria-hidden="true"></i> Pedidos por entregar</h2><p>{{alcancePedidos}}</p></div><a class="section-link" routerLink="/pedidos/index">Ver pedidos</a></header>
       <p class="section-state" *ngIf="cargando.pedidos" role="status">Consultando pedidos pendientes...</p>
       <div class="section-state load-error" *ngIf="errores.pedidos" role="alert">
         <p>No pudimos consultar los pedidos.</p><button type="button" (click)="actualizar()" [disabled]="actualizando">Reintentar</button>
@@ -188,10 +276,11 @@
     <ng-container *ngIf="!cargando.inventario && !errores.inventario">
       <div class="dashboard-table-scroll" *ngIf="productos.length; else sinProductos">
         <table class="dashboard-table inventory-table">
-          <thead><tr><th scope="col">Código</th><th scope="col">Producto</th><th scope="col">Categoría</th>
+          <thead><tr><th scope="col">Código</th><th scope="col">Producto</th><th scope="col">{{esAdmin ? 'Categoría' : 'Mínimo'}}</th>
             <th scope="col" class="numeric">Existencia</th></tr></thead>
           <tbody><tr *ngFor="let producto of productos"><td>{{producto.codProducto}}</td><td>{{producto.nombre}}</td>
-            <td>{{producto.tipoProducto || '—'}}</td><td class="numeric" [class.overdue]="producto.stock <= 0">{{producto.stock | number}}</td>
+            <td>{{esAdmin ? (producto.tipoProducto || '—') : (producto.stockMinimo === null || producto.stockMinimo === undefined
+              ? 'Sin definir' : producto.stockMinimo)}}</td><td class="numeric" [class.overdue]="producto.stock <= 0">{{producto.stock | number}}</td>
           </tr></tbody>
         </table>
       </div>

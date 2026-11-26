@@ -20,6 +20,12 @@ import java.util.Optional;
 
 public interface IFacturaRepository extends JpaRepository<Factura, Long> {
 
+    @Query("select new xyz.pangosoft.dtodo.dto.ActividadDashboardDto(day(f.fecha), count(f), sum(f.total)) " +
+            "from Factura f where f.usuario.idUsuario = :idUsuario and f.fecha >= :desde and f.fecha < :hasta " +
+            "and f.estado.estado <> 'ANULADO' group by day(f.fecha) order by day(f.fecha)")
+    List<xyz.pangosoft.dtodo.dto.ActividadDashboardDto> actividadDashboard(@Param("idUsuario") Integer idUsuario,
+            @Param("desde") Date desde, @Param("hasta") Date hasta);
+
     @Query(value = "Select get_cant_ventas()", nativeQuery = true)
     Integer getCantidadVentas();
 
