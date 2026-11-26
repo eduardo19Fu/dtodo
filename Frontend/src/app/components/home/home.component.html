@@ -4,7 +4,7 @@
       <p><i class="fas fa-store" aria-hidden="true"></i> {{auth.usuario?.sucursal?.nombre || 'Dtodo'}}
         <span class="heading-separator">·</span>{{etiquetaFecha}}</p></div>
     <div class="home-tools"><span *ngIf="fechaConsulta">Consulta {{fechaConsulta | date:'HH:mm'}}</span>
-      <button type="button" class="dashboard-button" (click)="actualizar()" [disabled]="actualizando">
+      <button type="button" class="btn listing-page-action listing-secondary-action dashboard-button" (click)="actualizar()" [disabled]="actualizando">
         <i class="fas" [ngClass]="actualizando ? 'fa-spinner fa-spin' : 'fa-sync-alt'" aria-hidden="true"></i> Actualizar
       </button>
     </div>
@@ -12,11 +12,11 @@
 
   <div class="dashboard-toolbar">
     <nav class="quick-actions" aria-label="Accesos de trabajo">
-      <a *ngIf="puedeVerCartera" class="quick-primary" routerLink="/facturas/create"><i class="fas fa-plus" aria-hidden="true"></i> Nueva venta</a>
-      <a *ngFor="let acceso of accesosVisibles" [routerLink]="acceso.ruta"><i class="fas" [ngClass]="acceso.icono" aria-hidden="true"></i>{{acceso.titulo}}</a>
+      <a *ngIf="puedeVerCartera" class="btn listing-page-action listing-primary-action quick-primary" routerLink="/facturas/create"><i class="fas fa-plus" aria-hidden="true"></i> Nueva venta</a>
+      <a *ngFor="let acceso of accesosVisibles" class="btn listing-page-action listing-secondary-action" [routerLink]="acceso.ruta"><i class="fas" [ngClass]="acceso.icono" aria-hidden="true"></i>{{acceso.titulo}}</a>
     </nav>
     <div class="period-control" *ngIf="esAdmin"><span>Período comercial</span>
-      <div class="month-selector" aria-label="Período de ventas">
+      <div class="month-selector" role="group" aria-label="Período de ventas">
         <button type="button" (click)="cambiarMes(-1)" [disabled]="actualizando || !puedeRetroceder" aria-label="Mes anterior"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
         <span>{{etiquetaMes}}</span>
         <button type="button" (click)="cambiarMes(1)" [disabled]="actualizando || esMesActual" aria-label="Mes siguiente"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
@@ -39,8 +39,8 @@
 
   <div class="chart-grid" *ngIf="esAdmin || puedeVerCartera || puedeVerPedidos" [class.with-commercial]="esAdmin">
     <section class="dashboard-section evolution-panel" *ngIf="esAdmin" aria-labelledby="evolution-title" [attr.aria-busy]="cargando.comercial || false">
-      <header class="section-heading"><div><h2 id="evolution-title">Evolución de entregas</h2><p>Ventas mayoristas · todas las sucursales</p></div>
-        <div class="chart-switch" aria-label="Vista de la gráfica">
+      <header class="section-heading"><div><h2 id="evolution-title"><i class="fas fa-chart-line" aria-hidden="true"></i> Evolución de entregas</h2><p>Ventas mayoristas · todas las sucursales</p></div>
+        <div class="chart-switch" role="group" aria-label="Vista de la gráfica">
           <button type="button" [class.active]="modoGrafica === 'diario'" [attr.aria-pressed]="modoGrafica === 'diario'" (click)="cambiarGrafica('diario')">Diario</button>
           <button type="button" [class.active]="modoGrafica === 'acumulado'" [attr.aria-pressed]="modoGrafica === 'acumulado'" (click)="cambiarGrafica('acumulado')">Acumulado</button>
         </div>
@@ -74,7 +74,7 @@
     </section>
 
     <section class="dashboard-section portfolio-panel" *ngIf="puedeVerCartera" aria-labelledby="receivables-title" [attr.aria-busy]="(cargando.cartera || cargando.comercial) || false">
-      <header class="section-heading"><div><h2 id="receivables-title">Composición de cartera</h2><p>Clientes mayoristas · saldo actual</p></div><a routerLink="/cobranza/index" aria-label="Revisar cobranza"><i class="fas fa-arrow-right" aria-hidden="true"></i></a></header>
+      <header class="section-heading"><div><h2 id="receivables-title"><i class="fas fa-wallet" aria-hidden="true"></i> Composición de cartera</h2><p>Clientes mayoristas · saldo actual</p></div><a class="section-link" routerLink="/cobranza/index" aria-label="Revisar cobranza"><i class="fas fa-arrow-right" aria-hidden="true"></i></a></header>
       <p class="section-state" *ngIf="cargando.cartera || cargando.comercial" role="status">Consultando saldos...</p>
       <div class="section-state load-error" *ngIf="errores.cartera || errores.comercial" role="alert"><p>No pudimos consultar los saldos.</p><button type="button" (click)="actualizar()" [disabled]="actualizando">Reintentar</button></div>
       <ng-container *ngIf="cartera">
@@ -90,7 +90,7 @@
     </section>
 
     <section class="dashboard-section ranking-panel" *ngIf="esAdmin" aria-labelledby="ranking-title">
-      <header class="section-heading"><div><h2 id="ranking-title">Rendimiento por vendedor</h2><p>Venta neta · entregado menos devoluciones</p></div><a routerLink="/indicadores/index">Ver detalle</a></header>
+      <header class="section-heading"><div><h2 id="ranking-title"><i class="fas fa-chart-bar" aria-hidden="true"></i> Rendimiento por vendedor</h2><p>Venta neta · entregado menos devoluciones</p></div><a class="section-link" routerLink="/indicadores/index">Ver detalle</a></header>
       <p class="section-state" *ngIf="cargando.comercial" role="status">Cargando vendedores...</p>
       <p class="section-state load-error" *ngIf="errores.comercial">No se pudo consultar el rendimiento.</p>
       <div class="ranking-chart" *ngIf="indicadores && vendedores.length; else sinVendedores">
@@ -106,7 +106,7 @@
     </section>
 
     <section class="dashboard-section fulfillment-panel" *ngIf="puedeVerPedidos" aria-labelledby="fulfillment-title">
-      <header class="section-heading"><div><h2 id="fulfillment-title">Operación de entregas</h2><p>Pedidos pendientes · situación actual</p></div><a routerLink="/pedidos/index" aria-label="Ver pedidos"><i class="fas fa-arrow-right" aria-hidden="true"></i></a></header>
+      <header class="section-heading"><div><h2 id="fulfillment-title"><i class="fas fa-truck" aria-hidden="true"></i> Operación de entregas</h2><p>Pedidos pendientes · situación actual</p></div><a class="section-link" routerLink="/pedidos/index" aria-label="Ver pedidos"><i class="fas fa-arrow-right" aria-hidden="true"></i></a></header>
       <p class="section-state" *ngIf="cargando.pedidos" role="status">Consultando pedidos...</p>
       <p class="section-state load-error" *ngIf="errores.pedidos" role="alert">No pudimos consultar las etapas de los pedidos.</p>
       <div class="stage-chart" *ngIf="!cargando.pedidos && !errores.pedidos">
@@ -127,7 +127,7 @@
   <div class="operations-layout" *ngIf="puedeVerPedidos || puedeVerBodega" [class.with-priorities]="puedeVerBodega || esAdmin">
     <section class="dashboard-section orders-section" *ngIf="puedeVerPedidos" aria-labelledby="orders-title"
       [attr.aria-busy]="cargando.pedidos || false">
-      <header class="section-heading"><h2 id="orders-title">Pedidos por entregar</h2><a routerLink="/pedidos/index">Ver pedidos</a></header>
+      <header class="section-heading"><h2 id="orders-title"><i class="fas fa-dolly" aria-hidden="true"></i> Pedidos por entregar</h2><a class="section-link" routerLink="/pedidos/index">Ver pedidos</a></header>
       <p class="section-state" *ngIf="cargando.pedidos" role="status">Consultando pedidos pendientes...</p>
       <div class="section-state load-error" *ngIf="errores.pedidos" role="alert">
         <p>No pudimos consultar los pedidos.</p><button type="button" (click)="actualizar()" [disabled]="actualizando">Reintentar</button>
@@ -156,7 +156,7 @@
     </section>
 
     <section class="dashboard-section priorities-section" *ngIf="puedeVerBodega || esAdmin" aria-labelledby="priorities-title">
-      <header class="section-heading"><h2 id="priorities-title">Por atender</h2><span>Pendientes actuales</span></header>
+      <header class="section-heading"><h2 id="priorities-title"><i class="fas fa-clipboard-list" aria-hidden="true"></i> Por atender</h2><span>Pendientes actuales</span></header>
       <a class="priority-row" routerLink="/pedidos/index">
         <i class="fas fa-calendar-times" aria-hidden="true"></i>
         <span>Entregas atrasadas<span class="secondary-text">Según la fecha estimada</span></span>
@@ -179,9 +179,9 @@
 
   <section class="dashboard-section inventory-section" *ngIf="puedeVerInventario" aria-labelledby="inventory-title"
     [attr.aria-busy]="cargando.inventario || false">
-    <header class="section-heading"><div><h2 id="inventory-title">Menor existencia en sucursal</h2>
+    <header class="section-heading"><div><h2 id="inventory-title"><i class="fas fa-box-open" aria-hidden="true"></i> Menor existencia en sucursal</h2>
       <p>Ordenados por existencia, de menor a mayor.</p></div>
-      <a routerLink="/productos/index">Ver inventario</a></header>
+      <a class="section-link" routerLink="/productos/index">Ver inventario</a></header>
     <p class="section-state" *ngIf="cargando.inventario" role="status">Consultando inventario...</p>
     <div class="section-state load-error" *ngIf="errores.inventario" role="alert"><p>No pudimos consultar el inventario.</p>
       <button type="button" (click)="actualizar()" [disabled]="actualizando">Reintentar</button></div>
