@@ -17,12 +17,23 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--app-accent); ou
 .btn.listing-primary-action { background: var(--app-accent); border-color: var(--app-accent); box-shadow: none; }
 .btn.listing-primary-action:hover, .btn.listing-primary-action:focus-visible { background: var(--app-accent-dark); border-color: var(--app-accent-dark); color: #fff; box-shadow: none; transform: none; }
 .btn.listing-page-action:disabled { transform: none; box-shadow: none; }
-.dashboard-toolbar { align-items: flex-end; flex-wrap: wrap; margin-bottom: 24px; gap: 16px 24px; }
-.quick-actions { display: flex; flex-wrap: wrap; gap: 10px; flex: 1 1 580px; }
-.quick-actions a { text-decoration: none; }
-.quick-actions i { width: 18px; text-align: center; font-size: 15px; }
-.period-control { margin-left: auto; }
-.period-control > span { display: block; font-size: 12px; font-weight: 600; color: #52647b; margin-bottom: 6px; }
+.dashboard-toolbar { flex-direction: column; align-items: stretch; margin-bottom: 24px; gap: 18px; }
+.quick-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.quick-actions .btn { --access-color: var(--app-accent-dark); --access-rgb: 28, 104, 143; justify-content: flex-start; min-width: 0; min-height: 50px; padding: 12px 18px; background: rgba(var(--access-rgb), .04); border: 1px solid rgba(var(--access-rgb), .32); color: var(--access-color); text-decoration: none; box-shadow: none; transition: background-color .15s ease, border-color .15s ease; }
+.quick-actions .btn:hover, .quick-actions .btn:focus-visible { background: rgba(var(--access-rgb), .12); border-color: var(--access-color); color: var(--access-color); box-shadow: none; transform: none; }
+.quick-actions .btn:focus-visible { outline-color: var(--access-color); }
+.quick-actions i { flex: 0 0 20px; text-align: center; font-size: 17px; }
+.quick-actions .quick-primary { --access-color: #287249; --access-rgb: 40, 114, 73; background: var(--access-color); border-color: var(--access-color); color: #fff; }
+.quick-actions .quick-primary:hover, .quick-actions .quick-primary:focus-visible { background: #1d5937; border-color: #1d5937; color: #fff; }
+.quick-actions .access-orders { --access-color: #97560d; --access-rgb: 151, 86, 13; }
+.quick-actions .access-products { --access-color: var(--app-accent-dark); --access-rgb: 28, 104, 143; }
+.quick-actions .access-quotes { --access-color: #7151a0; --access-rgb: 113, 81, 160; }
+.quick-actions .access-sales { --access-color: #167778; --access-rgb: 22, 119, 120; }
+.quick-actions .access-collections { --access-color: #806020; --access-rgb: 128, 96, 32; }
+.quick-actions .access-warehouses { --access-color: #536078; --access-rgb: 83, 96, 120; }
+.quick-actions .access-reports { --access-color: #a44766; --access-rgb: 164, 71, 102; }
+.period-control { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 12px; }
+.period-control > span { display: block; font-size: 12px; font-weight: 600; color: #52647b; margin: 0; }
 .month-selector { display: flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #c9dce7; border-radius: 6px; padding: 3px; }
 .month-selector span { font-size: 14px; min-width: 130px; text-align: center; font-weight: 600; color: #344459; }
 .month-selector button { background: #fff; color: var(--app-accent-dark); width: 36px; height: 36px; border: 0; border-radius: 4px; font-size: 12px; }
@@ -179,14 +190,16 @@ dt { font-weight: 400; }
   .period-control > span { margin: 0; }
   .order-summary { gap: 18px; padding: 16px 18px; }
 }
+@media (max-width: 767.98px) {
+  .quick-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 575.98px) {
   .home-dashboard { padding: 20px 14px 32px; }
   .home-heading h1 { font-size: 24px; }
   .home-heading p { font-size: 12px; line-height: 1.6; }
   .btn.dashboard-button { padding: 10px 12px; }
   .business-summary dd { font-size: 22px; }
-  .quick-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex-basis: 100%; }
-  .quick-actions .quick-primary { grid-column: 1 / -1; }
-  .quick-actions .btn { justify-content: flex-start; }
+  .quick-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .quick-actions .btn { padding: 12px; gap: 8px; font-size: 13px; }
   .heading-separator { margin: 0 4px; }
 }

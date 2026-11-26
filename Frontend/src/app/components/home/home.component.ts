@@ -24,6 +24,7 @@ interface AccesoInicio {
   titulo: string;
   ruta: string;
   icono: string;
+  clase: string;
   roles: string[];
 }
 
@@ -36,16 +37,20 @@ export class HomeComponent implements OnInit, OnDestroy {
   readonly title = 'Inicio';
   readonly etiquetaEtapa = etiquetaEtapa;
   readonly accesos: AccesoInicio[] = [
-    { titulo: 'Pedidos', ruta: '/pedidos/index', icono: 'fa-dolly',
+    { titulo: 'Pedidos', ruta: '/pedidos/index', icono: 'fa-dolly', clase: 'access-orders',
       roles: ['ROLE_ADMIN', 'ROLE_BODEGA', 'ROLE_VENDEDOR', 'ROLE_REPARTIDOR'] },
-    { titulo: 'Productos', ruta: '/productos/index', icono: 'fa-box-open',
+    { titulo: 'Productos', ruta: '/productos/index', icono: 'fa-box-open', clase: 'access-products',
       roles: ['ROLE_ADMIN', 'ROLE_INVENTARIO', 'ROLE_COBRADOR', 'ROLE_VENDEDOR'] },
-    { titulo: 'Proformas', ruta: '/proformas/index', icono: 'fa-file-alt',
+    { titulo: 'Proformas', ruta: '/proformas/index', icono: 'fa-file-alt', clase: 'access-quotes',
       roles: ['ROLE_ADMIN', 'ROLE_INVENTARIO', 'ROLE_COBRADOR', 'ROLE_VENDEDOR'] },
-    { titulo: 'Ventas', ruta: '/facturas/index', icono: 'fa-file-invoice-dollar', roles: ['ROLE_ADMIN', 'ROLE_COBRADOR'] },
-    { titulo: 'Cobranza', ruta: '/cobranza/index', icono: 'fa-hand-holding-usd', roles: ['ROLE_ADMIN', 'ROLE_COBRADOR'] },
-    { titulo: 'Bodegas', ruta: '/bodegas/index', icono: 'fa-warehouse', roles: ['ROLE_ADMIN', 'ROLE_BODEGA'] },
-    { titulo: 'Reportes', ruta: '/reportes', icono: 'fa-chart-bar', roles: ['ROLE_ADMIN', 'ROLE_INVENTARIO', 'ROLE_BODEGA'] }
+    { titulo: 'Ventas', ruta: '/facturas/index', icono: 'fa-file-invoice-dollar', clase: 'access-sales',
+      roles: ['ROLE_ADMIN', 'ROLE_COBRADOR'] },
+    { titulo: 'Cobranza', ruta: '/cobranza/index', icono: 'fa-hand-holding-usd', clase: 'access-collections',
+      roles: ['ROLE_ADMIN', 'ROLE_COBRADOR'] },
+    { titulo: 'Bodegas', ruta: '/bodegas/index', icono: 'fa-warehouse', clase: 'access-warehouses',
+      roles: ['ROLE_ADMIN', 'ROLE_BODEGA'] },
+    { titulo: 'Reportes', ruta: '/reportes', icono: 'fa-chart-bar', clase: 'access-reports',
+      roles: ['ROLE_ADMIN', 'ROLE_INVENTARIO', 'ROLE_BODEGA'] }
   ];
 
   hoy = new Date();

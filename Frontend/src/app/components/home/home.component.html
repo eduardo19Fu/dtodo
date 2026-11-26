@@ -12,8 +12,8 @@
 
   <div class="dashboard-toolbar">
     <nav class="quick-actions" aria-label="Accesos de trabajo">
-      <a *ngIf="puedeVerCartera" class="btn listing-page-action listing-primary-action quick-primary" routerLink="/facturas/create"><i class="fas fa-plus" aria-hidden="true"></i> Nueva venta</a>
-      <a *ngFor="let acceso of accesosVisibles" class="btn listing-page-action listing-secondary-action" [routerLink]="acceso.ruta"><i class="fas" [ngClass]="acceso.icono" aria-hidden="true"></i>{{acceso.titulo}}</a>
+      <a *ngIf="puedeVerCartera" class="btn listing-page-action quick-primary" routerLink="/facturas/create"><i class="fas fa-plus" aria-hidden="true"></i> Nueva venta</a>
+      <a *ngFor="let acceso of accesosVisibles" class="btn listing-page-action" [ngClass]="acceso.clase" [routerLink]="acceso.ruta"><i class="fas" [ngClass]="acceso.icono" aria-hidden="true"></i>{{acceso.titulo}}</a>
     </nav>
     <div class="period-control" *ngIf="esAdmin"><span>Período comercial</span>
       <div class="month-selector" role="group" aria-label="Período de ventas">
