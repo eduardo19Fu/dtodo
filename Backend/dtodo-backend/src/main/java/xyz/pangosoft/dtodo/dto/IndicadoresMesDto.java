@@ -21,6 +21,8 @@ public class IndicadoresMesDto {
     /** Último día del mes. */
     private LocalDate hasta;
     private List<VentaVendedor> vendedores = new ArrayList<>();
+    /** Valor entregado por día; los días sin movimiento se incluyen en cero. */
+    private List<EntregaDiaria> entregasDiarias = new ArrayList<>();
     private BigDecimal totalEntregado = BigDecimal.ZERO;
     private BigDecimal totalDevuelto = BigDecimal.ZERO;
     private BigDecimal totalNeto = BigDecimal.ZERO;
@@ -32,6 +34,13 @@ public class IndicadoresMesDto {
     /** Porcentaje (0 a 100) de pedidos entregados a tiempo; nulo si no hubo pedidos con fecha estimada. */
     private BigDecimal porcentajeATiempo;
     private CuentasPorCobrar cuentasPorCobrar = new CuentasPorCobrar();
+
+    @Data
+    @NoArgsConstructor
+    public static class EntregaDiaria {
+        private LocalDate fecha;
+        private BigDecimal importe = BigDecimal.ZERO;
+    }
 
     @Data
     @NoArgsConstructor

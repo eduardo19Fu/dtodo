@@ -122,6 +122,42 @@ class IndicadoresServiceImplTest {
         assertEquals(new BigDecimal("480.00"), service.indicadores(anio, 10).getNetoMesAnterior());
     }
 
+    @Test
+    void laSerieDiariaIncluyeDiasSinMovimientoYConciliaElRedondeoMensual() {
+        escenario();
+        Object[] primera = entregada(1, 1, "1.00", 3);
+        Object[] segunda = entregada(1, 1, "1.00", 3);
+        Object[] tercera = entregada(1, 1, "1.00", 3);
+        primera[4] = octubre;
+        segunda[4] = octubre.plusDays(2);
+        tercera[4] = octubre.plusDays(3);
+        when(entregas.entregadoDelPeriodo(TipoProformaEnum.MAYORISTA, octubre, noviembre))
+                .thenReturn(Arrays.asList(tercera, primera, segunda));
+
+        IndicadoresMesDto dto = service.indicadores(anio, 10);
+
+        assertEquals(31, dto.getEntregasDiarias().size());
+        assertEquals(octubre, dto.getEntregasDiarias().get(0).getFecha());
+        assertEquals(new BigDecimal("0.33"), dto.getEntregasDiarias().get(0).getImporte());
+        assertEquals(new BigDecimal("0.00"), dto.getEntregasDiarias().get(1).getImporte());
+        assertEquals(new BigDecimal("0.34"), dto.getEntregasDiarias().get(2).getImporte());
+        assertEquals(new BigDecimal("0.33"), dto.getEntregasDiarias().get(3).getImporte());
+        assertEquals(dto.getTotalEntregado(), dto.getEntregasDiarias().stream()
+                .map(IndicadoresMesDto.EntregaDiaria::getImporte).reduce(BigDecimal.ZERO, BigDecimal::add));
+    }
+
+    @Test
+    void laSerieDelMesActualNoInventaDiasFuturos() {
+        escenario();
+        LocalDate hoy = LocalDate.now();
+
+        IndicadoresMesDto dto = service.indicadores(hoy.getYear(), hoy.getMonthValue());
+
+        assertEquals(hoy.getDayOfMonth(), dto.getEntregasDiarias().size());
+        assertEquals(hoy, dto.getEntregasDiarias().get(dto.getEntregasDiarias().size() - 1).getFecha());
+        assertTrue(dto.getEntregasDiarias().stream().allMatch(dia -> dia.getImporte().signum() == 0));
+    }
+
     // ------------------------------------------------------------------------------------------ a tiempo
 
     @Test

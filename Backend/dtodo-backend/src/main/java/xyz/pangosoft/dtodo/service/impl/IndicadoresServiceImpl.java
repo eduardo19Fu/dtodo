@@ -18,6 +18,7 @@ import xyz.pangosoft.dtodo.dto.CobranzaClienteDto;
 import xyz.pangosoft.dtodo.dto.CobranzaDto;
 import xyz.pangosoft.dtodo.dto.IndicadoresMesDto;
 import xyz.pangosoft.dtodo.dto.IndicadoresMesDto.VentaVendedor;
+import xyz.pangosoft.dtodo.dto.IndicadoresMesDto.EntregaDiaria;
 import xyz.pangosoft.dtodo.error.exceptions.ReglaNegocioException;
 import xyz.pangosoft.dtodo.model.Usuario;
 import xyz.pangosoft.dtodo.model.enums.TipoProformaEnum;
@@ -57,8 +58,10 @@ public class IndicadoresServiceImpl implements IIndicadoresService {
         Map<Integer, VentaVendedor> porVendedor = new LinkedHashMap<>();
         usuarioRepository.findVendedoresActivos().forEach(v -> porVendedor.put(v.getIdUsuario(), nueva(v)));
 
+        List<Object[]> entregasMes = entregaRepository.entregadoDelPeriodo(TipoProformaEnum.MAYORISTA, desde, siguiente);
+        dto.setEntregasDiarias(entregasDiarias(entregasMes, desde, siguiente));
         BigDecimal entregadoTotal = BigDecimal.ZERO;
-        for (Map.Entry<Integer, BigDecimal> entrada : entregadoPorVendedor(desde, siguiente).entrySet()) {
+        for (Map.Entry<Integer, BigDecimal> entrada : entregadoPorVendedor(entregasMes).entrySet()) {
             VentaVendedor venta = porVendedor.computeIfAbsent(entrada.getKey(), id -> nueva(usuarioService.findById(id)));
             venta.setEntregado(entrada.getValue());
             entregadoTotal = entregadoTotal.add(entrada.getValue());
@@ -117,13 +120,49 @@ public class IndicadoresServiceImpl implements IIndicadoresService {
 
     /** Lo entregado por vendedor en el período, a precio de línea con descuento. */
     private Map<Integer, BigDecimal> entregadoPorVendedor(LocalDate desde, LocalDate hastaExclusivo) {
+        return entregadoPorVendedor(entregaRepository.entregadoDelPeriodo(TipoProformaEnum.MAYORISTA, desde, hastaExclusivo));
+    }
+
+    private Map<Integer, BigDecimal> entregadoPorVendedor(List<Object[]> entregas) {
         Map<Integer, List<Object[]>> filas = new HashMap<>();
-        for (Object[] fila : entregaRepository.entregadoDelPeriodo(TipoProformaEnum.MAYORISTA, desde, hastaExclusivo)) {
+        for (Object[] fila : entregas) {
             filas.computeIfAbsent((Integer) fila[0], id -> new ArrayList<>()).add(fila);
         }
         Map<Integer, BigDecimal> total = new LinkedHashMap<>();
         filas.forEach((idVendedor, lineas) -> total.put(idVendedor, SaldoClienteServiceImpl.valor(lineas)));
         return total;
+    }
+
+    /** Reutiliza las líneas consultadas y el redondeo por vendedor del total mensual: la serie suma exactamente ese total. */
+    private List<EntregaDiaria> entregasDiarias(List<Object[]> entregas, LocalDate desde, LocalDate hastaExclusivo) {
+        Map<LocalDate, List<Object[]>> porFecha = new HashMap<>();
+        LocalDate ultimo = LocalDate.now().isBefore(hastaExclusivo) ? LocalDate.now() : hastaExclusivo.minusDays(1);
+        for (Object[] fila : entregas) {
+            LocalDate fecha = (LocalDate) fila[4];
+            if (fecha == null || fecha.isBefore(desde) || !fecha.isBefore(hastaExclusivo)) {
+                continue;
+            }
+            porFecha.computeIfAbsent(fecha, dia -> new ArrayList<>()).add(fila);
+            if (fecha.isAfter(ultimo)) {
+                ultimo = fecha;
+            }
+        }
+        List<EntregaDiaria> serie = new ArrayList<>();
+        Map<Integer, List<Object[]>> acumuladas = new HashMap<>();
+        BigDecimal anterior = BigDecimal.ZERO;
+        for (LocalDate fecha = desde; !fecha.isAfter(ultimo); fecha = fecha.plusDays(1)) {
+            for (Object[] fila : porFecha.getOrDefault(fecha, new ArrayList<>())) {
+                acumuladas.computeIfAbsent((Integer) fila[0], id -> new ArrayList<>()).add(fila);
+            }
+            BigDecimal total = acumuladas.values().stream().map(SaldoClienteServiceImpl::valor)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            EntregaDiaria dia = new EntregaDiaria();
+            dia.setFecha(fecha);
+            dia.setImporte(total.subtract(anterior).setScale(2, RoundingMode.HALF_UP));
+            serie.add(dia);
+            anterior = total;
+        }
+        return serie;
     }
 
     private BigDecimal netoDelMes(LocalDate desde, LocalDate hastaExclusivo) {

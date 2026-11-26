@@ -20,6 +20,8 @@ export class IndicadoresMesDto {
   desde: string;
   hasta: string;
   vendedores: VentaVendedorDto[] = [];
+  /** Opcional durante la actualización del backend. No se infieren series a partir del total mensual. */
+  entregasDiarias?: Array<{ fecha: string; importe: number }>;
   totalEntregado: number;
   totalDevuelto: number;
   totalNeto: number;
