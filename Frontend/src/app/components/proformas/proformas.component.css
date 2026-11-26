@@ -151,7 +151,12 @@
 .document-table .col-vendedor { width: 160px; }
 .document-table .col-usuario { width: 130px; }
 .document-table .col-total { text-align: right; width: 95px; }
-.document-table .col-estado { text-align: center; width: 100px; }
+.document-table .col-estado { text-align: center; width: 150px; }
+/* Los estados de una proforma (activo, cotización, etapa del pedido, autorización) forman un bloque: todas las etiquetas con el
+   mismo ancho, la misma altura y una separación fija, en lugar de apilarse cada una con su propio tamaño. */
+.estado-stack { display: inline-grid; gap: 4px; justify-items: stretch; max-width: 100%; vertical-align: middle; }
+.estado-stack .listing-status-pill { gap: 5px; margin: 0; min-width: 118px; padding: 4px 10px; }
+.estado-stack .listing-status-pill > i { flex: 0 0 auto; font-size: 11px; }
 .document-table .col-facturacion { text-align: center; width: 170px; }
 .factura-referencia { color: #6c757d; display: block; font-size: 0.75rem; margin-top: 0.25rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .document-table .col-opciones { text-align: center; width: 200px; }
@@ -386,8 +391,7 @@
 }
 
 .autorizacion-pill {
-  display: inline-block;
-  margin-top: 0.25rem;
+  margin: 0;
 }
 
 /* Tabla con el estilo de gestión (encabezado gris claro, sin rejilla, filas separadas por una línea fina y resaltado al pasar el cursor): el mismo de Pedidos,

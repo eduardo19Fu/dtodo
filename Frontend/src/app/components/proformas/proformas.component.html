@@ -136,6 +136,7 @@
           <td class="col-usuario" data-label="Usuario"><span class="cell-ellipsis" [title]="proforma.usuario">{{proforma.usuario}}</span></td>
           <td class="col-total text-nowrap" data-label="Total">{{proforma.total | currency: 'Q' : 'symbol'}}</td>
           <td class="col-estado" data-label="Estado">
+            <div class="estado-stack">
             <span class="listing-status-pill"
                   [ngClass]="{'listing-status-success': proforma.estado === 'ACTIVO',
                               'listing-status-danger': proforma.estado === 'ANULADO',
@@ -158,6 +159,7 @@
                   [title]="proforma.estadoAutorizacion === 'PENDIENTE' ? 'El descuento espera la autorización de un administrador' : 'El descuento fue rechazado'">
               {{proforma.estadoAutorizacion === 'PENDIENTE' ? 'Por autorizar' : 'Rechazada'}}
             </span>
+            </div>
           </td>
           <td class="col-facturacion" data-label="Facturación">
             <ng-container *ngIf="proforma.idFactura; else sinFactura">
