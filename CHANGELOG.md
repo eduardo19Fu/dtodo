@@ -6,6 +6,9 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## [Unreleased]
 
+### Cambiado — Manual de mayoristas actualizado con los cambios recientes
+- El tutorial incluye ahora el empaque digital (conteo, faltantes, cierre y reapertura), los bultos y la etiqueta de 80 mm, los productos no despachados, la comisión por venta en tienda y el precio con tres decimales. Se actualizaron el índice, la introducción, la tabla de roles, el menú, las etapas del pedido (el botón «Empacar pedido» reemplaza a «Marcar empacado»), la lista de documentos, las preguntas frecuentes y la guía de pruebas, con dos escenarios nuevos (17: empaque, bultos y no despachados; 18: tres decimales y comisión de tienda).
+
 ### Agregado — Empaque digital: bultos, etiqueta de 80 mm y no despachados (etapas 2 y 3)
 - **Bultos** (Mayoristas → Bultos): de un cliente con pedidos empacados se reparte lo empacado en cajas; un bulto puede mezclar pedidos del mismo cliente. Cada bulto imprime su **etiqueta para el rollo térmico de 80 mm** (cliente, ruta, pedidos, «Bulto n de total» del día y fecha), y se puede deshacer mientras sus pedidos sigan empacados. Un empaque con bultos armados no se reabre sin deshacerlos. La **nota de envío** tiene una columna *Bultos* con las cajas de cada pedido.
 - **No despachados** (Mayoristas → No despachados): lista por período de lo que faltó al cerrar los empaques (pedido, cliente, ruta, producto, pedido/empacado/faltó y motivo) con reporte PDF y Excel, y los últimos faltantes de cada cliente en su ficha.

@@ -378,12 +378,16 @@
     <a href="#proformas">7. Proforma mayorista</a>
     <a href="#autorizaciones">8. Autorizaciones</a>
     <a href="#pedidos">9. Pedidos y entregas</a>
+    <a href="#empaque">&nbsp;&nbsp;9.3.1 Empacar un pedido</a>
+    <a href="#bultos">&nbsp;&nbsp;9.3.2 Bultos y etiquetas</a>
+    <a href="#no-despachados">&nbsp;&nbsp;9.3.3 Productos no despachados</a>
     <a href="#facturar">10. Facturar un pedido</a>
     <a href="#cobrar">11. Cuentas por cobrar</a>
     <a href="#recibos">&nbsp;&nbsp;11.1 Recibos de caja</a>
     <a href="#cobranza">&nbsp;&nbsp;11.2 Cobranza</a>
     <a href="#devoluciones">&nbsp;&nbsp;11.3 Devoluciones de clientes</a>
     <a href="#comisiones">12. Comisiones</a>
+    <a href="#comision-tienda">&nbsp;&nbsp;12.5 Comisión por venta en tienda</a>
     <a href="#indicadores">13. Indicadores</a>
     <a href="#reportes">14. Reportes</a>
     <a href="#pruebas">15. Guía de pruebas</a>
@@ -407,7 +411,7 @@
         <div class="node"><strong>3. Autorizar</strong><span>El administrador aprueba lo que pasa del tope o del límite de crédito</span></div>
       </div>
       <div class="flow">
-        <div class="node"><strong>4. Entregar</strong><span>Picking, empaque, ruta y entrega al cliente</span></div>
+        <div class="node"><strong>4. Entregar</strong><span>Picking, empaque con bultos y etiquetas, ruta y entrega al cliente</span></div>
         <div class="arrow">&rarr;</div>
         <div class="node"><strong>5. Cobrar</strong><span>Recibos de caja, cobranza y devoluciones</span></div>
         <div class="arrow">&rarr;</div>
@@ -484,7 +488,9 @@
             <tr><td>Consultar la <strong>cobranza</strong> y el estado de cuenta</td><td class="c ok-mark">Sí</td><td class="c no-mark">No</td><td class="c no-mark">No</td><td class="c no-mark">No</td><td class="c ok-mark">Sí</td></tr>
             <tr><td>Ver <strong>cuánto se ha cobrado</strong> de un pedido (en su detalle)</td><td class="c ok-mark">Sí</td><td class="c ok-mark">Los suyos</td><td class="c no-mark">No</td><td class="c no-mark">No</td><td class="c ok-mark">Sí</td></tr>
             <tr><td>Registrar y anular <strong>devoluciones</strong> de clientes</td><td class="c ok-mark">Sí</td><td class="c no-mark">No</td><td class="c no-mark">No</td><td class="c no-mark">No</td><td class="c no-mark">No</td></tr>
-            <tr><td><strong>Comisiones</strong>, <strong>indicadores</strong> y reportes de Mayoristas</td><td class="c ok-mark">Sí</td><td class="c no-mark">No</td><td class="c no-mark">No</td><td class="c no-mark">No</td><td class="c no-mark">No</td></tr>
+            <tr><td>Empacar un pedido, armar bultos y consultar lo no despachado</td><td class="c ok-mark">Sí</td><td class="c no-mark">No</td><td class="c ok-mark">Sí</td><td class="c no-mark">No</td><td class="c no-mark">No</td></tr>
+            <tr><td>Reabrir un empaque cerrado</td><td class="c ok-mark">Sí</td><td class="c no-mark">No</td><td class="c no-mark">No</td><td class="c no-mark">No</td><td class="c no-mark">No</td></tr>
+            <tr><td><strong>Comisiones</strong>, <strong>comisión de tienda</strong>, <strong>indicadores</strong> y reportes de Mayoristas</td><td class="c ok-mark">Sí</td><td class="c no-mark">No</td><td class="c no-mark">No</td><td class="c no-mark">No</td><td class="c no-mark">No</td></tr>
           </tbody>
         </table>
       </div>
@@ -512,6 +518,9 @@
           <div>Descuentos</div>
           <div>Autorizaciones</div>
           <div>Comisiones</div>
+          <div>Comisión de tienda</div>
+          <div>Bultos</div>
+          <div>No despachados</div>
           <div>Indicadores</div>
           <div>Tutorial</div>
         </div>
@@ -525,7 +534,7 @@
 
       <ul>
         <li><strong>Pedidos:</strong> los pedidos mayoristas agrupados por ruta, con sus etapas y entregas.</li>
-        <li><strong>Mayoristas:</strong> rutas, descuentos, autorizaciones, comisiones e indicadores (administrador).</li>
+        <li><strong>Mayoristas:</strong> rutas, descuentos, autorizaciones, comisiones, comisión de tienda, bultos, productos no despachados e indicadores. Bultos y No despachados también los usa Bodega; lo demás es del administrador.</li>
         <li><strong>Cuentas por cobrar:</strong> cobranza y recibos de caja (administrador y cobrador) y devoluciones de clientes (administrador).</li>
         <li><strong>Tutorial:</strong> este manual, que se abre en una pestaña nueva.</li>
       </ul>
@@ -841,8 +850,8 @@
           <tbody>
             <tr><td><span class="pill wait">Confirmado</span></td><td>La proforma se creó y espera a bodega. Es la etapa inicial.</td><td>Administrador, Bodega</td><td><span class="btn green">Iniciar picking</span></td></tr>
             <tr><td><span class="pill wait">En preparación</span></td><td>Bodega junta los productos del pedido (picking).</td><td>Administrador, Bodega</td><td><span class="btn green">Marcar listo para empaque</span></td></tr>
-            <tr><td><span class="pill wait">Listo para empaque</span></td><td>Bodega ya juntó los productos (picking) y falta empacarlos.</td><td>Administrador, Bodega</td><td><span class="btn green">Marcar empacado</span></td></tr>
-            <tr><td><span class="pill ok">Empacado</span></td><td>El pedido está listo y empacado, esperando salir.</td><td>Administrador, Bodega</td><td><span class="btn green">Cargar y salir a ruta</span></td></tr>
+            <tr><td><span class="pill wait">Listo para empaque</span></td><td>Bodega ya juntó los productos (picking) y falta empacarlos.</td><td>Administrador, Bodega</td><td><span class="btn green">Empacar pedido</span> (<a href="#empaque">9.3.1</a>)</td></tr>
+            <tr><td><span class="pill ok">Empacado</span></td><td>El empaque se cerró: el inventario ya se descontó y la proforma quedó con lo empacado. Espera salir.</td><td>Administrador, Bodega</td><td><span class="btn green">Cargar y salir a ruta</span></td></tr>
             <tr><td><span class="pill ok">En ruta</span></td><td>El pedido salió con su <strong>piloto</strong>. Es el único momento en que se registran entregas.</td><td>&mdash;</td><td><span class="btn">Registrar entrega</span></td></tr>
             <tr><td><span class="pill wait">Entrega parcial</span></td><td>Se entregó una parte; el resto sigue pendiente.</td><td>&mdash;</td><td><span class="btn">Registrar entrega</span></td></tr>
             <tr><td><span class="pill ok">Entregado</span></td><td>Se entregó todo (o el administrador lo cerró). Es un estado final.</td><td>&mdash;</td><td>Solo consulta</td></tr>
@@ -859,7 +868,7 @@
       <ol class="steps">
         <li>Pulsa <span class="btn green">Iniciar picking</span>, la píldora que aparece <strong>bajo la etiqueta de la etapa</strong> (el siguiente paso de cada pedido). Se abre una ventana con el resumen del pedido (cliente, ruta, unidades, etapa y vendedor) que pregunta <em>&iquest;Quién lo hizo? (opcional, si no tiene usuario)</em>: sirve cuando quien trabaja no tiene usuario propio. Confirma.</li>
         <li>Imprime la <strong>hoja de picking</strong> con el icono de la lista (al pasar el cursor, un tooltip dice qué hace cada icono) para juntar los productos. La hoja lleva el logo, los datos del cliente y del pedido, la tabla con casillas para marcar lo preparado, el total de unidades y las líneas de firma.</li>
-        <li>Al terminar de juntar los productos pulsa <span class="btn green">Marcar listo para empaque</span>; cuando el empaque termina, pulsa <span class="btn green">Marcar empacado</span> y, si quieres, imprime la <strong>lista de empaque</strong> con el icono de la caja.</li>
+        <li>Al terminar de juntar los productos pulsa <span class="btn green">Marcar listo para empaque</span>; después pulsa <span class="btn green">Empacar pedido</span>: se abre la pantalla de empaque (ver <a href="#empaque">9.3.1</a>), donde se cuenta, se cierra el empaque y se arman los bultos (<a href="#bultos">9.3.2</a>). Si quieres, imprime también la <strong>lista de empaque</strong> con el icono de la caja.</li>
         <li>Pulsa <span class="btn green">Cargar y salir a ruta</span>. El sistema pide el <strong>piloto</strong> (obligatorio): un usuario con rol Repartidor. Si no hay ninguno, avisa que el administrador debe crearlo.</li>
         <li>Para cargar el camión, imprime la <strong>nota de envío</strong>:
           <ul>
@@ -1264,6 +1273,9 @@
         <li><strong>Control de cheques (PDF y Excel):</strong> en <a href="#cheques">Control de cheques</a>, también al alcance del cobrador.</li>
         <li><strong>Cobranza (PDF y Excel) y estado de cuenta del cliente:</strong> en <a href="#cobranza">Cobranza</a>.</li>
         <li><strong>Comisiones del año (PDF y Excel):</strong> en <a href="#comisiones">Comisiones</a>.</li>
+        <li><strong>Comisión por venta en tienda del trimestre (PDF y Excel):</strong> en <a href="#comision-tienda">Comisión de tienda</a>.</li>
+        <li><strong>Productos no despachados (PDF y Excel):</strong> en <a href="#no-despachados">No despachados</a>.</li>
+        <li><strong>Etiqueta del bulto</strong> (rollo de 80 mm): en <a href="#bultos">Bultos</a>.</li>
       </ul>
       <p>Además, el <strong>kardex</strong> de cada producto y los reportes de movimientos e inventario muestran el <strong>origen</strong> de cada movimiento, incluidas las entregas de pedidos, las devoluciones de clientes y sus anulaciones.</p>
     </section>
@@ -1375,7 +1387,7 @@
           <tbody>
             <tr><td class="c"><span class="box"></span></td><td><strong>Vendedor.</strong> Verifica <em>Condición de pago = Contado</em>, escribe una fecha de entrega estimada (hoy o mañana) y una observación. Pulsa <span class="btn">Guardar proforma</span>.</td><td>Se guarda. La opción <em>Crédito</em> está <strong>desactivada</strong> con el mensaje de que el cliente no tiene crédito.</td></tr>
             <tr><td class="c"><span class="box"></span></td><td><strong>Vendedor.</strong> En Proformas, imprime la proforma.</td><td>Pregunta <em>Copia cliente</em> o <em>Copia tienda</em>. La observación solo sale en la copia de la tienda.</td></tr>
-            <tr><td class="c"><span class="box"></span></td><td><strong>Bodega.</strong> Entra a <strong>Pedidos</strong>. Pulsa <span class="btn green">Iniciar picking</span>, confirma, luego <span class="btn green">Marcar listo para empaque</span> y <span class="btn green">Marcar empacado</span>.</td><td>El pedido pasa de <em>Confirmado</em> a <em>En preparación</em>, <em>Listo para empaque</em> y <em>Empacado</em>. La lista <strong>no muestra importes</strong>.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td><strong>Bodega.</strong> Entra a <strong>Pedidos</strong>. Pulsa <span class="btn green">Iniciar picking</span>, confirma, luego <span class="btn green">Marcar listo para empaque</span> y <span class="btn green">Empacar pedido</span> (<em>Completar todo</em> y <em>Cerrar empaque</em>).</td><td>El pedido pasa de <em>Confirmado</em> a <em>En preparación</em>, <em>Listo para empaque</em> y <em>Empacado</em>. La lista <strong>no muestra importes</strong>.</td></tr>
             <tr><td class="c"><span class="box"></span></td><td><strong>Bodega.</strong> Pulsa <span class="btn green">Cargar y salir a ruta</span> y elige a <code>repartidor.prueba</code> como piloto.</td><td>El pedido queda <em>En ruta</em> con su piloto. (Si no hay repartidores, el sistema lo avisa.)</td></tr>
             <tr><td class="c"><span class="box"></span></td><td><strong>Administrador.</strong> Abre el pedido y pulsa <span class="btn">Registrar entrega</span> con las <strong>10</strong> unidades, <strong>sin</strong> marcar ninguna casilla.</td><td>Lo <strong>rechaza</strong>: el pedido es de contado y falta cobrar <strong>Q900.00</strong>. El detalle dice que se emita un recibo ligado al pedido.</td></tr>
             <tr><td class="c"><span class="box"></span></td><td><strong>Cobrador</strong> (<code>cobrador.prueba</code>). En <strong>Recibos de caja &rarr; Nuevo recibo</strong>: busca a CLIENTE CONTADO; en <em>Aplicar pago a</em> elige <strong>este pedido</strong>; monto <strong>900</strong>; forma <em>Efectivo</em>. Pulsa <span class="btn">Emitir e imprimir</span>.</td><td>Se emite el recibo (por ejemplo <code>S1-000001</code>) y se abre su PDF.</td></tr>
@@ -1612,7 +1624,56 @@
         </table>
       </div>
 
-      <h3>15.19 Cómo reportar un hallazgo</h3>
+      <h3>15.19 Escenario 17 &mdash; Empaque digital, bultos y no despachados <small style="font-weight:400;color:var(--muted)">(bodega y administrador)</small></h3>
+      <p>Necesitas un pedido mayorista en <em>Listo para empaque</em> con dos productos (por ejemplo, <strong>10</strong> de P1 y <strong>5</strong> de P2) y existencias suficientes. Anota la existencia de P1 y P2 antes de empezar.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th class="c">&check;</th><th>Qué hacer</th><th>Resultado esperado</th></tr></thead>
+          <tbody>
+            <tr><td class="c"><span class="box"></span></td><td><strong>Bodega.</strong> En <strong>Pedidos</strong>, mira el pedido <em>Listo para empaque</em>.</td><td>Muestra <span class="btn green">Empacar pedido</span> y ya <strong>no</strong> muestra &laquo;Marcar empacado&raquo;.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Pulsa <span class="btn green">Empacar pedido</span>.</td><td>Abre la pantalla de empaque con el cliente, la ruta, la modalidad y las dos líneas con <em>Empacado = 0</em> y <em>Falta</em> igual a lo pedido.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>En el campo <strong>Escáner</strong> escribe el código de P1 y presiona <kbd>Enter</kbd> dos veces; luego escribe un código que no sea del pedido.</td><td>P1 sube a <strong>2</strong> y la línea se resalta. El código ajeno avisa que <em>no está en este pedido</em>.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Escribe <strong>12</strong> en <em>Empacado</em> de P1.</td><td>Se corrige a <strong>10</strong> (no se puede empacar más de lo pedido).</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Deja P1 en <strong>10</strong> y P2 en <strong>3</strong>. Intenta <span class="btn">Cerrar empaque</span> sin elegir motivo.</td><td>El botón está desactivado y dice que indiques <strong>por qué faltó</strong> cada producto incompleto.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Elige <em>Sin existencia</em> para P2. Pulsa <span class="btn">Guardar avance</span> y recarga la página.</td><td>Lo contado se conserva.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Pulsa <span class="btn">Cerrar empaque</span> y confirma.</td><td>El empaque queda <em>Cerrado</em> y el pedido pasa a <em>Empacado</em>.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Revisa el kardex de P1 y P2 y abre la proforma del pedido (administrador).</td><td>P1 <strong>bajó 10</strong> y P2 <strong>bajó 3</strong>, con origen de empaque de pedido. La proforma tiene P2 con <strong>3</strong> unidades y su total bajó. La proforma <strong>ya no se puede editar</strong>.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Entra a <strong>Mayoristas &rarr; Bultos</strong> y elige al cliente.</td><td>Aparecen las líneas empacadas (P1 10 y P2 3) como pendientes.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Pon <strong>6</strong> de P1 y <strong>3</strong> de P2 y pulsa <span class="btn">Armar bulto e imprimir etiqueta</span>. Luego arma otro con los 4 de P1 que quedan.</td><td>Se abre una etiqueta de <strong>80 mm</strong> con el cliente, la ruta, el pedido y <em>BULTO 1 de 1</em> (la segunda dice <em>BULTO 2 de 2</em>). En <em>Bultos de hoy</em> aparecen los dos.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Intenta poner <strong>1</strong> más de P1 en un bulto nuevo.</td><td>No hay nada pendiente: el sistema no lo permite.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td><strong>Administrador.</strong> Intenta <em>Reabrir empaque</em> en la pantalla de empaque.</td><td>Lo rechaza: el empaque <strong>tiene bultos armados</strong>.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Deshaz los dos bultos y vuelve a <em>Reabrir empaque</em> con un motivo.</td><td>El pedido regresa a <em>Listo para empaque</em>, P1 y P2 <strong>recuperan</strong> sus existencias y la proforma vuelve a tener P2 con <strong>5</strong> unidades y su total original.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Vuelve a empacar y cierra el empaque con P2 en <strong>0</strong> (motivo <em>No se encontró</em>).</td><td>La línea de P2 <strong>sale de la proforma</strong>, que queda solo con P1.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Entra a <strong>Mayoristas &rarr; No despachados</strong> con el período de hoy.</td><td>Lista P2 con <em>pedido 5 &middot; empacado 0 &middot; faltó 5</em> y su motivo (y lo mismo del cierre anterior si no lo reabriste). Los botones de PDF y Excel descargan el reporte.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Abre la ficha del cliente en <strong>Clientes</strong>.</td><td>Muestra <em>Últimos productos no despachados</em> con esos faltantes.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Imprime la <strong>nota de envío</strong> de la ruta del pedido.</td><td>Tiene la columna <strong>Bultos</strong> con las cajas del pedido.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Pulsa <span class="btn green">Cargar y salir a ruta</span> y registra la entrega de lo empacado.</td><td>El pedido pasa a <em>En ruta</em> y luego a <em>Entregado</em>. El inventario <strong>no baja otra vez</strong>: ya se descontó al cerrar el empaque.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>15.20 Escenario 18 &mdash; Precio con tres decimales y comisión de tienda <small style="font-weight:400;color:var(--muted)">(vendedor y administrador)</small></h3>
+      <p>Para el precio, usa un producto de <strong>Q0.50</strong> con un descuento por <em>fardo cerrado</em> de 33 %. Para la comisión necesitas dos usuarios: un colaborador de tienda (por ejemplo <code>tienda.prueba</code>) y un vendedor de ruta con un cliente en su ruta.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th class="c">&check;</th><th>Qué hacer</th><th>Resultado esperado</th></tr></thead>
+          <tbody>
+            <tr><td class="c"><span class="box"></span></td><td>En una proforma mayorista, elige el producto de Q0.50, cantidad <strong>100</strong>, y abre el selector de descuento.</td><td>La opción de fardo muestra <strong>33 %</strong> y debajo <strong>Q0.335 c/u</strong>.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Agrega la línea y mira la columna <em>Nuevo precio</em> y el total.</td><td><em>Nuevo precio</em> = <strong>Q0.335</strong> y el importe de la línea <strong>Q33.50</strong> (100 &times; Q0.335, no 100 &times; Q0.34).</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Factura la proforma y revisa la factura y su PDF.</td><td>El precio unitario es <strong>Q0.335</strong>, el total de la línea <strong>Q33.50</strong> y coincide con la proforma.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td><strong>Administrador.</strong> Entra a <strong>Mayoristas &rarr; Comisión de tienda</strong>.</td><td>Muestra el trimestre actual, el porcentaje <strong>0.5 %</strong> y la lista <em>Quién cobra la comisión</em> con todas las casillas apagadas.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Activa la casilla de <code>tienda.prueba</code>.</td><td>Aparece el aviso <em>Comisión activada</em> y el contador de activos sube a 1.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Con <code>tienda.prueba</code>, registra y <strong>factura</strong> un pedido (o una venta de mostrador) de <strong>Q1,000</strong> a un cliente de la ruta del vendedor; luego recarga la pantalla de comisión.</td><td>Aparecen <strong>dos filas</strong>: el colaborador y el vendedor de ruta, cada uno con base Q1,000 y comisión <strong>Q5.00</strong>. El total de comisión es Q10.00.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Emite una nota de crédito de <strong>Q200</strong> sobre esa factura.</td><td>La base de cada uno baja a <strong>Q800</strong> y su comisión a <strong>Q4.00</strong>.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Repite la venta con un cliente <strong>sin ruta</strong>.</td><td>Solo cobra el colaborador. Si el pedido lo registra el propio vendedor de ruta, <strong>no</strong> se le paga como colaborador (a menos que tenga la casilla activa) y no cobra dos veces.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Cambia el porcentaje a <strong>0.75</strong> con un motivo.</td><td>Se guarda, aparece en el <em>Historial de cambios</em> y las filas se recalculan al nuevo porcentaje.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Pulsa <span class="btn">Liquidar el trimestre</span> en el trimestre en curso.</td><td>Está desactivado: <strong>el trimestre todavía no termina</strong>. En un trimestre ya terminado se liquida, queda guardado y <em>Reabrir trimestre</em> exige un motivo.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Descarga el <em>Reporte PDF</em> y el <em>Reporte Excel</em>.</td><td>Traen cada factura y nota de crédito con su beneficiario, su monto y su comisión.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>15.21 Cómo reportar un hallazgo</h3>
       <p>Si un resultado no coincide con lo esperado, anota estos datos para que se pueda reproducir:</p>
       <div class="table-wrap">
         <table>
@@ -1651,6 +1712,41 @@
       <details>
         <summary>Un pedido no tiene el botón &laquo;Iniciar picking&raquo; (u otro botón para avanzar).</summary>
         <p>Casi siempre es porque el pedido está <strong>por autorizar</strong> o rechazado (junto a la etapa aparece la etiqueta <em>Por autorizar</em> o <em>Crédito por autorizar</em>). También puede ser que tu rol no avance etapas: solo <strong>Administrador</strong> y <strong>Bodega</strong> lo hacen.</p>
+      </details>
+
+      <details>
+        <summary>No me deja cerrar el empaque.</summary>
+        <p>Casi siempre es una de tres cosas: no hay <strong>nada empacado</strong> (cuenta al menos un producto), falta el <strong>motivo</strong> de un producto incompleto (y con <em>Otro</em> hay que explicarlo), o <strong>no hay existencias</strong> suficientes en la sucursal del pedido para lo empacado: el mensaje dice cuánto hay. Empaca menos y registra el faltante.</p>
+      </details>
+
+      <details>
+        <summary>El empaque está cerrado y me equivoqué en una cantidad.</summary>
+        <p>Un empaque cerrado no se edita. El <strong>administrador</strong> lo reabre con <em>Reabrir empaque</em> (con motivo), siempre que el pedido siga <em>Empacado</em> y <strong>sin bultos armados</strong> (deshazlos antes en <em>Bultos</em>). Al reabrir se devuelve el inventario y se restaura la proforma, incluidas las líneas que habían salido. Si el pedido ya salió a ruta, ya no se puede reabrir.</p>
+      </details>
+
+      <details>
+        <summary>El pedido quedó con menos productos o con un total menor que la proforma original.</summary>
+        <p>Es lo esperado: al cerrar el empaque la proforma se corrige a <strong>lo que realmente se empacó</strong> (conserva el descuento de cada línea, incluso el de fardo) y una línea sin nada empacado sale. Lo que faltó queda en <em>No despachados</em> con su motivo y no se vuelve a enviar.</p>
+      </details>
+
+      <details>
+        <summary>El escáner no encuentra un producto.</summary>
+        <p>El escáner solo ubica el producto por su <strong>código del sistema</strong>. Hay productos sin código de barras, o con códigos repetidos entre proveedores: en esos casos escribe la cantidad a mano. El conteo siempre puede hacerse a mano.</p>
+      </details>
+
+      <details>
+        <summary>No aparece un cliente en <em>Bultos</em>.</summary>
+        <p>Solo aparecen los clientes con pedidos <strong>empacados</strong> (empaque cerrado y pedido todavía en <em>Empacado</em>). Si el pedido ya salió a ruta, sus bultos ya no se arman ni se deshacen.</p>
+      </details>
+
+      <details>
+        <summary>Una persona de la tienda no aparece en la comisión de tienda.</summary>
+        <p>Solo cobra quien tiene la casilla activa en <strong>Mayoristas &rarr; Comisión de tienda</strong> (lista <em>Quién cobra la comisión</em>). Cuenta lo facturado de los pedidos que <strong>esa persona registra</strong> y de sus ventas de mostrador; las facturas anuladas no cuentan.</p>
+      </details>
+
+      <details>
+        <summary>El precio con descuento aparece con tres decimales.</summary>
+        <p>Es correcto: el descuento se cobra con <strong>tres decimales</strong> (Q0.50 con 33 % es Q0.335) y el importe de cada línea se redondea una sola vez, a centavos, así que 100 unidades suman Q33.50.</p>
       </details>
 
       <details>
@@ -1788,7 +1884,7 @@
         </div>
         <div class="card">
           <h4>Entregar</h4>
-          <p><em>Pedidos</em> (rutas plegables): Iniciar picking &rarr; Marcar listo para empaque &rarr; Marcar empacado &rarr; Cargar y salir a ruta (piloto) con su nota de envío &rarr; Registrar entrega.</p>
+          <p><em>Pedidos</em> (rutas plegables): Iniciar picking &rarr; Marcar listo para empaque &rarr; Empacar pedido (conteo, faltantes, cierre) &rarr; Bultos y etiquetas &rarr; Cargar y salir a ruta (piloto) con su nota de envío &rarr; Registrar entrega.</p>
         </div>
         <div class="card">
           <h4>Cobrar</h4>
