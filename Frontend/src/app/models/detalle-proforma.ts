@@ -1,3 +1,4 @@
+import { importeConDescuento, precioUnitarioConDescuento } from './precio-con-descuento';
 import { TipoDescuento } from '../dtos/descuento-dto';
 import { Producto } from './producto';
 
@@ -27,15 +28,10 @@ export class DetalleProforma {
     }
 
     /** Metodo que calcula el nuevo precio venta con o sin descuento aplicado
-     * @returns Valor del precioVenta por item
+     * @returns Precio unitario con el descuento, a tres decimales (Q0.335)
      */
     public calcularNuevoPrecioVenta(): number {
-        if (this.descuento <= 0) {
-            return parseFloat(this.producto.precioVenta.toFixed(2));
-        } else {
-            const precioConDescuento = this.producto.precioVenta - (this.descuento / 100) * this.producto.precioVenta;
-            return parseFloat(precioConDescuento.toFixed(2));
-        }
+        return precioUnitarioConDescuento(this.producto.precioVenta, this.descuento);
     }
 
     /**
@@ -43,12 +39,6 @@ export class DetalleProforma {
      * @returns subTotal con descuento aplicado
      */
     public calcularImporteDescuento(): number {
-        const importeSinDescuento = this.producto.precioVenta * this.cantidad;
-        if (this.descuento <= 0) {
-            return parseFloat(importeSinDescuento.toFixed(2));
-        } else {
-            const importeConDescuento = this.calcularNuevoPrecioVenta() * this.cantidad;
-            return parseFloat(importeConDescuento.toFixed(2));
-        }
+        return importeConDescuento(this.producto.precioVenta, this.descuento, this.cantidad);
     }
 }

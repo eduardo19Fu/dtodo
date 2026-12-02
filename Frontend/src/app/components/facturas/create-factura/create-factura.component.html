@@ -320,7 +320,7 @@
                     </button>
                   </div>
                 </td>
-                <td data-label="Nuevo precio"><span class="new-price">{{ item.calcularPrecioDescuento() | currency: "Q" : "symbol" }}</span></td>
+                <td data-label="Nuevo precio"><span class="new-price">{{ item.calcularPrecioDescuento() | currency: "Q" : "symbol" : "1.2-3" }}</span></td>
                 <td data-label="Total"><strong class="line-total">{{ item.subTotalDescuento | currency: "Q" : "symbol" }}</strong></td>
                 <td data-label="Acciones" class="detail-action-cell">
                   <button type="button" class="remove-line-button" (click)="eliminarItem(i)"

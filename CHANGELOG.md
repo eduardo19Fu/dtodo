@@ -6,6 +6,11 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## [Unreleased]
 
+### Cambiado — Precio con descuento a tres decimales
+- El precio unitario con descuento ya no se redondea a centavos: papel china a Q0.50 con 33 % se cobra a **Q0.335** por unidad. El importe de la línea es ese precio por la cantidad, redondeado **una sola vez** a centavos (100 unidades = Q33.50; antes 100 × Q0.34 = Q34.00). Esto también corrige el error de redondeo que crecía con la cantidad en las líneas con descuento.
+- Aplica a la proforma, a la factura y al XML FEL (precio unitario con tres decimales; el importe de la línea sigue a centavos). Un precio mayorista fijo sigue dando exactamente su precio (Q486.19, no Q486.190 ni Q486.191). La columna «Nuevo precio» de la proforma y de la factura, y los PDF de proforma, muestran hasta tres decimales.
+- Script `28_precio_con_descuento_tres_decimales.sql` (ensancha `proformas_detalle.nuevo_precio_venta` a DECIMAL(14,4); aplicado en dev; debe aplicarse antes de desplegar el jar). Las notas de crédito no cambian. Pendiente: verificar en dev una factura FEL real con tres decimales.
+
 ### Agregado — Precio con descuento visible en la proforma mayorista
 - El selector de descuento muestra, junto a cada opción (por ciento, fardo cerrado, categoría, manual), el **precio unitario ya con el descuento aplicado**, sin redondear a centavos: papel china a Q0.50 con 33 % de fardo aparece como **Q0.335 c/u**. También se ve en el botón del descuento elegido y en los niveles de categoría. Es solo informativo: el cálculo de los totales no cambió. Pendiente confirmar con el cliente si el cobro debe usar los tres decimales (la columna «Nuevo precio» del detalle sigue redondeando a centavos).
 

@@ -30,6 +30,7 @@ import xyz.pangosoft.dtodo.dto.DetalleDocumentoDto;
 import xyz.pangosoft.dtodo.dto.DocumentoOrigenNotaDto;
 import xyz.pangosoft.dtodo.error.exceptions.NotFoundException;
 import xyz.pangosoft.dtodo.error.exceptions.ReglaNegocioException;
+import xyz.pangosoft.dtodo.util.PrecioConDescuento;
 import xyz.pangosoft.dtodo.util.NitValidator;
 import xyz.pangosoft.dtodo.error.exceptions.ReportGenerationException;
 import xyz.pangosoft.dtodo.model.Certificador;
@@ -772,13 +773,11 @@ public class FacturaServiceImpl implements IFacturaService {
 			// Descuento siempre debe ir a cero para reflejarlo despues en el precio unitario
 			items.setDescuento(0.0);
 
-			if (factura.getItemsFactura().get(i).getDescuento().compareTo(new BigDecimal("0.0")) == 1) {
-				items.setPrecioUnitario(factura.redondearPrecio(producto.getPrecioVenta().subtract((producto.getPrecioVenta().multiply((factura.getItemsFactura().get(i).getDescuento().divide(new BigDecimal(100)))))).doubleValue()));
-			} else {
-				items.setPrecioUnitario(producto.getPrecioVenta().doubleValue());
-			}
-
-			items.setPrecio(items.getPrecioUnitario() * items.getCantidad());
+			// Precio unitario con el descuento a tres decimales (Q0.335); el importe de la línea se redondea una sola vez, a centavos.
+			BigDecimal descuentoLinea = factura.getItemsFactura().get(i).getDescuento();
+			int cantidadLinea = factura.getItemsFactura().get(i).getCantidad();
+			items.setPrecioUnitario(PrecioConDescuento.unitario(producto.getPrecioVenta(), descuentoLinea).doubleValue());
+			items.setPrecio(PrecioConDescuento.importe(producto.getPrecioVenta(), descuentoLinea, cantidadLinea).doubleValue());
 			items.setUnidadMedida("UND");
 			items.setTotal(items.getPrecio() - items.getDescuento());
 
