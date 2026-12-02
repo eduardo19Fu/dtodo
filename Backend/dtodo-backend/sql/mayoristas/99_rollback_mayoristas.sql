@@ -109,3 +109,7 @@ ALTER TABLE usuarios DROP COLUMN comision_tienda;
 -- Empaque digital (script 26)
 DROP TABLE IF EXISTS empaques_detalle;
 DROP TABLE IF EXISTS empaques;
+
+-- Bultos (script 29): va antes del rollback del empaque digital (script 26)
+DROP TABLE IF EXISTS bultos_detalle;
+DROP TABLE IF EXISTS bultos;

@@ -36,6 +36,7 @@ import xyz.pangosoft.dtodo.model.Usuario;
 import xyz.pangosoft.dtodo.model.enums.EstadoPedidoEnum;
 import xyz.pangosoft.dtodo.model.enums.MotivoFaltanteEnum;
 import xyz.pangosoft.dtodo.model.enums.TipoMovimientoEnum;
+import xyz.pangosoft.dtodo.repository.IBultoRepository;
 import xyz.pangosoft.dtodo.repository.IDetalleProformaRepository;
 import xyz.pangosoft.dtodo.repository.IEmpaqueRepository;
 import xyz.pangosoft.dtodo.repository.IProformaRepository;
@@ -57,6 +58,7 @@ public class EmpaqueServiceImpl implements IEmpaqueService {
     static final int MAX_OBSERVACION = 255;
 
     private final IEmpaqueRepository empaqueRepository;
+    private final IBultoRepository bultoRepository;
     private final IDetalleProformaRepository detalleRepository;
     private final IProformaRepository proformaRepository;
     private final IPedidoService pedidoService;
@@ -280,6 +282,9 @@ public class EmpaqueServiceImpl implements IEmpaqueService {
         Empaque empaque = cargar(idEmpaque);
         if (!Empaque.CERRADO.equals(empaque.getEstado())) {
             throw new ReglaNegocioException("El empaque no está cerrado.");
+        }
+        if (bultoRepository.contarDelEmpaque(idEmpaque) > 0) {
+            throw new ReglaNegocioException("Este empaque ya tiene bultos armados. Deshaga primero sus bultos desde «Bultos».");
         }
         Proforma pedido = pedidoService.obtenerPedido(empaque.getIdProforma());
         if (pedido.getEstadoPedido() != EstadoPedidoEnum.EMPACADA) {

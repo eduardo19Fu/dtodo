@@ -39,6 +39,8 @@
                c.contacto AS contacto,
                c.telefono_contacto AS telefono,
                (SELECT COALESCE(SUM(d.cantidad), 0) FROM proformas_detalle d WHERE d.id_proforma = pr.id_proforma) AS unidades,
+               (SELECT COUNT(DISTINCT bd.id_bulto) FROM bultos_detalle bd INNER JOIN empaques_detalle ed ON ed.id_empaque_detalle = bd.id_empaque_detalle
+                 INNER JOIN empaques em ON em.id_empaque = ed.id_empaque WHERE em.id_proforma = pr.id_proforma) AS bultos,
                DATE_FORMAT(pr.fecha_entrega_estimada, '%d/%m/%Y') AS entrega,
                pr.estado_pedido AS estado
           FROM proformas pr
@@ -62,6 +64,7 @@
     <field name="contacto" class="java.lang.String"/>
     <field name="telefono" class="java.lang.String"/>
     <field name="unidades" class="java.lang.Long"/>
+    <field name="bultos" class="java.lang.Long"/>
     <field name="entrega" class="java.lang.String"/>
     <field name="estado" class="java.lang.String"/>
 
@@ -130,10 +133,11 @@
             <staticText><reportElement x="0" y="0" width="24" height="26" forecolor="#FFFFFF"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="8" isBold="true"/></textElement><text><![CDATA[#]]></text></staticText>
             <staticText><reportElement x="24" y="0" width="76" height="26" forecolor="#FFFFFF"/><textElement verticalAlignment="Middle"><font size="8" isBold="true"/><paragraph leftIndent="5"/></textElement><text><![CDATA[Pedido]]></text></staticText>
             <staticText><reportElement x="100" y="0" width="176" height="26" forecolor="#FFFFFF"/><textElement verticalAlignment="Middle"><font size="8" isBold="true"/><paragraph leftIndent="5"/></textElement><text><![CDATA[Cliente / negocio]]></text></staticText>
-            <staticText><reportElement x="276" y="0" width="186" height="26" forecolor="#FFFFFF"/><textElement verticalAlignment="Middle"><font size="8" isBold="true"/><paragraph leftIndent="5"/></textElement><text><![CDATA[Dirección]]></text></staticText>
-            <staticText><reportElement x="462" y="0" width="106" height="26" forecolor="#FFFFFF"/><textElement verticalAlignment="Middle"><font size="8" isBold="true"/><paragraph leftIndent="5"/></textElement><text><![CDATA[Encargado]]></text></staticText>
-            <staticText><reportElement x="568" y="0" width="68" height="26" forecolor="#FFFFFF"/><textElement verticalAlignment="Middle"><font size="8" isBold="true"/><paragraph leftIndent="5"/></textElement><text><![CDATA[Teléfono]]></text></staticText>
-            <staticText><reportElement x="636" y="0" width="42" height="26" forecolor="#FFFFFF"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="8" isBold="true"/></textElement><text><![CDATA[Unid.]]></text></staticText>
+            <staticText><reportElement x="276" y="0" width="146" height="26" forecolor="#FFFFFF"/><textElement verticalAlignment="Middle"><font size="8" isBold="true"/><paragraph leftIndent="5"/></textElement><text><![CDATA[Dirección]]></text></staticText>
+            <staticText><reportElement x="422" y="0" width="106" height="26" forecolor="#FFFFFF"/><textElement verticalAlignment="Middle"><font size="8" isBold="true"/><paragraph leftIndent="5"/></textElement><text><![CDATA[Encargado]]></text></staticText>
+            <staticText><reportElement x="528" y="0" width="68" height="26" forecolor="#FFFFFF"/><textElement verticalAlignment="Middle"><font size="8" isBold="true"/><paragraph leftIndent="5"/></textElement><text><![CDATA[Teléfono]]></text></staticText>
+            <staticText><reportElement x="596" y="0" width="42" height="26" forecolor="#FFFFFF"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="8" isBold="true"/></textElement><text><![CDATA[Unid.]]></text></staticText>
+            <staticText><reportElement x="638" y="0" width="40" height="26" forecolor="#FFFFFF"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="8" isBold="true"/></textElement><text><![CDATA[Bultos]]></text></staticText>
             <staticText><reportElement x="678" y="0" width="64" height="26" forecolor="#FFFFFF"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="8" isBold="true"/></textElement><text><![CDATA[Entrega est.]]></text></staticText>
             <staticText><reportElement x="742" y="0" width="60" height="26" forecolor="#FFFFFF"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="8" isBold="true"/></textElement><text><![CDATA[Estado]]></text></staticText>
         </band>
@@ -144,10 +148,11 @@
             <textField><reportElement style="Cell" stretchType="RelativeToTallestObject" x="0" y="0" width="24" height="28"/><textElement textAlignment="Center"><font size="7.5"/></textElement><textFieldExpression><![CDATA[$V{REPORT_COUNT}]]></textFieldExpression></textField>
             <textField isBlankWhenNull="true"><reportElement style="Cell" stretchType="RelativeToTallestObject" x="24" y="0" width="76" height="28"/><textElement><font isBold="true"/></textElement><textFieldExpression><![CDATA[$F{no_proforma}]]></textFieldExpression></textField>
             <textField isBlankWhenNull="true" textAdjust="StretchHeight"><reportElement style="Cell" stretchType="RelativeToTallestObject" x="100" y="0" width="176" height="28"/><textElement><font isBold="true"/></textElement><textFieldExpression><![CDATA[($F{negocio} != null && !$F{negocio}.trim().isEmpty()) ? $F{negocio} + " (" + $F{cliente} + ")" : $F{cliente}]]></textFieldExpression></textField>
-            <textField isBlankWhenNull="true" textAdjust="StretchHeight"><reportElement style="Cell" stretchType="RelativeToTallestObject" x="276" y="0" width="186" height="28"/><textFieldExpression><![CDATA[($F{direccion} == null || $F{direccion}.trim().isEmpty()) ? "—" : $F{direccion}]]></textFieldExpression></textField>
-            <textField isBlankWhenNull="true" textAdjust="StretchHeight"><reportElement style="Cell" stretchType="RelativeToTallestObject" x="462" y="0" width="106" height="28"/><textFieldExpression><![CDATA[($F{contacto} == null || $F{contacto}.trim().isEmpty()) ? "—" : $F{contacto}]]></textFieldExpression></textField>
-            <textField isBlankWhenNull="true"><reportElement style="Cell" stretchType="RelativeToTallestObject" x="568" y="0" width="68" height="28"/><textFieldExpression><![CDATA[($F{telefono} == null || $F{telefono}.trim().isEmpty()) ? "—" : $F{telefono}]]></textFieldExpression></textField>
-            <textField pattern="#,##0" isBlankWhenNull="true"><reportElement style="Cell" stretchType="RelativeToTallestObject" x="636" y="0" width="42" height="28"/><textElement textAlignment="Center"><font size="10" isBold="true"/></textElement><textFieldExpression><![CDATA[$F{unidades}]]></textFieldExpression></textField>
+            <textField isBlankWhenNull="true" textAdjust="StretchHeight"><reportElement style="Cell" stretchType="RelativeToTallestObject" x="276" y="0" width="146" height="28"/><textFieldExpression><![CDATA[($F{direccion} == null || $F{direccion}.trim().isEmpty()) ? "—" : $F{direccion}]]></textFieldExpression></textField>
+            <textField isBlankWhenNull="true" textAdjust="StretchHeight"><reportElement style="Cell" stretchType="RelativeToTallestObject" x="422" y="0" width="106" height="28"/><textFieldExpression><![CDATA[($F{contacto} == null || $F{contacto}.trim().isEmpty()) ? "—" : $F{contacto}]]></textFieldExpression></textField>
+            <textField isBlankWhenNull="true"><reportElement style="Cell" stretchType="RelativeToTallestObject" x="528" y="0" width="68" height="28"/><textFieldExpression><![CDATA[($F{telefono} == null || $F{telefono}.trim().isEmpty()) ? "—" : $F{telefono}]]></textFieldExpression></textField>
+            <textField pattern="#,##0" isBlankWhenNull="true"><reportElement style="Cell" stretchType="RelativeToTallestObject" x="596" y="0" width="42" height="28"/><textElement textAlignment="Center"><font size="10" isBold="true"/></textElement><textFieldExpression><![CDATA[$F{unidades}]]></textFieldExpression></textField>
+            <textField pattern="#,##0" isBlankWhenNull="true"><reportElement style="Cell" stretchType="RelativeToTallestObject" x="638" y="0" width="40" height="28"/><textElement textAlignment="Center"><font size="10" isBold="true"/></textElement><textFieldExpression><![CDATA[($F{bultos} == null || $F{bultos}.longValue() == 0L) ? null : $F{bultos}]]></textFieldExpression></textField>
             <textField isBlankWhenNull="true"><reportElement style="Cell" stretchType="RelativeToTallestObject" x="678" y="0" width="64" height="28"/><textElement textAlignment="Center"/><textFieldExpression><![CDATA[($F{entrega} == null || $F{entrega}.trim().isEmpty()) ? "Sin fecha" : $F{entrega}]]></textFieldExpression></textField>
             <textField isBlankWhenNull="true"><reportElement style="Estado" stretchType="RelativeToTallestObject" x="742" y="0" width="60" height="28"/><textElement textAlignment="Center"/><textFieldExpression><![CDATA["EN_RUTA".equals($F{estado}) ? "En ruta" : "Por cargar"]]></textFieldExpression></textField>
         </band>

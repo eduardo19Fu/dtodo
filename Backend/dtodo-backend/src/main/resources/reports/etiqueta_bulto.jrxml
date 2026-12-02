@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="etiqueta_bulto" pageWidth="227" pageHeight="170" columnWidth="211" leftMargin="8" rightMargin="8" topMargin="6" bottomMargin="6"
+              whenNoDataType="AllSectionsNoDetail">
+    <!-- Etiqueta de un bulto para el rollo térmico de 80 mm (3 1/8"). Una sola banda: cliente, ruta, pedidos, número del bulto y fecha. -->
+    <parameter name="CLIENTE" class="java.lang.String"/>
+    <parameter name="RUTA" class="java.lang.String"/>
+    <parameter name="PEDIDOS" class="java.lang.String"/>
+    <parameter name="NUMERO" class="java.lang.Integer"/>
+    <parameter name="TOTAL" class="java.lang.Integer"/>
+    <parameter name="FECHA" class="java.lang.String"/>
+    <parameter name="SUCURSAL" class="java.lang.String"/>
+
+    <title>
+        <band height="158">
+            <staticText>
+                <reportElement x="0" y="0" width="211" height="12"/>
+                <textElement verticalAlignment="Middle"><font size="8" isBold="true"/></textElement>
+                <text><![CDATA[D'TODO · MAYORISTAS]]></text>
+            </staticText>
+            <line><reportElement x="0" y="13" width="211" height="1"/></line>
+            <textField isBlankWhenNull="true" textAdjust="StretchHeight">
+                <reportElement x="0" y="17" width="211" height="34"/>
+                <textElement verticalAlignment="Top"><font size="13" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$P{CLIENTE}]]></textFieldExpression>
+            </textField>
+            <textField isBlankWhenNull="true">
+                <reportElement x="0" y="52" width="211" height="14"/>
+                <textElement verticalAlignment="Middle"><font size="10"/></textElement>
+                <textFieldExpression><![CDATA["Ruta: " + ($P{RUTA} == null || $P{RUTA}.trim().isEmpty() ? "sin ruta" : $P{RUTA})]]></textFieldExpression>
+            </textField>
+            <textField isBlankWhenNull="true" textAdjust="StretchHeight">
+                <reportElement x="0" y="67" width="211" height="26"/>
+                <textElement verticalAlignment="Top"><font size="10"/></textElement>
+                <textFieldExpression><![CDATA["Pedidos: " + $P{PEDIDOS}]]></textFieldExpression>
+            </textField>
+            <textField isBlankWhenNull="true">
+                <reportElement x="0" y="96" width="211" height="34"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle"><font size="24" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA["BULTO " + $P{NUMERO} + " de " + $P{TOTAL}]]></textFieldExpression>
+            </textField>
+            <line><reportElement x="0" y="134" width="211" height="1"/></line>
+            <textField isBlankWhenNull="true">
+                <reportElement x="0" y="137" width="211" height="14"/>
+                <textElement verticalAlignment="Middle"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$P{FECHA} + ($P{SUCURSAL} == null || $P{SUCURSAL}.trim().isEmpty() ? "" : "  ·  " + $P{SUCURSAL})]]></textFieldExpression>
+            </textField>
+        </band>
+    </title>
+</jasperReport>

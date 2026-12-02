@@ -147,7 +147,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
       this.facturasAbierto = url.startsWith('/facturas');
       this.comprasAbierto = url.startsWith('/compras') || url.startsWith('/proveedores');
       this.bodegasAbierto = url.startsWith('/bodegas') || url.startsWith('/despachos-bodega') || url.startsWith('/devoluciones-bodega');
-      this.mayoristasAbierto = ['/rutas', '/descuentos', '/autorizaciones', '/comisiones', '/comisiones-tienda', '/indicadores']
+      this.mayoristasAbierto = ['/rutas', '/descuentos', '/autorizaciones', '/comisiones', '/comisiones-tienda', '/empaques', '/indicadores']
         .some(ruta => url.startsWith(ruta));
       this.cobrosAbierto = ['/cobranza', '/recibos', '/cheques', '/devoluciones-cliente'].some(ruta => url.startsWith(ruta));
     }

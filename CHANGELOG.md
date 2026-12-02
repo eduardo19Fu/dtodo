@@ -6,6 +6,11 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## [Unreleased]
 
+### Agregado — Empaque digital: bultos, etiqueta de 80 mm y no despachados (etapas 2 y 3)
+- **Bultos** (Mayoristas → Bultos): de un cliente con pedidos empacados se reparte lo empacado en cajas; un bulto puede mezclar pedidos del mismo cliente. Cada bulto imprime su **etiqueta para el rollo térmico de 80 mm** (cliente, ruta, pedidos, «Bulto n de total» del día y fecha), y se puede deshacer mientras sus pedidos sigan empacados. Un empaque con bultos armados no se reabre sin deshacerlos. La **nota de envío** tiene una columna *Bultos* con las cajas de cada pedido.
+- **No despachados** (Mayoristas → No despachados): lista por período de lo que faltó al cerrar los empaques (pedido, cliente, ruta, producto, pedido/empacado/faltó y motivo) con reporte PDF y Excel, y los últimos faltantes de cada cliente en su ficha.
+- Script `29_bultos.sql` (tablas `bultos` y `bultos_detalle`; aplicado en dev; se aplica después del 26 y antes de desplegar el jar). Pendiente de probar en la impresora: el tamaño final de la etiqueta (hoy 80 × 60 mm).
+
 ### Agregado — Empaque digital de pedidos (etapa 1)
 - En **Pedidos**, un pedido *Listo para empaque* muestra **Empacar pedido** (ya no «Marcar empacado»). La pantalla de empaque lleva el conteo de cada producto (a mano, con un campo de escáner que ubica el producto y suma una unidad), el motivo de cada faltante (sin existencia, dañado, no se encontró u otro) y el cierre.
 - Al **cerrar el empaque** se descuenta el inventario (movimiento `EMPAQUE_PEDIDO`; la entrega ya no vuelve a descontar lo empacado), la proforma queda con lo empacado (menos cantidad e importe, mismo descuento; una línea sin nada empacado sale) y se recalcula el límite de crédito; el pedido pasa a *Empacado* y lo que faltó queda registrado como no despachado. El administrador puede **reabrir** un empaque (con motivo) mientras el pedido siga empacado: devuelve el inventario y restaura la proforma, incluidas las líneas que salieron. Regresar de etapa un pedido empacado exige reabrir antes el empaque.

@@ -7,6 +7,7 @@ import { ClienteDto } from 'src/app/dtos/cliente-dto';
 import { RutaDto } from 'src/app/dtos/ruta-dto';
 import { PedidoSaldoDto, SaldoClienteDto } from 'src/app/dtos/saldo-dto';
 import { AuthService } from 'src/app/services/auth.service';
+import { EmpaqueService } from 'src/app/services/empaque.service';
 import { RutaService } from 'src/app/services/ruta.service';
 import { SaldoService } from 'src/app/services/saldo.service';
 import { DetailClienteComponent } from './detail-cliente.component';
@@ -15,6 +16,7 @@ describe('DetailClienteComponent', () => {
   let fixture: ComponentFixture<DetailClienteComponent>;
   let roles: string[];
   let saldoService: any;
+  let empaqueService: any;
   let rutaService: any;
 
   function cliente(valores: Partial<ClienteDto> = {}): ClienteDto {
@@ -61,6 +63,7 @@ describe('DetailClienteComponent', () => {
   beforeEach(async () => {
     roles = ['ROLE_ADMIN'];
     saldoService = { cliente: jasmine.createSpy('cliente').and.callFake(() => of(saldo())) };
+    empaqueService = { noDespachados: jasmine.createSpy('noDespachados').and.returnValue(of([])) };
     rutaService = { getRuta: jasmine.createSpy('getRuta').and.callFake(() => of(ruta())) };
     await TestBed.configureTestingModule({
       imports: [CommonModule],
@@ -68,6 +71,7 @@ describe('DetailClienteComponent', () => {
       providers: [
         { provide: SaldoService, useValue: saldoService },
         { provide: RutaService, useValue: rutaService },
+        { provide: EmpaqueService, useValue: empaqueService },
         { provide: AuthService, useValue: { hasRole: (rol: string) => roles.includes(rol) } }
       ],
       schemas: [NO_ERRORS_SCHEMA]
@@ -263,5 +267,27 @@ describe('DetailClienteComponent', () => {
 
     expect(getComputedStyle(raiz).getPropertyValue('--green-900').trim()).toBe('#155675');
     expect(getComputedStyle(raiz.querySelector('.sucursal-detail-body')).backgroundColor).toBe('rgb(243, 250, 253)');
+  });
+
+  it('muestra los últimos productos no despachados del cliente a bodega y al administrador', async () => {
+    empaqueService.noDespachados.and.returnValue(of([{
+      idEmpaque: 1, idProforma: 3, noProforma: '3P', idCliente: 7, cliente: 'Cliente', ruta: null, codigo: 'A1', producto: 'Papel china',
+      cantidadPedida: 10, cantidadEmpacada: 6, faltante: 4, motivo: 'SIN_EXISTENCIA', observacion: null, fechaCierre: '2026-11-20T10:00:00', sucursal: 'Central'
+    }]));
+
+    await crear();
+
+    expect(empaqueService.noDespachados).toHaveBeenCalledWith({ idCliente: cliente().idCliente });
+    expect(texto()).toContain('Últimos productos no despachados');
+    expect(texto()).toContain('Papel china');
+    expect(texto()).toContain('Sin existencia');
+  });
+
+  it('un vendedor no consulta lo no despachado', async () => {
+    roles = ['ROLE_VENDEDOR'];
+
+    await crear();
+
+    expect(empaqueService.noDespachados).not.toHaveBeenCalled();
   });
 });

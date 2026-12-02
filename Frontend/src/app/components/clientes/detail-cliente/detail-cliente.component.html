@@ -247,6 +247,46 @@
             </table>
           </div>
         </section>
+
+        <!-- ===== No despachados ===== -->
+        <section class="lines-section" *ngIf="noDespachados.length > 0">
+          <div class="lines-toolbar">
+            <div class="section-heading">
+              <span class="section-icon"><i class="fas fa-box-open" aria-hidden="true"></i></span>
+              <div>
+                <strong>Últimos productos no despachados</strong>
+                <small>Lo que faltó al empacar sus pedidos y por qué</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-shell">
+            <table class="document-lines-table mobile-data-table">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Pedido</th>
+                  <th>Producto</th>
+                  <th class="money-column">Pedido</th>
+                  <th class="money-column">Empacado</th>
+                  <th class="money-column">Faltó</th>
+                  <th>Motivo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let faltante of noDespachados">
+                  <td data-label="Fecha">{{faltante.fechaCierre | date: 'dd/MM/yyyy'}}</td>
+                  <td data-label="Pedido"><span class="line-badge">{{faltante.noProforma}}</span></td>
+                  <td data-label="Producto">{{faltante.producto}}</td>
+                  <td class="money-cell" data-label="Pedido">{{faltante.cantidadPedida | number}}</td>
+                  <td class="money-cell" data-label="Empacado">{{faltante.cantidadEmpacada | number}}</td>
+                  <td class="money-cell final-amount" data-label="Faltó">{{faltante.faltante | number}}</td>
+                  <td data-label="Motivo">{{etiquetaMotivo(faltante.motivo)}}<small class="d-block text-muted" *ngIf="faltante.observacion">{{faltante.observacion}}</small></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
       </div>
 
       <footer class="sucursal-detail-footer">

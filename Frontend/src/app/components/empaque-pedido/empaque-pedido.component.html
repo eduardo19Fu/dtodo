@@ -40,6 +40,7 @@
       Empaque cerrado el {{empaque.fechaCierre | date: 'dd/MM/yyyy HH:mm'}}<span *ngIf="empaque.usuarioCierra"> por {{empaque.usuarioCierra}}</span>.
       El inventario ya se descontó y la proforma quedó con lo empacado.
     </span>
+    <a routerLink="/empaques/bultos" class="btn listing-page-action listing-secondary-action listing-compact"><i class="fas fa-boxes"></i> Armar bultos</a>
     <button type="button" class="btn listing-page-action listing-danger-action listing-compact" (click)="reabrir()" *ngIf="puedeReabrir" [disabled]="trabajando">
       <i class="fas fa-undo"></i> Reabrir empaque
     </button>

@@ -189,6 +189,7 @@ class PedidoDocumentosTemplateTest {
         fila.put("contacto", "WENDY NAJERA");
         fila.put("telefono", "5555-0000");
         fila.put("unidades", unidades);
+        fila.put("bultos", 3L);
         fila.put("entrega", "30/10/2026");
         fila.put("estado", estado);
         return fila;
@@ -215,6 +216,7 @@ class PedidoDocumentosTemplateTest {
         assertTrue(textos.contiene("111P"));
         assertTrue(textos.contiene("Por cargar"));
         assertTrue(textos.contiene("En ruta"));
+        assertTrue(textos.contiene("Bultos"));
         assertTrue(textos.contiene("Total de unidades:"));
         assertTrue(textos.contiene("45"));
         assertTrue(textos.contiene("Cargó:"));

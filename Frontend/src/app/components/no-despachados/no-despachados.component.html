@@ -1,0 +1,96 @@
+<header class="management-header">
+  <div class="management-heading">
+    <h1>{{title}}</h1>
+    <app-sucursal-subtitulo></app-sucursal-subtitulo>
+    <p>Lo que faltó al empacar los pedidos y por qué. Se registra al cerrar cada empaque.</p>
+  </div>
+</header>
+
+<div class="card listing-card">
+  <div class="card-header listing-card-header"><i class="fas fa-filter" aria-hidden="true"></i>Período</div>
+  <div class="card-body">
+    <div class="filtros">
+      <div class="listing-field">
+        <label for="desde-nd">Desde</label>
+        <input type="date" class="form-control" id="desde-nd" name="desde" [(ngModel)]="desde" [class.is-invalid]="!fechasValidas">
+      </div>
+      <div class="listing-field">
+        <label for="hasta-nd">Hasta</label>
+        <input type="date" class="form-control" id="hasta-nd" name="hasta" [(ngModel)]="hasta" [class.is-invalid]="!fechasValidas">
+      </div>
+      <button type="button" class="btn listing-page-action listing-primary-action" (click)="cargar()" [disabled]="cargando || !fechasValidas">
+        <i class="fas fa-search"></i> Consultar
+      </button>
+    </div>
+    <p class="validation-message" *ngIf="!fechasValidas">La fecha inicial no puede ser posterior a la final.</p>
+  </div>
+</div>
+
+<div *ngIf="errorCarga" class="listing-alert listing-alert-warning mt-3" role="alert">
+  <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+  <span class="listing-alert-text">No fue posible cargar los productos no despachados.</span>
+  <button type="button" class="btn listing-page-action listing-secondary-action listing-compact" (click)="cargar()"><i class="fas fa-redo"></i> Reintentar</button>
+</div>
+
+<div class="card listing-card mt-3">
+  <div class="card-header listing-card-header"><i class="fas fa-box-open" aria-hidden="true"></i>No despachados
+    <span class="total-faltante" *ngIf="filas.length > 0">{{filas.length}} {{filas.length === 1 ? 'producto' : 'productos'}} · {{totalFaltante | number}} unidades</span>
+  </div>
+  <div class="card-body">
+    <div *ngIf="cargando" class="text-center p-4">
+      <div class="spinner-border text-primary" role="status"><span class="sr-only">Cargando...</span></div>
+    </div>
+
+    <div *ngIf="!cargando && !errorCarga && filas.length === 0" class="listing-empty-state">
+      <span class="listing-empty-icon" aria-hidden="true"><i class="fas fa-box-open"></i></span>
+      <div class="listing-empty-state-body">
+        <strong>Nada sin despachar en este período</strong>
+        <p>Todos los pedidos empacados salieron completos, o todavía no se cierra ningún empaque.</p>
+      </div>
+    </div>
+
+    <div class="table-responsive" *ngIf="!cargando && filas.length > 0">
+      <table class="table mobile-data-table">
+        <thead>
+          <tr>
+            <th scope="col">Cierre</th>
+            <th scope="col">Pedido</th>
+            <th scope="col">Cliente</th>
+            <th scope="col">Ruta</th>
+            <th scope="col">Producto</th>
+            <th scope="col" class="text-right">Pedido</th>
+            <th scope="col" class="text-right">Empacado</th>
+            <th scope="col" class="text-right">Faltó</th>
+            <th scope="col">Motivo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let fila of filas; trackBy: trackFila">
+            <td data-label="Cierre">{{fila.fechaCierre | date: 'dd/MM/yyyy HH:mm'}}</td>
+            <td data-label="Pedido"><span class="listing-id-pill">{{fila.noProforma}}</span></td>
+            <td data-label="Cliente">{{fila.cliente}}</td>
+            <td data-label="Ruta">{{fila.ruta || '—'}}</td>
+            <td data-label="Producto"><strong>{{fila.producto}}</strong> <small class="text-muted">{{fila.codigo}}</small></td>
+            <td data-label="Pedido" class="text-money">{{fila.cantidadPedida | number}}</td>
+            <td data-label="Empacado" class="text-money">{{fila.cantidadEmpacada | number}}</td>
+            <td data-label="Faltó" class="text-money"><strong>{{fila.faltante | number}}</strong></td>
+            <td data-label="Motivo">{{etiquetaMotivo(fila.motivo)}}<small class="d-block text-muted" *ngIf="fila.observacion">{{fila.observacion}}</small></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="listing-actions mt-3">
+      <button type="button" class="btn listing-page-action listing-export-pdf" (click)="descargar('PDF')" [disabled]="!!generandoReporte || !fechasValidas"
+        [attr.aria-busy]="generandoReporte === 'PDF'">
+        <i class="fas" [ngClass]="generandoReporte === 'PDF' ? 'fa-spinner fa-spin' : 'fa-file-pdf'" aria-hidden="true"></i>
+        {{generandoReporte === 'PDF' ? 'Generando PDF...' : 'Reporte PDF'}}
+      </button>
+      <button type="button" class="btn listing-page-action listing-export-excel" (click)="descargar('XLSX')" [disabled]="!!generandoReporte || !fechasValidas"
+        [attr.aria-busy]="generandoReporte === 'XLSX'">
+        <i class="fas" [ngClass]="generandoReporte === 'XLSX' ? 'fa-spinner fa-spin' : 'fa-file-excel'" aria-hidden="true"></i>
+        {{generandoReporte === 'XLSX' ? 'Generando Excel...' : 'Reporte Excel'}}
+      </button>
+    </div>
+  </div>
+</div>

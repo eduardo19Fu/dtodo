@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { CuentaEmpaqueDto, EmpaqueDto, NoDespachadoDto } from '../dtos/empaque-dto';
@@ -46,5 +46,16 @@ export class EmpaqueService {
       }
     });
     return this.http.get<NoDespachadoDto[]>(`${this.url}/no-despachados`, { params });
+  }
+
+  reporteNoDespachados(filtros: { desde?: string; hasta?: string; idCliente?: number; idSucursal?: number },
+                       formato: 'PDF' | 'XLSX'): Observable<HttpResponse<Blob>> {
+    let params = new HttpParams().set('formato', formato);
+    Object.keys(filtros).forEach(clave => {
+      if (filtros[clave] !== undefined && filtros[clave] !== null && filtros[clave] !== '') {
+        params = params.set(clave, String(filtros[clave]));
+      }
+    });
+    return this.http.get(`${this.url}/no-despachados/reporte`, { params, observe: 'response', responseType: 'blob' });
   }
 }

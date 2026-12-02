@@ -57,6 +57,8 @@ import { AutorizacionesComponent } from './components/autorizaciones/autorizacio
 import { ComisionesComponent } from './components/comisiones/comisiones.component';
 import { ComisionesTiendaComponent } from './components/comisiones-tienda/comisiones-tienda.component';
 import { EmpaquePedidoComponent } from './components/empaque-pedido/empaque-pedido.component';
+import { NoDespachadosComponent } from './components/no-despachados/no-despachados.component';
+import { BultosComponent } from './components/bultos/bultos.component';
 import { RecibosComponent } from './components/recibos/recibos.component';
 import { ChequesComponent } from './components/cheques/cheques.component';
 import { CobranzaComponent } from './components/cobranza/cobranza.component';
@@ -146,6 +148,8 @@ import { ReporteSelectorComponent } from './components/reportes/reporte-selector
     ComisionesComponent,
     ComisionesTiendaComponent,
     EmpaquePedidoComponent,
+    NoDespachadosComponent,
+    BultosComponent,
     RecibosComponent,
     ChequesComponent,
     CobranzaComponent,

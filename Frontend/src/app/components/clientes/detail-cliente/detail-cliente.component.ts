@@ -6,8 +6,10 @@ import { Subscription } from 'rxjs';
 
 import { ClienteDto } from 'src/app/dtos/cliente-dto';
 import { RutaDto } from 'src/app/dtos/ruta-dto';
+import { ETIQUETAS_MOTIVO_FALTANTE, MotivoFaltante, NoDespachadoDto } from 'src/app/dtos/empaque-dto';
 import { PedidoSaldoDto, SaldoClienteDto } from 'src/app/dtos/saldo-dto';
 import { AuthService } from 'src/app/services/auth.service';
+import { EmpaqueService } from 'src/app/services/empaque.service';
 import { RutaService } from 'src/app/services/ruta.service';
 import { SaldoService } from 'src/app/services/saldo.service';
 
@@ -40,6 +42,8 @@ export class DetailClienteComponent implements OnInit, AfterViewInit, OnDestroy 
   errorCuenta = false;
   /** La ruta con su vendedor y sucursal; solo la consulta el administrador. */
   ruta: RutaDto = null;
+  /** Los últimos productos que no se despacharon a este cliente al cerrar el empaque de sus pedidos. */
+  noDespachados: NoDespachadoDto[] = [];
 
   private suscripciones = new Subscription();
 
@@ -48,12 +52,19 @@ export class DetailClienteComponent implements OnInit, AfterViewInit, OnDestroy 
     @Inject(DOCUMENT) private document: Document,
     private saldoService: SaldoService,
     private rutaService: RutaService,
+    private empaqueService: EmpaqueService,
     public auth: AuthService
   ) {}
 
   ngOnInit(): void {
     if (this.puedeVerCuenta) {
       this.cargarCuenta();
+    }
+    if (this.puedeVerNoDespachados && this.cliente && this.cliente.idCliente) {
+      this.suscripciones.add(this.empaqueService.noDespachados({ idCliente: this.cliente.idCliente }).subscribe(
+        lista => this.noDespachados = lista.slice(0, 15),
+        () => this.noDespachados = []
+      ));
     }
     if (this.auth.hasRole('ROLE_ADMIN') && this.cliente && this.cliente.idRuta) {
       this.suscripciones.add(this.rutaService.getRuta(this.cliente.idRuta).subscribe(
@@ -79,6 +90,15 @@ export class DetailClienteComponent implements OnInit, AfterViewInit, OnDestroy 
   /** Administrador, cobrador y vendedor (de sus clientes) ven el saldo; el servidor decide lo demás. */
   get puedeVerCuenta(): boolean {
     return this.auth.hasRole('ROLE_ADMIN') || this.auth.hasRole('ROLE_COBRADOR') || this.auth.hasRole('ROLE_VENDEDOR');
+  }
+
+  /** Bodega y el administrador ven lo que no se despachó. */
+  get puedeVerNoDespachados(): boolean {
+    return this.auth.hasRole('ROLE_ADMIN') || this.auth.hasRole('ROLE_BODEGA');
+  }
+
+  etiquetaMotivo(motivo: MotivoFaltante): string {
+    return ETIQUETAS_MOTIVO_FALTANTE[motivo] || '';
   }
 
   cargarCuenta(): void {

@@ -76,7 +76,7 @@ class EmpaqueServiceImplTest {
         IAmbitoVendedorService ambito = mock(IAmbitoVendedorService.class);
         IUsuarioService usuarioService = mock(IUsuarioService.class);
         auditoria = mock(IProformaAuditoriaService.class);
-        service = new EmpaqueServiceImpl(empaqueRepository, detalleRepository, proformaRepository, pedidoService, mayoristaService,
+        service = new EmpaqueServiceImpl(empaqueRepository, mock(xyz.pangosoft.dtodo.repository.IBultoRepository.class), detalleRepository, proformaRepository, pedidoService, mayoristaService,
                 inventarioService, movimientoService, ambito, usuarioService, auditoria);
 
         Usuario bodega = new Usuario();

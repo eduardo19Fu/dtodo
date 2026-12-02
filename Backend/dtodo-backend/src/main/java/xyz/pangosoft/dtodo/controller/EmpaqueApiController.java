@@ -4,7 +4,11 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
+import java.nio.charset.StandardCharsets;
+
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -23,6 +27,7 @@ import xyz.pangosoft.dtodo.dto.EmpaqueDto;
 import xyz.pangosoft.dtodo.dto.GuardarEmpaqueDto;
 import xyz.pangosoft.dtodo.dto.NoDespachadoDto;
 import xyz.pangosoft.dtodo.service.IEmpaqueService;
+import xyz.pangosoft.dtodo.service.impl.ReporteNoDespachadosService;
 
 /** Empaque digital de los pedidos mayoristas: bodega cuenta lo que empaca, lo cierra y el administrador puede reabrirlo. */
 @CrossOrigin(origins = { "http://localhost:4200", "https://dtodojalapa.xyz" })
@@ -33,6 +38,7 @@ import xyz.pangosoft.dtodo.service.IEmpaqueService;
 public class EmpaqueApiController {
 
     private final IEmpaqueService empaqueService;
+    private final ReporteNoDespachadosService reporteNoDespachados;
 
     @Secured({ "ROLE_ADMIN", "ROLE_BODEGA" })
     @PostMapping("/pedido/{idProforma}/abrir")
@@ -75,5 +81,25 @@ public class EmpaqueApiController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
             @RequestParam(required = false) Integer idCliente, @RequestParam(required = false) Integer idSucursal) {
         return ResponseEntity.ok(empaqueService.noDespachados(desde, hasta, idCliente, idSucursal));
+    }
+
+    @Secured({ "ROLE_ADMIN", "ROLE_BODEGA" })
+    @GetMapping("/no-despachados/reporte")
+    public ResponseEntity<byte[]> reporteNoDespachados(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
+            @RequestParam(required = false) Integer idCliente, @RequestParam(required = false) Integer idSucursal,
+            @RequestParam(defaultValue = "PDF") String formato) {
+        byte[] contenido = reporteNoDespachados.generar(desde, hasta, idCliente, idSucursal, formato);
+        boolean esPdf = !"XLSX".equalsIgnoreCase(formato);
+        String disposition = (esPdf ? "inline" : "attachment") + "; filename=\"no_despachados" + (esPdf ? ".pdf" : ".xlsx") + "\"";
+        return ResponseEntity.ok()
+                .contentType(esPdf ? MediaType.APPLICATION_PDF
+                        : MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        new String(disposition.getBytes(StandardCharsets.UTF_8), StandardCharsets.ISO_8859_1))
+                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .contentLength(contenido.length)
+                .body(contenido);
     }
 }
