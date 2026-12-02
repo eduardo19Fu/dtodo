@@ -66,6 +66,11 @@ public interface IFacturaRepository extends JpaRepository<Factura, Long> {
 
     Optional<Factura> findFacturaByCorrelativoSatAndSerieSat(String correlativoSat, String serieSat);
 
+    /** Las facturas vigentes (no anuladas) de un período, con su usuario y la ruta y vendedor del cliente: la base de la comisión de tienda. */
+    @Query("select distinct f from Factura f left join fetch f.usuario left join fetch f.cliente c left join fetch c.ruta r "
+            + "left join fetch r.vendedor where f.fecha >= :desde and f.fecha < :hasta and f.estado.estado <> 'ANULADO' order by f.fecha")
+    List<Factura> vigentesEntre(@Param("desde") java.util.Date desde, @Param("hasta") java.util.Date hasta);
+
     @Query("select new xyz.pangosoft.dtodo.dto.DocumentoOrigenNotaDto(" +
             "f.idFactura, c.idCliente, c.nombre, f.correlativoSat, f.serieSat) " +
             "from Factura f join f.cliente c " +

@@ -145,7 +145,7 @@
 
       <section class="menu-group" *ngIf="mostrarGrupo('mayoristas') && authService.hasRole('ROLE_ADMIN')"
         [class.is-open]="menuAbierto('mayoristas')"
-        [class.is-active]="router.url.startsWith('/rutas') || router.url.startsWith('/descuentos') || router.url.startsWith('/autorizaciones') || router.url.startsWith('/comisiones') || router.url.startsWith('/indicadores')">
+        [class.is-active]="router.url.startsWith('/rutas') || router.url.startsWith('/descuentos') || router.url.startsWith('/autorizaciones') || router.url.startsWith('/comisiones') || router.url.startsWith('/comisiones-tienda') || router.url.startsWith('/indicadores')">
         <button type="button" class="menu-link group-trigger" (click)="alternarMenu('mayoristas')"
           [attr.aria-expanded]="menuAbierto('mayoristas')" title="Mayoristas">
           <span class="menu-icon"><i class="fas fa-route" aria-hidden="true"></i><span class="new-dot" aria-hidden="true"></span></span>
@@ -161,7 +161,9 @@
           <a *ngIf="coincide('autorizaciones', 'descuentos', 'mayoristas', 'proformas por autorizar', 'crédito', 'credito')" [routerLink]="['/autorizaciones/index']" class="submenu-link"
             [class.active]="router.url.startsWith('/autorizaciones')" (click)="notificarNavegacion()"><span></span>Autorizaciones</a>
           <a *ngIf="coincide('comisiones', 'vendedores', 'metas', 'mayoristas')" [routerLink]="['/comisiones/index']" class="submenu-link"
-            [class.active]="router.url.startsWith('/comisiones')" (click)="notificarNavegacion()"><span></span>Comisiones</a>
+            [class.active]="router.url.startsWith('/comisiones/')" (click)="notificarNavegacion()"><span></span>Comisiones</a>
+          <a *ngIf="coincide('comisión de tienda', 'comision de tienda', 'tienda', 'colaboradores', 'trimestral', 'mayoristas')" [routerLink]="['/comisiones-tienda/index']" class="submenu-link"
+            [class.active]="router.url.startsWith('/comisiones-tienda')" (click)="notificarNavegacion()"><span></span>Comisión de tienda</a>
           <a *ngIf="coincide('indicadores', 'kpi', 'ventas', 'vendedores', 'a tiempo', 'mayoristas')" [routerLink]="['/indicadores/index']" class="submenu-link"
             [class.active]="router.url.startsWith('/indicadores')" (click)="notificarNavegacion()"><span></span>Indicadores</a>
           <a *ngIf="coincide('tutorial', 'manual', 'ayuda', 'mayoristas')" href="assets/manual/manual-mayoristas.html" target="_blank" rel="noopener"

@@ -1,0 +1,214 @@
+<header class="management-header">
+  <div class="management-heading">
+    <h1>{{title}}</h1>
+    <app-sucursal-subtitulo></app-sucursal-subtitulo>
+    <p>Lo que ganan los colaboradores de tienda y los vendedores de ruta por las ventas de tienda, cada trimestre.</p>
+  </div>
+  <div class="listing-actions">
+    <div class="selector-trimestre">
+      <button type="button" class="btn btn-sm listing-table-action listing-action-view" (click)="cambiarTrimestre(-1)" [disabled]="cargando"
+        aria-label="Trimestre anterior" appTooltip="Trimestre anterior">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+      <span class="trimestre-actual">T{{trimestre}} · {{anio}}</span>
+      <button type="button" class="btn btn-sm listing-table-action listing-action-view" (click)="cambiarTrimestre(1)" [disabled]="cargando"
+        aria-label="Trimestre siguiente" appTooltip="Trimestre siguiente">
+        <i class="fas fa-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+</header>
+
+<details class="management-help">
+  <summary>Condiciones de la comisión</summary>
+  <p>Cobra quien tiene la comisión activa, por las facturas de los pedidos que registra y por sus ventas de mostrador. El vendedor de ruta del cliente
+    gana el mismo porcentaje por esas compras. Se calcula sobre lo facturado; las notas de crédito restan en el trimestre en que se emiten.
+    Las ventas de tienda no cuentan para las metas anuales de los vendedores.</p>
+</details>
+
+<div *ngIf="errorCarga" class="listing-alert listing-alert-warning" role="alert">
+  <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+  <span class="listing-alert-text">No fue posible cargar la comisión.</span>
+  <button type="button" class="btn listing-page-action listing-secondary-action listing-compact" (click)="cargar()">
+    <i class="fas fa-redo"></i> Reintentar
+  </button>
+</div>
+
+<div *ngIf="avance && liquidado" class="listing-alert listing-alert-success" role="status">
+  <i class="fas fa-lock" aria-hidden="true"></i>
+  <span class="listing-alert-text">
+    Trimestre liquidado el {{avance.fechaLiquidacion | date: 'dd/MM/yyyy HH:mm'}}<span *ngIf="avance.liquidadoPor"> por {{avance.liquidadoPor}}</span>.
+    Lo que ves es lo que se guardó.
+  </span>
+  <button type="button" class="btn listing-page-action listing-danger-action listing-compact" (click)="deshacer()" [disabled]="trabajando">
+    <i class="fas fa-undo"></i> Reabrir trimestre
+  </button>
+</div>
+
+<div class="card listing-card">
+  <div class="card-header listing-card-header"><i class="fas fa-percent" aria-hidden="true"></i>Porcentaje de la comisión</div>
+  <div class="card-body">
+    <div class="meta" *ngIf="config">
+      <div class="listing-field">
+        <label for="porcentaje-tienda">Porcentaje (%)</label>
+        <input type="number" class="form-control" id="porcentaje-tienda" name="porcentaje-tienda" min="0" max="100" step="0.05"
+          [(ngModel)]="porcentajeEditado">
+      </div>
+      <button type="button" class="btn listing-page-action listing-primary-action listing-compact" (click)="guardarPorcentaje()"
+        [disabled]="trabajando || !porcentajeModificado">
+        <i class="fas fa-save"></i> Guardar
+      </button>
+      <button type="button" class="btn listing-page-action listing-ghost-action listing-compact" (click)="descartarPorcentaje()" *ngIf="porcentajeModificado">
+        Descartar
+      </button>
+    </div>
+    <p class="listing-note mt-2 mb-0">El cambio vale para los trimestres sin liquidar; los liquidados conservan el porcentaje con que se pagaron.</p>
+
+    <div *ngIf="config && config.historial.length > 1" class="mt-3">
+      <button type="button" class="btn btn-link p-0" (click)="historialAbierto = !historialAbierto" [attr.aria-expanded]="historialAbierto">
+        <i class="fas" [ngClass]="historialAbierto ? 'fa-chevron-down' : 'fa-chevron-right'" aria-hidden="true"></i>
+        Historial de cambios ({{config.historial.length}})
+      </button>
+      <ol class="listing-timeline mt-2" *ngIf="historialAbierto">
+        <li *ngFor="let cambio of config.historial">
+          <span class="listing-timeline-icon" aria-hidden="true"><i class="fas fa-percent"></i></span>
+          <div class="listing-timeline-body">
+            <div class="listing-timeline-head"><strong>{{cambio.porcentaje}} %</strong><time>{{cambio.fecha | date: 'dd/MM/yyyy HH:mm'}}</time></div>
+            <div class="listing-timeline-who" *ngIf="cambio.usuario"><i class="fas fa-user" aria-hidden="true"></i> {{cambio.usuario}}</div>
+            <p class="listing-timeline-motivo" *ngIf="cambio.motivo"><em>Motivo:</em> {{cambio.motivo}}</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<div class="card listing-card mt-3">
+  <div class="card-header listing-card-header"><i class="fas fa-user-check" aria-hidden="true"></i>Quién cobra la comisión
+    <span class="contador-activos">{{cantidadActivos}} activos</span>
+  </div>
+  <div class="card-body">
+    <p class="listing-note">Solo cobra quien tenga la casilla activa. Actívala para los colaboradores que cumplen las reglas de la tienda y desactívala cuando dejen de cumplirlas.</p>
+    <p class="listing-note" *ngIf="colaboradores.length === 0">No hay usuarios para mostrar.</p>
+    <ul class="lista-colaboradores" *ngIf="colaboradores.length > 0">
+      <li *ngFor="let colaborador of colaboradores">
+        <label class="listing-check">
+          <input type="checkbox" [checked]="colaborador.activo" (change)="alternarColaborador(colaborador)"
+            [name]="'colaborador' + colaborador.idUsuario" [attr.aria-label]="'Comisión de tienda de ' + colaborador.nombre">
+          <span><strong>{{colaborador.nombre}}</strong> <small class="text-muted">{{colaborador.usuario}}</small></span>
+        </label>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<div class="listing-stats mt-3" *ngIf="avance && avance.filas.length > 0">
+  <div class="listing-stat">
+    <span>Facturado</span><strong>{{avance.totalFacturado | currency: 'Q' : 'symbol'}}</strong>
+    <small>menos {{avance.totalNotasCredito | currency: 'Q' : 'symbol'}} en notas de crédito</small>
+  </div>
+  <div class="listing-stat is-success">
+    <span>{{liquidado ? 'Comisión liquidada' : 'Comisión del trimestre'}}</span>
+    <strong>{{avance.totalComision | currency: 'Q' : 'symbol'}}</strong>
+    <small>al {{avance.porcentaje}} %</small>
+  </div>
+</div>
+
+<div class="card listing-card mt-3">
+  <div class="card-header listing-card-header"><i class="fas fa-store" aria-hidden="true"></i>{{etiquetaTrimestre}} de {{anio}}</div>
+  <div class="card-body">
+    <div *ngIf="cargando" class="text-center p-4">
+      <div class="spinner-border text-primary" role="status"><span class="sr-only">Cargando...</span></div>
+    </div>
+
+    <div *ngIf="!cargando && avance && avance.filas.length === 0" class="listing-empty-state">
+      <span class="listing-empty-icon" aria-hidden="true"><i class="fas fa-store"></i></span>
+      <div class="listing-empty-state-body">
+        <strong>Sin comisiones en este trimestre</strong>
+        <p>Ninguna factura cuenta todavía. Revisa que los colaboradores tengan la comisión activa.</p>
+      </div>
+    </div>
+
+    <div class="table-responsive" *ngIf="!cargando && avance && avance.filas.length > 0">
+      <table class="table mobile-data-table">
+        <thead>
+          <tr>
+            <th scope="col">Beneficiario</th>
+            <th scope="col">Rol</th>
+            <th scope="col" class="text-right">Facturado</th>
+            <th scope="col" class="text-right">Notas de crédito</th>
+            <th scope="col" class="text-right">Base</th>
+            <th scope="col" class="text-right">Comisión</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let fila of avance.filas; trackBy: trackFila">
+            <td data-label="Beneficiario"><strong>{{fila.nombre}}</strong></td>
+            <td data-label="Rol">
+              <span class="listing-status-pill" [ngClass]="fila.rol === 'COLABORADOR' ? 'listing-status-primary' : 'listing-status-info'">{{etiquetaRol(fila.rol)}}</span>
+            </td>
+            <td data-label="Facturado" class="text-money">{{fila.facturado | currency: 'Q' : 'symbol'}}</td>
+            <td data-label="Notas de crédito" class="text-money">{{fila.notasCredito | currency: 'Q' : 'symbol'}}</td>
+            <td data-label="Base" class="text-money">{{fila.base | currency: 'Q' : 'symbol'}}</td>
+            <td data-label="Comisión" class="text-money"><strong>{{fila.comision | currency: 'Q' : 'symbol'}}</strong></td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="5">Total de comisión</td>
+            <td data-label="Comisión" class="text-money">{{avance.totalComision | currency: 'Q' : 'symbol'}}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <p *ngIf="motivoSinLiquidar" class="listing-note mt-2">{{motivoSinLiquidar}}</p>
+
+    <div class="mt-3" *ngIf="avance && avance.detalle.length > 0">
+      <button type="button" class="btn btn-link p-0" (click)="detalleAbierto = !detalleAbierto" [attr.aria-expanded]="detalleAbierto">
+        <i class="fas" [ngClass]="detalleAbierto ? 'fa-chevron-down' : 'fa-chevron-right'" aria-hidden="true"></i>
+        Ver las {{avance.detalle.length}} facturas y notas de crédito que cuentan
+      </button>
+      <div class="table-responsive mt-2" *ngIf="detalleAbierto">
+        <table class="table mobile-data-table">
+          <thead>
+            <tr>
+              <th scope="col">Documento</th>
+              <th scope="col">Fecha</th>
+              <th scope="col">Cliente</th>
+              <th scope="col">Beneficiario</th>
+              <th scope="col" class="text-right">Monto</th>
+              <th scope="col" class="text-right">Comisión</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let linea of avance.detalle">
+              <td data-label="Documento">{{linea.documento}}</td>
+              <td data-label="Fecha">{{linea.fecha | date: 'dd/MM/yyyy'}}</td>
+              <td data-label="Cliente">{{linea.cliente}}</td>
+              <td data-label="Beneficiario">{{linea.beneficiario}} <small class="text-muted">{{etiquetaRol(linea.rol)}}</small></td>
+              <td data-label="Monto" class="text-money">{{linea.monto | currency: 'Q' : 'symbol'}}</td>
+              <td data-label="Comisión" class="text-money">{{linea.comision | currency: 'Q' : 'symbol'}}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="listing-actions mt-3" *ngIf="avance">
+      <button type="button" class="btn listing-page-action listing-primary-action" (click)="liquidar()" *ngIf="!liquidado" [disabled]="!puedeLiquidar">
+        <i class="fas fa-check-double"></i> Liquidar el trimestre
+      </button>
+      <button type="button" class="btn listing-page-action listing-export-pdf" (click)="descargar('PDF')" [disabled]="trabajando"
+        [attr.aria-busy]="generandoReporte === 'PDF'">
+        <i class="fas" [ngClass]="generandoReporte === 'PDF' ? 'fa-spinner fa-spin' : 'fa-file-pdf'" aria-hidden="true"></i>
+        {{generandoReporte === 'PDF' ? 'Generando PDF...' : 'Reporte PDF'}}
+      </button>
+      <button type="button" class="btn listing-page-action listing-export-excel" (click)="descargar('XLSX')" [disabled]="trabajando"
+        [attr.aria-busy]="generandoReporte === 'XLSX'">
+        <i class="fas" [ngClass]="generandoReporte === 'XLSX' ? 'fa-spinner fa-spin' : 'fa-file-excel'" aria-hidden="true"></i>
+        {{generandoReporte === 'XLSX' ? 'Generando Excel...' : 'Reporte Excel'}}
+      </button>
+    </div>
+  </div>
+</div>

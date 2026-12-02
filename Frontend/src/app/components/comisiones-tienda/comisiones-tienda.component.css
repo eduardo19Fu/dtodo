@@ -1,0 +1,55 @@
+/* Los estilos de botones, campos, resúmenes, avisos y tablas son los compartidos de src/styles.css (listing-*). */
+.selector-trimestre {
+  align-items: center;
+  display: flex;
+  gap: 0.6rem;
+  justify-content: flex-end;
+}
+
+.trimestre-actual {
+  background: #fff;
+  border: 1px solid #d8e1ee;
+  border-radius: 10px;
+  box-shadow: 0 2px 5px rgba(36, 62, 98, 0.06);
+  color: #172b47;
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+  min-width: 7rem;
+  padding: 0.3rem 0.9rem;
+  text-align: center;
+}
+
+.meta {
+  align-items: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+}
+
+.meta .listing-field {
+  flex: 0 1 200px;
+}
+
+.contador-activos {
+  color: #52647c;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-left: auto;
+}
+
+.lista-colaboradores {
+  display: grid;
+  gap: 0.25rem 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lista-colaboradores .listing-check {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.3rem 0;
+}

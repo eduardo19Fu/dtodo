@@ -6,6 +6,11 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## [Unreleased]
 
+### Agregado — Comisión por venta en tienda
+- Nueva pantalla **Mayoristas → Comisión de tienda** (solo administrador). Cada trimestre de calendario, el colaborador que registra una venta (pedido facturado o venta de mostrador, también a consumidor final) y el vendedor de ruta del cliente ganan el mismo porcentaje (0.5 % por defecto) sobre lo **facturado**. Las facturas anuladas no cuentan y las notas de crédito restan en el trimestre en que se emiten. Si el vendedor de ruta registró la venta cobra una sola vez; un cliente sin ruta solo da comisión al colaborador. Las ventas de tienda no cuentan para las metas anuales.
+- Solo cobra quien tiene activa la casilla **Quién cobra la comisión** (la maneja el administrador). El porcentaje se cambia desde la misma pantalla y queda un historial. El trimestre se liquida cuando termina (queda guardado y no se recalcula) y puede reabrirse con motivo. Reportes PDF y Excel con el detalle de cada factura y nota de crédito.
+- Script `27_comisiones_tienda.sql` (columna `usuarios.comision_tienda` y tablas `comisiones_tienda_config`, `comisiones_tienda_liquidaciones`, `comisiones_tienda_deshechas`; aplicado en dev; debe aplicarse antes de desplegar el jar). Limitación: una factura anulada después de pagar su trimestre no se descuenta en el siguiente, porque el sistema no guarda la fecha de anulación.
+
 ### Cambiado — Precio con descuento a tres decimales
 - El precio unitario con descuento ya no se redondea a centavos: papel china a Q0.50 con 33 % se cobra a **Q0.335** por unidad. El importe de la línea es ese precio por la cantidad, redondeado **una sola vez** a centavos (100 unidades = Q33.50; antes 100 × Q0.34 = Q34.00). Esto también corrige el error de redondeo que crecía con la cantidad en las líneas con descuento.
 - Aplica a la proforma, a la factura y al XML FEL (precio unitario con tres decimales; el importe de la línea sigue a centavos). Un precio mayorista fijo sigue dando exactamente su precio (Q486.19, no Q486.190 ni Q486.191). La columna «Nuevo precio» de la proforma y de la factura, y los PDF de proforma, muestran hasta tres decimales.

@@ -493,4 +493,34 @@ class FacturaServiceImplTest {
         verify(movimientosVenta).save(argThat(movimiento -> movimiento.getTipoMovimiento() == TipoMovimientoEnum.ANULACION_FACTURA
                 && movimiento.getCantidad() == 2));
     }
+
+    @Test
+    void facturaConDescuentoDeTresDecimalesLlevaElPrecioUnitarioExactoYElImporteACentavos() throws Exception {
+        FacturaServiceImpl service = new FacturaServiceImpl(
+                mock(IFacturaRepository.class), mock(ITipoFacturaRepository.class), mock(IEmisorService.class),
+                mock(IEstadoService.class), mock(ITipoFacturaService.class), mock(ICorrelativoService.class),
+                mock(ICertificadorService.class), mock(IMovimientoProductoService.class), mock(IUsuarioService.class),
+                mock(IFelService.class), mock(IInventarioFacturaPedidoService.class), mock(DataSource.class));
+        Producto papelChina = new Producto();
+        papelChina.setNombre("PAPEL CHINA");
+        papelChina.setPrecioVenta(new BigDecimal("0.50"));
+        Factura factura = new Factura();
+        factura.getItemsFactura().add(DetalleFactura.builder().producto(papelChina).cantidad(100)
+                .descuento(new BigDecimal("33")).build());
+        factura.getItemsFactura().add(DetalleFactura.builder().producto(papelChina).cantidad(3)
+                .descuento(new BigDecimal("33")).build());
+
+        Method configurar = FacturaServiceImpl.class.getDeclaredMethod("configurarItemsFacturaFel", Factura.class);
+        configurar.setAccessible(true);
+        @SuppressWarnings("unchecked")
+        java.util.List<xyz.pangosoft.dtodo.fel.model.Items> items =
+                (java.util.List<xyz.pangosoft.dtodo.fel.model.Items>) configurar.invoke(service, factura);
+
+        assertEquals(0.335, items.get(0).getPrecioUnitario(), 0.0000001);
+        assertEquals(33.5, items.get(0).getPrecio(), 0.0000001);
+        assertEquals(33.5, items.get(0).getTotal(), 0.0000001);
+        // 3 x Q0.335 = Q1.005: el importe se redondea una sola vez, a centavos
+        assertEquals(1.01, items.get(1).getPrecio(), 0.0000001);
+        assertEquals(1.01, items.get(1).getTotal(), 0.0000001);
+    }
 }

@@ -99,3 +99,9 @@ ALTER TABLE clientes
     DROP COLUMN dias_credito;
 
 DROP TABLE IF EXISTS rutas;
+
+-- Comisión por venta en tienda (script 27)
+DROP TABLE IF EXISTS comisiones_tienda_deshechas;
+DROP TABLE IF EXISTS comisiones_tienda_liquidaciones;
+DROP TABLE IF EXISTS comisiones_tienda_config;
+ALTER TABLE usuarios DROP COLUMN comision_tienda;
