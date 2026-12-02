@@ -55,6 +55,7 @@ public class PedidoServiceImpl implements IPedidoService {
     private final IUsuarioService usuarioService;
     private final IUsuarioRepository usuarioRepository;
     private final IProformaAuditoriaService auditoria;
+    private final xyz.pangosoft.dtodo.repository.IEmpaqueRepository empaqueRepository;
 
     @Transactional(readOnly = true)
     @Override
@@ -169,6 +170,11 @@ public class PedidoServiceImpl implements IPedidoService {
             throw new ReglaNegocioException(proforma.getEstadoPedido().entregado()
                     ? "El pedido " + proforma.getNoProforma() + " ya se entregó y no puede regresar de etapa."
                     : "El pedido " + proforma.getNoProforma() + " está en la primera etapa.");
+        }
+        if (proforma.getEstadoPedido() == EstadoPedidoEnum.EMPACADA && empaqueRepository.findFirstByIdProformaOrderByIdEmpaqueDesc(idProforma)
+                .map(empaque -> xyz.pangosoft.dtodo.model.Empaque.CERRADO.equals(empaque.getEstado())).orElse(false)) {
+            throw new ReglaNegocioException("El pedido " + proforma.getNoProforma() + " tiene el empaque cerrado. Para regresarlo, reabra "
+                    + "el empaque desde «Empacar pedido»: así se devuelve el inventario y se restaura la proforma.");
         }
         proforma.setEstadoPedido(anterior);
         proformaRepository.save(proforma);

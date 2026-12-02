@@ -128,6 +128,12 @@
               <i class="fas" [ngClass]="procesando === pedido.idProforma ? 'fa-spinner fa-spin' : 'fa-arrow-right'" aria-hidden="true"></i>
               {{textoAvance(pedido)}}
             </button>
+            <a *ngIf="puedeEmpacar(pedido)" class="accion-principal accion-avance" [routerLink]="['/empaques/pedido', pedido.idProforma]">
+              <i class="fas fa-box-open" aria-hidden="true"></i> Empacar pedido
+            </a>
+            <a *ngIf="puedeVerEmpaque(pedido)" class="accion-principal accion-ver-empaque" [routerLink]="['/empaques/pedido', pedido.idProforma]">
+              <i class="fas fa-box" aria-hidden="true"></i> Ver empaque
+            </a>
             <button *ngIf="puedeEntregar(pedido)" type="button" class="accion-principal accion-entrega" (click)="verDetalle(pedido, true)"
               [attr.aria-label]="'Registrar la entrega del pedido ' + pedido.noProforma">
               <i class="fas fa-truck" aria-hidden="true"></i> Registrar entrega

@@ -48,7 +48,7 @@ class PedidoServiceImplTest {
     private final IProformaAuditoriaService auditoria = mock(IProformaAuditoriaService.class);
     private final PedidoServiceImpl service =
             new PedidoServiceImpl(proformaRepository, etapaRepository, mock(IProformaEntregaRepository.class), ambito,
-                    usuarioService, usuarioRepository, auditoria);
+                    usuarioService, usuarioRepository, auditoria, mock(xyz.pangosoft.dtodo.repository.IEmpaqueRepository.class));
 
     @BeforeEach
     void sesion() {

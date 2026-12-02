@@ -43,6 +43,8 @@
                    WHEN 'ENTREGA_PRODUCTO_NOTA' THEN 'Entrega de nota de crédito'
                    WHEN 'ENTREGA_PROFORMA' THEN 'Entrega de pedido'
                    WHEN 'ANULACION_ENTREGA_PROFORMA' THEN 'Anulación de entrega de pedido'
+                   WHEN 'EMPAQUE_PEDIDO' THEN 'Empaque de pedido'
+                   WHEN 'ANULACION_EMPAQUE_PEDIDO' THEN 'Reapertura de empaque de pedido'
                    WHEN 'DEVOLUCION_CLIENTE' THEN 'Devolución de cliente'
                    WHEN 'ANULACION_DEVOLUCION_CLIENTE' THEN 'Anulación de devolución de cliente'
                    ELSE REPLACE(mp.tipo_movimiento, '_', ' ')
@@ -54,6 +56,7 @@
                    WHEN 'NOTA_CREDITO' THEN CONCAT('Nota de crédito #', nc.id_nota_credito)
                    WHEN 'DESPACHO_BODEGA' THEN CONCAT('Despacho de bodega #', mp.id_documento_origen)
                    WHEN 'ENTREGA_PROFORMA' THEN CONCAT('Entrega de pedido #', mp.id_documento_origen)
+                   WHEN 'EMPAQUE_PEDIDO' THEN CONCAT('Empaque de pedido #', mp.id_documento_origen)
                    WHEN 'DEVOLUCION_BODEGA' THEN CONCAT('Devolución a bodega #', mp.id_documento_origen)
                    WHEN 'DEVOLUCION_CLIENTE' THEN CONCAT('Devolución de cliente #', mp.id_documento_origen)
                    ELSE CASE WHEN mp.tipo_movimiento IN ('ENTRADA', 'SALIDA')
@@ -63,7 +66,7 @@
                    WHEN mp.tipo_documento_origen = 'FACTURA' OR mp.tipo_movimiento IN ('VENTA', 'ANULACION_FACTURA')
                        THEN 'Factura'
                    WHEN mp.tipo_documento_origen = 'ENTREGA_PROFORMA'
-                       OR mp.tipo_movimiento IN ('ENTREGA_PROFORMA', 'ANULACION_ENTREGA_PROFORMA', 'DEVOLUCION_CLIENTE')
+                       OR mp.tipo_movimiento IN ('ENTREGA_PROFORMA', 'EMPAQUE_PEDIDO', 'ANULACION_ENTREGA_PROFORMA', 'ANULACION_EMPAQUE_PEDIDO', 'DEVOLUCION_CLIENTE')
                        THEN 'Entrega de pedido mayorista'
                    WHEN mp.tipo_documento_origen = 'NOTA_CREDITO'
                        OR mp.tipo_movimiento IN ('NOTA_CREDITO', 'ANULACION_NOTA', 'ENTREGA_PRODUCTO_NOTA')
@@ -79,17 +82,17 @@
                COALESCE(u.usuario, '') AS usuario,
                mp.stock_inicial,
                CAST(CASE
-                   WHEN mp.tipo_movimiento IN ('COMPRA', 'ENTRADA', 'ANULACION_FACTURA', 'ANULACION_NOTA', 'ANULACION_ENTREGA_PROFORMA', 'DEVOLUCION_CLIENTE')
+                   WHEN mp.tipo_movimiento IN ('COMPRA', 'ENTRADA', 'ANULACION_FACTURA', 'ANULACION_NOTA', 'ANULACION_ENTREGA_PROFORMA', 'ANULACION_EMPAQUE_PEDIDO', 'DEVOLUCION_CLIENTE')
                    THEN mp.cantidad ELSE 0 END AS SIGNED) AS entrada,
                CAST(CASE
-                   WHEN mp.tipo_movimiento IN ('VENTA', 'SALIDA', 'ELIMINAR_COMPRA', 'ENTREGA_PRODUCTO_NOTA', 'ENTREGA_PROFORMA', 'ANULACION_DEVOLUCION_CLIENTE')
+                   WHEN mp.tipo_movimiento IN ('VENTA', 'SALIDA', 'ELIMINAR_COMPRA', 'ENTREGA_PRODUCTO_NOTA', 'ENTREGA_PROFORMA', 'EMPAQUE_PEDIDO', 'ANULACION_DEVOLUCION_CLIENTE')
                    THEN mp.cantidad ELSE 0 END AS SIGNED) AS salida,
                CAST(mp.stock_inicial
                    + CASE
-                       WHEN mp.tipo_movimiento IN ('COMPRA', 'ENTRADA', 'ANULACION_FACTURA', 'ANULACION_NOTA', 'ANULACION_ENTREGA_PROFORMA', 'DEVOLUCION_CLIENTE')
+                       WHEN mp.tipo_movimiento IN ('COMPRA', 'ENTRADA', 'ANULACION_FACTURA', 'ANULACION_NOTA', 'ANULACION_ENTREGA_PROFORMA', 'ANULACION_EMPAQUE_PEDIDO', 'DEVOLUCION_CLIENTE')
                        THEN mp.cantidad ELSE 0 END
                    - CASE
-                       WHEN mp.tipo_movimiento IN ('VENTA', 'SALIDA', 'ELIMINAR_COMPRA', 'ENTREGA_PRODUCTO_NOTA', 'ENTREGA_PROFORMA', 'ANULACION_DEVOLUCION_CLIENTE')
+                       WHEN mp.tipo_movimiento IN ('VENTA', 'SALIDA', 'ELIMINAR_COMPRA', 'ENTREGA_PRODUCTO_NOTA', 'ENTREGA_PROFORMA', 'EMPAQUE_PEDIDO', 'ANULACION_DEVOLUCION_CLIENTE')
                        THEN mp.cantidad ELSE 0 END AS SIGNED) AS saldo
           FROM movimientos_producto mp
           LEFT JOIN usuarios u ON u.id_usuario = mp.id_usuario

@@ -1,0 +1,136 @@
+<header class="management-header">
+  <div class="management-heading">
+    <h1>{{title}}<span *ngIf="empaque"> · {{empaque.noProforma}}</span></h1>
+    <app-sucursal-subtitulo></app-sucursal-subtitulo>
+    <p>Cuenta lo que empacas de cada producto, explica lo que falta y cierra el empaque.</p>
+  </div>
+  <div class="listing-actions">
+    <a routerLink="/pedidos/index" class="btn listing-page-action listing-secondary-action"><i class="fas fa-arrow-left"></i> Volver a pedidos</a>
+  </div>
+</header>
+
+<div *ngIf="cargando" class="text-center p-4">
+  <div class="spinner-border text-primary" role="status"><span class="sr-only">Cargando...</span></div>
+</div>
+
+<div *ngIf="errorCarga" class="listing-alert listing-alert-warning" role="alert">
+  <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+  <span class="listing-alert-text">{{errorCarga}}</span>
+  <button type="button" class="btn listing-page-action listing-secondary-action listing-compact" (click)="cargar()">
+    <i class="fas fa-redo"></i> Reintentar
+  </button>
+</div>
+
+<ng-container *ngIf="empaque">
+  <div class="card listing-card">
+    <div class="card-body datos-pedido">
+      <div><span>Cliente</span><strong>{{empaque.cliente}}</strong></div>
+      <div><span>Ruta</span><strong>{{empaque.ruta || 'Sin ruta'}}</strong></div>
+      <div><span>Entrega</span><strong>{{empaque.modalidadEntrega === 'TIENDA' ? 'Recoge en tienda' : empaque.modalidadEntrega === 'TRANSPORTE' ? 'Transporte ajeno' : 'En ruta'}}</strong></div>
+      <div><span>Sucursal</span><strong>{{empaque.sucursal || '—'}}</strong></div>
+      <div><span>Empaque</span>
+        <strong><span class="listing-status-pill" [ngClass]="abierto ? 'listing-status-info' : 'listing-status-success'">{{abierto ? 'Abierto' : 'Cerrado'}}</span></strong>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!abierto" class="listing-alert listing-alert-success" role="status">
+    <i class="fas fa-lock" aria-hidden="true"></i>
+    <span class="listing-alert-text">
+      Empaque cerrado el {{empaque.fechaCierre | date: 'dd/MM/yyyy HH:mm'}}<span *ngIf="empaque.usuarioCierra"> por {{empaque.usuarioCierra}}</span>.
+      El inventario ya se descontó y la proforma quedó con lo empacado.
+    </span>
+    <button type="button" class="btn listing-page-action listing-danger-action listing-compact" (click)="reabrir()" *ngIf="puedeReabrir" [disabled]="trabajando">
+      <i class="fas fa-undo"></i> Reabrir empaque
+    </button>
+  </div>
+  <div *ngIf="abierto && empaque.motivoReapertura" class="listing-alert listing-alert-warning" role="status">
+    <i class="fas fa-undo" aria-hidden="true"></i>
+    <span class="listing-alert-text">Este empaque se reabrió: {{empaque.motivoReapertura}}</span>
+  </div>
+
+  <div class="card listing-card mt-3" *ngIf="abierto">
+    <div class="card-header listing-card-header"><i class="fas fa-barcode" aria-hidden="true"></i>Escáner</div>
+    <div class="card-body">
+      <div class="escaner">
+        <input #campoEscaner type="text" class="form-control" name="codigo" [(ngModel)]="codigo" (keyup.enter)="escanear()"
+          placeholder="Escanea o escribe el código del producto y presiona Enter" autocomplete="off" aria-label="Código del producto">
+        <button type="button" class="btn listing-page-action listing-secondary-action" (click)="escanear()"><i class="fas fa-search"></i> Buscar</button>
+      </div>
+      <p class="mensaje-escaneo" *ngIf="mensajeEscaneo" [class.es-error]="!mensajeEscaneo.ok" role="status">
+        <i class="fas" [ngClass]="mensajeEscaneo.ok ? 'fa-check-circle' : 'fa-exclamation-circle'" aria-hidden="true"></i> {{mensajeEscaneo.texto}}
+      </p>
+      <p class="listing-note mb-0">El escáner solo ubica el producto y suma una unidad. La cantidad siempre se puede escribir o corregir a mano.</p>
+    </div>
+  </div>
+
+  <div class="card listing-card mt-3">
+    <div class="card-header listing-card-header"><i class="fas fa-boxes" aria-hidden="true"></i>Productos del pedido
+      <span class="avance-total">{{totalEmpacadas | number}} de {{totalPedidas | number}} unidades</span>
+    </div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table mobile-data-table">
+          <thead>
+            <tr>
+              <th scope="col">Código</th>
+              <th scope="col">Producto</th>
+              <th scope="col" class="text-right">Pedido</th>
+              <th scope="col" class="text-right">Empacado</th>
+              <th scope="col" class="text-right">Falta</th>
+              <th scope="col">Motivo del faltante</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let linea of empaque.lineas; trackBy: trackLinea" [class.es-resaltada]="lineaResaltada === linea.idEmpaqueDetalle"
+              [class.con-faltante]="falta(linea) > 0">
+              <td data-label="Código">{{linea.codigo}}</td>
+              <td data-label="Producto">
+                <strong>{{linea.producto}}</strong>
+                <small class="d-block text-muted" *ngIf="linea.observacion">{{linea.observacion}}</small>
+                <span class="listing-status-pill listing-status-neutral" *ngIf="linea.lineaEliminada">Salió de la proforma</span>
+              </td>
+              <td data-label="Pedido" class="text-money">{{linea.cantidadPedida | number}}</td>
+              <td data-label="Empacado" class="text-money">
+                <input *ngIf="abierto" type="number" class="form-control cantidad-empacada" min="0" [max]="linea.cantidadPedida" step="1"
+                  [(ngModel)]="linea.cantidadEmpacada" (ngModelChange)="corregir(linea)" [name]="'empacado' + linea.idEmpaqueDetalle"
+                  [attr.aria-label]="'Cantidad empacada de ' + linea.producto">
+                <strong *ngIf="!abierto">{{linea.cantidadEmpacada | number}}</strong>
+              </td>
+              <td data-label="Falta" class="text-money">
+                <span class="listing-status-pill" [ngClass]="falta(linea) > 0 ? 'listing-status-warning' : 'listing-status-success'">{{falta(linea) | number}}</span>
+              </td>
+              <td data-label="Motivo del faltante">
+                <ng-container *ngIf="falta(linea) > 0">
+                  <select *ngIf="abierto" class="form-control" [(ngModel)]="linea.motivoFaltante" [name]="'motivo' + linea.idEmpaqueDetalle"
+                    [attr.aria-label]="'Motivo del faltante de ' + linea.producto">
+                    <option [ngValue]="null">Elige el motivo</option>
+                    <option *ngFor="let motivo of motivos" [ngValue]="motivo.clave">{{motivo.texto}}</option>
+                  </select>
+                  <input *ngIf="abierto && linea.motivoFaltante === 'OTRO'" type="text" class="form-control mt-1" maxlength="255"
+                    [(ngModel)]="linea.observacionFaltante" [name]="'obs' + linea.idEmpaqueDetalle" placeholder="Explica el motivo">
+                  <span *ngIf="!abierto">{{etiquetaMotivo(linea.motivoFaltante)}}<small class="d-block text-muted" *ngIf="linea.observacionFaltante">{{linea.observacionFaltante}}</small></span>
+                </ng-container>
+                <span *ngIf="falta(linea) <= 0" class="text-muted">—</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="listing-note mt-2" *ngIf="motivoSinCerrar">{{motivoSinCerrar}}</p>
+
+      <div class="listing-actions mt-3" *ngIf="abierto">
+        <button type="button" class="btn listing-page-action listing-primary-action" (click)="cerrar()" [disabled]="!puedeCerrar">
+          <i class="fas" [ngClass]="trabajando ? 'fa-spinner fa-spin' : 'fa-check-double'" aria-hidden="true"></i> Cerrar empaque
+        </button>
+        <button type="button" class="btn listing-page-action listing-secondary-action" (click)="guardar()" [disabled]="trabajando">
+          <i class="fas fa-save"></i> Guardar avance
+        </button>
+        <button type="button" class="btn listing-page-action listing-ghost-action" (click)="completarTodo()" [disabled]="trabajando">
+          Completar todo
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-container>

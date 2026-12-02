@@ -875,6 +875,23 @@
       <p>Mientras el pedido está en ruta, el administrador o bodega pueden <strong>cambiar el piloto</strong> con el icono del usuario (en una ventana azul con la lista de pilotos).</p>
       <p>Los botones de icono de cada pedido son, en este orden: <strong>ojo</strong> (ver el detalle), <strong>lista</strong> (hoja de picking), <strong>caja</strong> (lista de empaque), <strong>usuario</strong> (cambiar piloto) y <strong>flecha</strong> (regresar de etapa, solo administrador).</p>
 
+      <h3 id="empaque">9.3.1 Empacar un pedido</h3>
+      <p>Cuando el pedido está <em>Listo para empaque</em>, en <strong>Pedidos</strong> aparece el botón <span class="btn">Empacar pedido</span> (reemplaza a «Marcar empacado»). Se abre la pantalla de empaque:</p>
+      <ol class="steps">
+        <li>Cuenta lo que empacas de cada producto y escríbelo en <strong>Empacado</strong>. El campo <strong>Escáner</strong> ayuda a ubicar el producto: al escanear o escribir su código y pulsar <kbd>Enter</kbd> suma una unidad a esa línea (y avisa si el código no está en el pedido). El conteo es a mano: hay productos sin código de barras o con códigos repetidos.</li>
+        <li>Si de un producto empacas menos de lo pedido, elige el <strong>motivo del faltante</strong>: <em>Sin existencia, Dañado, No se encontró</em> u <em>Otro</em> (con una explicación). No se puede empacar más de lo pedido.</li>
+        <li><span class="btn">Guardar avance</span> conserva lo contado sin cerrar; <span class="btn">Completar todo</span> llena todo lo pedido. Con <span class="btn">Cerrar empaque</span> el pedido pasa a <em>Empacado</em>.</li>
+      </ol>
+      <div class="callout note">
+        <span class="callout-title">Qué pasa al cerrar el empaque</span>
+        <ul>
+          <li>El <strong>inventario se descuenta</strong> en ese momento (de la sucursal del pedido). La entrega ya solo confirma y no vuelve a descontar.</li>
+          <li>La <strong>proforma se corrige a lo empacado</strong>: baja la cantidad y el importe de la línea (conserva su descuento, incluso el precio de fardo) y el total. Una línea sin nada empacado sale de la proforma. El límite de crédito se recalcula con el nuevo total.</li>
+          <li>Lo que faltó queda registrado con su motivo como <strong>no despachado</strong> y no se vuelve a enviar.</li>
+          <li>Un empaque cerrado no se edita. El <strong>administrador</strong> puede <span class="btn">Reabrir empaque</span> (con motivo) mientras el pedido siga <em>Empacado</em>: devuelve el inventario, restaura la proforma y el pedido regresa a <em>Listo para empaque</em>. Para regresar un pedido empacado de etapa hay que reabrir primero su empaque.</li>
+        </ul>
+      </div>
+
       <h3>9.4 Registrar una entrega</h3>
       <p>Un pedido <em>En ruta</em> se entrega con <span class="btn">Registrar entrega</span>, que abre su detalle con el formulario de entrega. Mientras carga aparece el aviso <em>Cargando detalle</em> arriba a la derecha, y el detalle se abre cuando llegan los datos (se cierra con <kbd>Esc</kbd>, con la X o con <strong>Cerrar</strong>).</p>
       <p>El detalle tiene el mismo diseño que los demás: un resumen en tarjetas, los avisos de crédito o de cobro, la tabla de <strong>Productos</strong> con paginación (5, 10, 15 o 25 líneas por página, con &laquo;Mostrando X a Y de Z&raquo;), las entregas, las etapas y el historial plegable.</p>

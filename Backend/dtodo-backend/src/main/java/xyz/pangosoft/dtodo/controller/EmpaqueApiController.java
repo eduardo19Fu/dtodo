@@ -1,0 +1,79 @@
+package xyz.pangosoft.dtodo.controller;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import xyz.pangosoft.dtodo.dto.EmpaqueDto;
+import xyz.pangosoft.dtodo.dto.GuardarEmpaqueDto;
+import xyz.pangosoft.dtodo.dto.NoDespachadoDto;
+import xyz.pangosoft.dtodo.service.IEmpaqueService;
+
+/** Empaque digital de los pedidos mayoristas: bodega cuenta lo que empaca, lo cierra y el administrador puede reabrirlo. */
+@CrossOrigin(origins = { "http://localhost:4200", "https://dtodojalapa.xyz" })
+@RestController
+@RequestMapping("/api/empaques")
+@RequiredArgsConstructor
+@Slf4j
+public class EmpaqueApiController {
+
+    private final IEmpaqueService empaqueService;
+
+    @Secured({ "ROLE_ADMIN", "ROLE_BODEGA" })
+    @PostMapping("/pedido/{idProforma}/abrir")
+    public ResponseEntity<EmpaqueDto> abrir(@PathVariable Long idProforma) {
+        log.info("Abriendo el empaque del pedido {}", idProforma);
+        return ResponseEntity.ok(empaqueService.abrir(idProforma));
+    }
+
+    @Secured({ "ROLE_ADMIN", "ROLE_BODEGA" })
+    @GetMapping("/pedido/{idProforma}")
+    public ResponseEntity<EmpaqueDto> delPedido(@PathVariable Long idProforma) {
+        EmpaqueDto empaque = empaqueService.delPedido(idProforma);
+        return empaque == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(empaque);
+    }
+
+    @Secured({ "ROLE_ADMIN", "ROLE_BODEGA" })
+    @PutMapping("/{idEmpaque}")
+    public ResponseEntity<EmpaqueDto> guardar(@PathVariable Long idEmpaque, @RequestBody GuardarEmpaqueDto cuenta) {
+        return ResponseEntity.ok(empaqueService.guardar(idEmpaque, cuenta));
+    }
+
+    @Secured({ "ROLE_ADMIN", "ROLE_BODEGA" })
+    @PostMapping("/{idEmpaque}/cerrar")
+    public ResponseEntity<EmpaqueDto> cerrar(@PathVariable Long idEmpaque, @RequestBody GuardarEmpaqueDto cuenta) {
+        log.info("Cerrando el empaque {}", idEmpaque);
+        return ResponseEntity.ok(empaqueService.cerrar(idEmpaque, cuenta));
+    }
+
+    @Secured("ROLE_ADMIN")
+    @PostMapping("/{idEmpaque}/reabrir")
+    public ResponseEntity<EmpaqueDto> reabrir(@PathVariable Long idEmpaque, @RequestBody Map<String, String> cuerpo) {
+        log.info("Reabriendo el empaque {}", idEmpaque);
+        return ResponseEntity.ok(empaqueService.reabrir(idEmpaque, cuerpo.get("motivo")));
+    }
+
+    @Secured({ "ROLE_ADMIN", "ROLE_BODEGA" })
+    @GetMapping("/no-despachados")
+    public ResponseEntity<List<NoDespachadoDto>> noDespachados(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
+            @RequestParam(required = false) Integer idCliente, @RequestParam(required = false) Integer idSucursal) {
+        return ResponseEntity.ok(empaqueService.noDespachados(desde, hasta, idCliente, idSucursal));
+    }
+}

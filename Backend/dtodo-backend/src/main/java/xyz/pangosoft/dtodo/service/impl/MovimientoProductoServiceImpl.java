@@ -315,6 +315,7 @@ public class MovimientoProductoServiceImpl implements IMovimientoProductoService
 				case ENTREGA_PRODUCTO_NOTA:
 				case ENTREGA_PROFORMA:
 				case ANULACION_DEVOLUCION_CLIENTE:
+				case EMPAQUE_PEDIDO:
 					log.debug("Operando salidas al stock por operaciones de tipo VENTA, SALIDA");
 					if (tmpStock < movimientoProducto.getCantidad()) {
 						throw stockInsuficiente(
@@ -327,6 +328,7 @@ public class MovimientoProductoServiceImpl implements IMovimientoProductoService
 				case ANULACION_FACTURA:
 				case ANULACION_NOTA:
 				case ANULACION_ENTREGA_PROFORMA:
+				case ANULACION_EMPAQUE_PEDIDO:
 				case DEVOLUCION_CLIENTE:
 					log.debug("Operando suma al stock por operaciones de tipo COMPRA, ENTRADA");
 					inventario.setStock(tmpStock + movimientoProducto.getCantidad());

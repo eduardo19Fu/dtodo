@@ -124,6 +124,13 @@ describe('PedidosComponent', () => {
     expect(component.etiquetaEstado('EN_RUTA')).toBe('En ruta');
     expect(component.textoAvance(pedido({ estadoPedido: 'EMPACADA' }))).toBe('Cargar y salir a ruta');
     expect(component.puedeAvanzar(pedido({ estadoPedido: 'EN_RUTA' }))).toBeFalse();
+    // «Listo para empaque» ya no avanza con el botón: bodega empaca el pedido en su pantalla.
+    expect(component.puedeAvanzar(pedido({ estadoPedido: 'LISTO_PARA_EMPAQUE' }))).toBeFalse();
+    expect(component.puedeEmpacar(pedido({ estadoPedido: 'LISTO_PARA_EMPAQUE' }))).toBeTrue();
+    expect(component.puedeEmpacar(pedido({ estadoPedido: 'LISTO_PARA_EMPAQUE', estadoAutorizacion: 'PENDIENTE' }))).toBeFalse();
+    expect(component.puedeEmpacar(pedido({ estadoPedido: 'EN_PREPARACION' }))).toBeFalse();
+    expect(component.puedeVerEmpaque(pedido({ estadoPedido: 'EMPACADA' }))).toBeTrue();
+    expect(component.puedeVerEmpaque(pedido({ estadoPedido: 'EN_RUTA' }))).toBeFalse();
     expect(component.puedeAvanzar(pedido({ estadoAutorizacion: 'PENDIENTE' }))).toBeFalse();
     expect(component.puedeAvanzar(pedido({ estadoAutorizacion: 'RECHAZADA' }))).toBeFalse();
     expect(component.puedeAvanzar(pedido({ estadoAutorizacion: 'APROBADA' }))).toBeTrue();

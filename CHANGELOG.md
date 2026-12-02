@@ -6,6 +6,12 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## [Unreleased]
 
+### Agregado — Empaque digital de pedidos (etapa 1)
+- En **Pedidos**, un pedido *Listo para empaque* muestra **Empacar pedido** (ya no «Marcar empacado»). La pantalla de empaque lleva el conteo de cada producto (a mano, con un campo de escáner que ubica el producto y suma una unidad), el motivo de cada faltante (sin existencia, dañado, no se encontró u otro) y el cierre.
+- Al **cerrar el empaque** se descuenta el inventario (movimiento `EMPAQUE_PEDIDO`; la entrega ya no vuelve a descontar lo empacado), la proforma queda con lo empacado (menos cantidad e importe, mismo descuento; una línea sin nada empacado sale) y se recalcula el límite de crédito; el pedido pasa a *Empacado* y lo que faltó queda registrado como no despachado. El administrador puede **reabrir** un empaque (con motivo) mientras el pedido siga empacado: devuelve el inventario y restaura la proforma, incluidas las líneas que salieron. Regresar de etapa un pedido empacado exige reabrir antes el empaque.
+- Script `26_empaque_digital.sql` (tablas `empaques` y `empaques_detalle`, y los tipos `EMPAQUE_PEDIDO` y `ANULACION_EMPAQUE_PEDIDO` en `movimientos_producto`; aplicado en dev; debe aplicarse antes de desplegar el jar). Kardex, movimientos y valorización de inventario reconocen los dos tipos nuevos.
+- Falta de esta entrega: bultos y etiqueta térmica de 80 mm, reporte de no despachados e historial del cliente (etapas 2 y 3).
+
 ### Agregado — Comisión por venta en tienda
 - Nueva pantalla **Mayoristas → Comisión de tienda** (solo administrador). Cada trimestre de calendario, el colaborador que registra una venta (pedido facturado o venta de mostrador, también a consumidor final) y el vendedor de ruta del cliente ganan el mismo porcentaje (0.5 % por defecto) sobre lo **facturado**. Las facturas anuladas no cuentan y las notas de crédito restan en el trimestre en que se emiten. Si el vendedor de ruta registró la venta cobra una sola vez; un cliente sin ruta solo da comisión al colaborador. Las ventas de tienda no cuentan para las metas anuales.
 - Solo cobra quien tiene activa la casilla **Quién cobra la comisión** (la maneja el administrador). El porcentaje se cambia desde la misma pantalla y queda un historial. El trimestre se liquida cuando termina (queda guardado y no se recalcula) y puede reabrirse con motivo. Reportes PDF y Excel con el detalle de cada factura y nota de crédito.

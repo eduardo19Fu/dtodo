@@ -300,7 +300,19 @@ export class PedidosComponent implements OnInit {
 
   /** Puede avanzar si bodega lo opera, tiene una etapa siguiente y su descuento no está pendiente ni rechazado. */
   puedeAvanzar(pedido: PedidoDto): boolean {
-    return this.puedeOperar && !!ACCION_AVANCE[pedido.estadoPedido] && !this.bloqueadoPorAutorizacion(pedido);
+    // «Listo para empaque» ya no avanza con un botón: bodega empaca el pedido en su pantalla, que lo deja «Empacado».
+    return this.puedeOperar && !!ACCION_AVANCE[pedido.estadoPedido] && pedido.estadoPedido !== 'LISTO_PARA_EMPAQUE'
+      && !this.bloqueadoPorAutorizacion(pedido);
+  }
+
+  /** Bodega empaca el pedido (cuenta lo que empaca y cierra) cuando está listo para empaque. */
+  puedeEmpacar(pedido: PedidoDto): boolean {
+    return this.puedeOperar && pedido.estadoPedido === 'LISTO_PARA_EMPAQUE' && !this.bloqueadoPorAutorizacion(pedido);
+  }
+
+  /** Un pedido ya empacado conserva el enlace a su empaque (donde el administrador puede reabrirlo). */
+  puedeVerEmpaque(pedido: PedidoDto): boolean {
+    return this.puedeOperar && pedido.estadoPedido === 'EMPACADA';
   }
 
   /** Un descuento o un crédito sin autorizar (pendiente o rechazado) impide que el pedido avance. */

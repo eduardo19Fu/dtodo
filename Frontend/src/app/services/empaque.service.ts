@@ -1,0 +1,50 @@
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+import { CuentaEmpaqueDto, EmpaqueDto, NoDespachadoDto } from '../dtos/empaque-dto';
+import { global } from './global';
+
+/**
+ * Empaque digital de los pedidos mayoristas. No muestra alertas: las reglas de negocio llegan como 422 con el mensaje en
+ * {@code error.error.message} y las muestra la pantalla.
+ */
+@Injectable({
+  providedIn: 'root'
+})
+export class EmpaqueService {
+
+  private url: string;
+
+  constructor(private http: HttpClient) {
+    this.url = `${global.url}/empaques`;
+  }
+
+  /** Abre el empaque del pedido, o devuelve el que ya tiene. */
+  abrir(idProforma: number): Observable<EmpaqueDto> {
+    return this.http.post<EmpaqueDto>(`${this.url}/pedido/${idProforma}/abrir`, null);
+  }
+
+  guardar(idEmpaque: number, cuenta: CuentaEmpaqueDto): Observable<EmpaqueDto> {
+    return this.http.put<EmpaqueDto>(`${this.url}/${idEmpaque}`, cuenta);
+  }
+
+  cerrar(idEmpaque: number, cuenta: CuentaEmpaqueDto): Observable<EmpaqueDto> {
+    return this.http.post<EmpaqueDto>(`${this.url}/${idEmpaque}/cerrar`, cuenta);
+  }
+
+  reabrir(idEmpaque: number, motivo: string): Observable<EmpaqueDto> {
+    return this.http.post<EmpaqueDto>(`${this.url}/${idEmpaque}/reabrir`, { motivo });
+  }
+
+  /** Lo que no se despachó al cerrar los empaques; todos los filtros son opcionales. */
+  noDespachados(filtros: { desde?: string; hasta?: string; idCliente?: number; idSucursal?: number } = {}): Observable<NoDespachadoDto[]> {
+    let params = new HttpParams();
+    Object.keys(filtros).forEach(clave => {
+      if (filtros[clave] !== undefined && filtros[clave] !== null && filtros[clave] !== '') {
+        params = params.set(clave, String(filtros[clave]));
+      }
+    });
+    return this.http.get<NoDespachadoDto[]>(`${this.url}/no-despachados`, { params });
+  }
+}

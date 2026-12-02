@@ -80,6 +80,9 @@
 }
 .accion-principal i { font-size: 0.68rem; transition: transform 0.18s ease; }
 .accion-avance { background: #e8f5ee; color: #1f7a3e; }
+a.accion-principal { text-decoration: none; }
+.accion-ver-empaque { background: #edf1f5; color: #58697e; }
+.accion-ver-empaque:not(:disabled):hover, .accion-ver-empaque:not(:disabled):focus { background: #58697e; }
 .accion-entrega { background: #e7eefb; color: #355fa8; }
 .accion-principal:not(:disabled):hover,
 .accion-principal:not(:disabled):focus { color: #fff; outline: 0; }

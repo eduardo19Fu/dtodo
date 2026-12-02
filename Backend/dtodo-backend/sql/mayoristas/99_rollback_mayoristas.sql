@@ -105,3 +105,7 @@ DROP TABLE IF EXISTS comisiones_tienda_deshechas;
 DROP TABLE IF EXISTS comisiones_tienda_liquidaciones;
 DROP TABLE IF EXISTS comisiones_tienda_config;
 ALTER TABLE usuarios DROP COLUMN comision_tienda;
+
+-- Empaque digital (script 26)
+DROP TABLE IF EXISTS empaques_detalle;
+DROP TABLE IF EXISTS empaques;
