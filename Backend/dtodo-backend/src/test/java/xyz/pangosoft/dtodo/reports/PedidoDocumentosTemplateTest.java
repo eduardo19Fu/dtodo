@@ -174,6 +174,31 @@ class PedidoDocumentosTemplateTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void laListaDeEmpaqueUsaLetraMasChicaYCabenMasLineasPorPaginaQueEnElPicking() throws Exception {
+        JasperReport reporte = compilar("/reports/pedido_bodega.jrxml");
+        List<Map<String, Object>> filas = new ArrayList<>();
+        for (int i = 1; i <= 100; i++) {
+            filas.add(linea("C-" + i, "PRODUCTO DE PRUEBA NUMERO " + i, 1000 + i, null));
+        }
+
+        JasperPrint empaque = llenar(reporte, parametros("EMPAQUE"), filas.toArray(new Map[0]));
+        JasperPrint picking = llenar(reporte, parametros("PICKING"), filas.toArray(new Map[0]));
+
+        assertTrue(empaque.getPages().size() < picking.getPages().size(),
+                "La lista de empaque (" + empaque.getPages().size() + " páginas) debe ocupar menos que el picking (" + picking.getPages().size() + ")");
+        assertTrue(new TextosImpresos(empaque).contiene("Lista de empaque"));
+        assertTrue(new TextosImpresos(empaque).contiene("1,060"));
+        for (net.sf.jasperreports.engine.JRPrintPage pagina : empaque.getPages()) {
+            for (net.sf.jasperreports.engine.JRPrintElement elemento : pagina.getElements()) {
+                if (elemento instanceof net.sf.jasperreports.engine.JRPrintText) {
+                    assertNull(((net.sf.jasperreports.engine.JRPrintText) elemento).getTextTruncateIndex(), "Texto cortado en la lista de empaque");
+                }
+            }
+        }
+    }
+
+    @Test
     void unPedidoSinLineasMuestraElAviso() throws Exception {
         TextosImpresos textos = new TextosImpresos(llenar(compilar("/reports/pedido_bodega.jrxml"), parametros("PICKING")));
 

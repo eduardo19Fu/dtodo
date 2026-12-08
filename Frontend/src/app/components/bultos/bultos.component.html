@@ -12,17 +12,36 @@
   <button type="button" class="btn listing-page-action listing-secondary-action listing-compact" (click)="cargarClientes()"><i class="fas fa-redo"></i> Reintentar</button>
 </div>
 
-<div class="card listing-card">
-  <div class="card-header listing-card-header"><i class="fas fa-user" aria-hidden="true"></i>Cliente</div>
-  <div class="card-body">
+<div class="card filter-card">
+  <div class="card-header filter-card-header">
+    <div class="filter-heading">
+      <span class="filter-icon"><i class="fas fa-filter" aria-hidden="true"></i></span>
+      <div>
+        <h3 class="card-title">Filtrar bultos</h3>
+        <small>Elige un cliente con pedidos empacados</small>
+      </div>
+    </div>
+    <span class="filter-status" *ngIf="clientes.length > 0"><i class="fas fa-users" aria-hidden="true"></i> {{clientes.length}} {{clientes.length === 1 ? 'cliente' : 'clientes'}}</span>
+  </div>
+  <div class="card-body filter-card-body">
     <div *ngIf="cargando" class="text-center p-3"><div class="spinner-border text-primary" role="status"><span class="sr-only">Cargando...</span></div></div>
     <p class="listing-note mb-0" *ngIf="!cargando && !errorCarga && clientes.length === 0">No hay pedidos empacados. Los bultos aparecen después de cerrar el empaque de un pedido.</p>
-    <div class="listing-field" *ngIf="clientes.length > 0">
-      <label for="cliente-bultos">Cliente con pedidos empacados</label>
-      <select id="cliente-bultos" name="cliente-bultos" class="form-control" [(ngModel)]="idCliente" (ngModelChange)="elegirCliente()">
-        <option [ngValue]="null">Elige un cliente</option>
-        <option *ngFor="let cliente of clientes" [ngValue]="cliente.idCliente">{{cliente.cliente}} · {{cliente.pedidos}} {{cliente.pedidos === 1 ? 'pedido' : 'pedidos'}}</option>
-      </select>
+    <div class="filtros-cliente" *ngIf="clientes.length > 0">
+      <div class="listing-field">
+        <label for="cliente-bultos">Cliente</label>
+        <select id="cliente-bultos" name="cliente-bultos" class="form-control" [(ngModel)]="idCliente" (ngModelChange)="elegirCliente()">
+          <option [ngValue]="null">Elige un cliente</option>
+          <option *ngFor="let cliente of clientes" [ngValue]="cliente.idCliente">{{cliente.cliente}} · {{cliente.pedidos}} {{cliente.pedidos === 1 ? 'pedido' : 'pedidos'}}</option>
+        </select>
+      </div>
+      <div class="filter-actions">
+        <button type="button" class="btn filter-button search-button" (click)="elegirCliente()" [disabled]="!idCliente">
+          <i class="fas fa-sync-alt" aria-hidden="true"></i><span>Actualizar</span>
+        </button>
+        <button type="button" class="btn filter-button clear-button" (click)="idCliente = null; elegirCliente()" [disabled]="!idCliente">
+          <i class="fas fa-undo-alt" aria-hidden="true"></i><span>Restablecer</span>
+        </button>
+      </div>
     </div>
   </div>
 </div>

@@ -42,6 +42,17 @@ describe('NoDespachadosComponent', () => {
     expect(servicio.noDespachados).not.toHaveBeenCalled();
   });
 
+  it('restablecer vuelve al mes en curso y consulta', () => {
+    component.desde = '2020-01-01';
+    component.hasta = '2020-01-31';
+    servicio.noDespachados.calls.reset();
+
+    component.restablecer();
+
+    expect(component.desde).toMatch(/^\d{4}-\d{2}-01$/);
+    expect(servicio.noDespachados).toHaveBeenCalled();
+  });
+
   it('marca el error cuando la consulta falla', () => {
     servicio.noDespachados.and.returnValue(throwError({}));
 

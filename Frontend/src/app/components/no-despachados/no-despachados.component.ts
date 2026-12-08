@@ -64,6 +64,14 @@ export class NoDespachadosComponent implements OnInit {
     });
   }
 
+  /** Vuelve al mes en curso. */
+  restablecer(): void {
+    const hoy = new Date();
+    this.hasta = this.formatoFecha(hoy);
+    this.desde = this.formatoFecha(new Date(hoy.getFullYear(), hoy.getMonth(), 1));
+    this.cargar();
+  }
+
   descargar(formato: 'PDF' | 'XLSX'): void {
     this.generandoReporte = formato;
     this.empaqueService.reporteNoDespachados({ desde: this.desde, hasta: this.hasta }, formato).subscribe(respuesta => {

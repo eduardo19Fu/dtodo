@@ -152,6 +152,7 @@
 
     <detail>
         <band height="26" splitType="Stretch">
+            <printWhenExpression><![CDATA[!"EMPAQUE".equals($P{DOCUMENTO})]]></printWhenExpression>
             <textField isBlankWhenNull="true"><reportElement style="Cell" stretchType="RelativeToTallestObject" x="0" y="0" width="66" height="26"/><textElement textAlignment="Center"><font size="8"/></textElement><textFieldExpression><![CDATA[$F{codigo}]]></textFieldExpression></textField>
             <textField isBlankWhenNull="true" textAdjust="StretchHeight"><reportElement style="Cell" stretchType="RelativeToTallestObject" x="66" y="0" width="214" height="26"/><textElement><font size="8.5"/></textElement><textFieldExpression><![CDATA[$F{producto} + ($F{tipo_precio} == null ? "" : "\n- " + $F{tipo_precio})]]></textFieldExpression></textField>
             <textField pattern="#,##0" isBlankWhenNull="true"><reportElement style="Cell" stretchType="RelativeToTallestObject" x="280" y="0" width="72" height="26"/><textElement textAlignment="Center"><font size="12" isBold="true"/></textElement><textFieldExpression><![CDATA[$F{cantidad}]]></textFieldExpression></textField>
@@ -160,6 +161,19 @@
             <!-- casilla para marcar lo ya preparado -->
             <rectangle radius="3">
                 <reportElement mode="Opaque" x="530" y="6" width="14" height="14" forecolor="#8C9BB5" backcolor="#FFFFFF"/>
+                <graphicElement><pen lineWidth="1" lineColor="#8C9BB5"/></graphicElement>
+            </rectangle>
+        </band>
+        <band height="19" splitType="Stretch">
+            <printWhenExpression><![CDATA["EMPAQUE".equals($P{DOCUMENTO})]]></printWhenExpression>
+            <textField isBlankWhenNull="true"><reportElement style="Cell" stretchType="RelativeToTallestObject" x="0" y="0" width="66" height="19"/><textElement textAlignment="Center"><font size="7"/></textElement><textFieldExpression><![CDATA[$F{codigo}]]></textFieldExpression></textField>
+            <textField isBlankWhenNull="true" textAdjust="StretchHeight"><reportElement style="Cell" stretchType="RelativeToTallestObject" x="66" y="0" width="214" height="19"/><textElement><font size="7.5"/></textElement><textFieldExpression><![CDATA[$F{producto} + ($F{tipo_precio} == null ? "" : "\n- " + $F{tipo_precio})]]></textFieldExpression></textField>
+            <textField pattern="#,##0" isBlankWhenNull="true"><reportElement style="Cell" stretchType="RelativeToTallestObject" x="280" y="0" width="72" height="19"/><textElement textAlignment="Center"><font size="9" isBold="true"/></textElement><textFieldExpression><![CDATA[$F{cantidad}]]></textFieldExpression></textField>
+            <textField isBlankWhenNull="true" textAdjust="StretchHeight"><reportElement style="Cell" stretchType="RelativeToTallestObject" x="352" y="0" width="166" height="19"/><textElement><font size="7" isItalic="true"/></textElement><textFieldExpression><![CDATA[$F{observacion}]]></textFieldExpression></textField>
+            <staticText><reportElement style="Cell" stretchType="RelativeToTallestObject" x="518" y="0" width="38" height="19"/><text><![CDATA[]]></text></staticText>
+            <!-- casilla para marcar lo ya preparado -->
+            <rectangle radius="3">
+                <reportElement mode="Opaque" x="532" y="4" width="11" height="11" forecolor="#8C9BB5" backcolor="#FFFFFF"/>
                 <graphicElement><pen lineWidth="1" lineColor="#8C9BB5"/></graphicElement>
             </rectangle>
         </band>

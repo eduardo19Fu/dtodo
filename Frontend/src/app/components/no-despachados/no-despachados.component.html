@@ -6,24 +6,35 @@
   </div>
 </header>
 
-<div class="card listing-card">
-  <div class="card-header listing-card-header"><i class="fas fa-filter" aria-hidden="true"></i>Período</div>
-  <div class="card-body">
-    <div class="filtros">
-      <div class="listing-field">
-        <label for="desde-nd">Desde</label>
-        <input type="date" class="form-control" id="desde-nd" name="desde" [(ngModel)]="desde" [class.is-invalid]="!fechasValidas">
+<div class="card filter-card">
+  <div class="card-header filter-card-header">
+    <div class="filter-heading">
+      <span class="filter-icon"><i class="fas fa-filter" aria-hidden="true"></i></span>
+      <div>
+        <h3 class="card-title">Filtrar no despachados</h3>
+        <small>Consulta por la fecha en que se cerró el empaque</small>
       </div>
-      <div class="listing-field">
-        <label for="hasta-nd">Hasta</label>
-        <input type="date" class="form-control" id="hasta-nd" name="hasta" [(ngModel)]="hasta" [class.is-invalid]="!fechasValidas">
-      </div>
-      <button type="button" class="btn listing-page-action listing-primary-action" (click)="cargar()" [disabled]="cargando || !fechasValidas">
-        <i class="fas fa-search"></i> Consultar
-      </button>
     </div>
-    <p class="validation-message" *ngIf="!fechasValidas">La fecha inicial no puede ser posterior a la final.</p>
+    <span class="filter-status"><i class="fas fa-calendar-check" aria-hidden="true"></i> {{desde && hasta ? 'Rango aplicado' : 'Sin rango'}}</span>
   </div>
+  <form (ngSubmit)="cargar()">
+    <div class="card-body filter-card-body">
+      <div class="filtros-periodo">
+        <div class="row listing-date-range">
+          <app-date-range-picker apariencia="filtro" [(fechaInicio)]="desde" [(fechaFin)]="hasta" tema="proformas"></app-date-range-picker>
+        </div>
+        <div class="filter-actions">
+          <button type="submit" class="btn filter-button search-button" [disabled]="cargando || !fechasValidas">
+            <i class="fas fa-search" aria-hidden="true"></i><span>Buscar</span>
+          </button>
+          <button type="button" class="btn filter-button clear-button" (click)="restablecer()" [disabled]="cargando">
+            <i class="fas fa-undo-alt" aria-hidden="true"></i><span>Restablecer</span>
+          </button>
+        </div>
+      </div>
+      <p class="validation-message mt-2 mb-0" *ngIf="!fechasValidas">La fecha inicial no puede ser posterior a la final.</p>
+    </div>
+  </form>
 </div>
 
 <div *ngIf="errorCarga" class="listing-alert listing-alert-warning mt-3" role="alert">

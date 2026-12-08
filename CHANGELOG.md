@@ -6,6 +6,10 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## [Unreleased]
 
+### Cambiado — Filtros de No despachados y Bultos; lista de empaque más compacta
+- **No despachados** y **Bultos** usan la tarjeta de filtros del resto del sistema (selector de fechas, botones «Buscar» / «Restablecer» o «Actualizar»), en lugar de los campos de fecha nativos y el botón de ancho completo.
+- La **lista de empaque** imprime el detalle con letra más chica (código y producto 7 a 7.5 pt, cantidad 9 pt, filas de 19 en lugar de 26): caben más productos por página. La hoja de picking no cambia.
+
 ### Cambiado — Los bultos se arman durante el empaque (feedback del cliente)
 - Antes el empaque (contar) y los bultos (cajas) eran dos pasos. Ahora **cada producto que se empaca entra al bulto abierto** (escáner, cantidad escrita o «el resto»), el panel *Bulto n de N* muestra siempre qué lleva la caja, y **al cerrar la caja sale su etiqueta** y se abre la siguiente del mismo pedido. Lo empacado de cada producto es la suma de sus bultos (ya no se escribe a mano).
 - **«n de N» correcto:** al abrir el empaque se escriben las *cajas estimadas*; cada etiqueta sale «Bulto 1 de 3, 2 de 3, 3 de 3». Si resultan más cajas, el total sube y las etiquetas impresas con otro total se marcan *Reimprimir etiqueta*; al cerrar el empaque el total queda igual a los bultos cerrados.

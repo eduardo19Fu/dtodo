@@ -1,13 +1,16 @@
-/* Los estilos de botones, campos, avisos y tablas son los compartidos de src/styles.css (listing-*). */
-.filtros {
-  align-items: flex-end;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 1rem;
+/* Los estilos de filtros, botones, avisos y tablas son los compartidos de src/styles.css y management-page.css (filter-card, listing-*). */
+.filtros-periodo {
+  align-items: end;
+  display: grid;
+  gap: 12px 16px;
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 
-.filtros .listing-field {
-  flex: 0 1 200px;
+.filtros-periodo .listing-date-range { min-width: 0; }
+
+@media (max-width: 991.98px) {
+  .filtros-periodo { grid-template-columns: minmax(0, 1fr); }
+  .filtros-periodo .filter-actions { justify-content: flex-end; }
 }
 
 .total-faltante {
