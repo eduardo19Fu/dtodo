@@ -371,12 +371,13 @@
 
               <div class="table-shell">
                 <table class="document-lines-table">
-                  <thead><tr><th scope="col">Producto</th><th scope="col" class="num">Pendiente</th><th scope="col" class="num">Entregado ahora</th></tr></thead>
+                  <thead><tr><th scope="col">Producto</th><th scope="col" class="num">Pendiente</th><th scope="col" class="num">{{detalle.conEmpaque ? 'Se entrega' : 'Entregado ahora'}}</th></tr></thead>
                   <tbody>
                     <tr *ngFor="let linea of detalle.lineas">
                       <td class="product-name">{{linea.producto}}</td>
                       <td class="num">{{linea.pendiente | number}}</td>
-                      <td class="num">
+                      <td class="num" *ngIf="detalle.conEmpaque"><strong>{{linea.pendiente | number}}</strong></td>
+                      <td class="num" *ngIf="!detalle.conEmpaque">
                         <input type="number" min="0" [max]="linea.pendiente" step="1" class="form-control form-control-sm cantidad-entrega"
                           [(ngModel)]="cantidades[linea.idDetalle]" [name]="'cantidad-' + linea.idDetalle" [disabled]="linea.pendiente === 0"
                           [attr.aria-label]="'Cantidad entregada de ' + linea.producto">
@@ -386,7 +387,22 @@
                 </table>
               </div>
 
-              <div class="entrega-opciones" *ngIf="(esAdmin && detalle.condicionPago === 'CONTADO') || !esRepartidor">
+              <div class="control-cajas" *ngIf="detalle.conEmpaque && detalle.bultos && detalle.bultos.length > 0">
+                <div class="control-cajas-titulo">
+                  <i class="fas fa-boxes" aria-hidden="true"></i>
+                  <strong>Control de cajas</strong>
+                  <span>{{detalle.bultos.length}} {{detalle.bultos.length === 1 ? 'caja' : 'cajas'}} · se entrega tal como se empacó</span>
+                </div>
+                <ul>
+                  <li *ngFor="let bulto of detalle.bultos">
+                    <strong>Bulto {{bulto.numero}} de {{bulto.total}}</strong>
+                    <span>{{bulto.unidades | number}} unidades</span>
+                    <small>{{bulto.contenido.join(' · ')}}</small>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="entrega-opciones" *ngIf="(esAdmin && detalle.condicionPago === 'CONTADO') || (!esRepartidor && !detalle.conEmpaque)">
                 <label class="entrega-casilla" *ngIf="esAdmin && detalle.condicionPago === 'CONTADO'" [class.marcada]="entrega.entregarSinPago">
                   <input type="checkbox" [(ngModel)]="entrega.entregarSinPago" name="entregaSinPago">
                   <span class="casilla-caja" aria-hidden="true"><i class="fas fa-check"></i></span>
@@ -395,7 +411,7 @@
                     <small>Queda anotado en las etapas del pedido.</small>
                   </span>
                 </label>
-                <label class="entrega-casilla" *ngIf="!esRepartidor" [class.marcada]="entrega.descontadoAMano">
+                <label class="entrega-casilla" *ngIf="!esRepartidor && !detalle.conEmpaque" [class.marcada]="entrega.descontadoAMano">
                   <input type="checkbox" [(ngModel)]="entrega.descontadoAMano" name="entregaMano">
                   <span class="casilla-caja" aria-hidden="true"><i class="fas fa-check"></i></span>
                   <span class="casilla-texto">

@@ -3,6 +3,7 @@ package xyz.pangosoft.dtodo.service.impl;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -46,9 +47,11 @@ class PedidoServiceImplTest {
     private final IAmbitoVendedorService ambito = mock(IAmbitoVendedorService.class);
     private final IUsuarioService usuarioService = mock(IUsuarioService.class);
     private final IProformaAuditoriaService auditoria = mock(IProformaAuditoriaService.class);
+    private final xyz.pangosoft.dtodo.repository.IEmpaqueRepository empaqueRepository = mock(xyz.pangosoft.dtodo.repository.IEmpaqueRepository.class);
+    private final xyz.pangosoft.dtodo.repository.IBultoRepository bultoRepository = mock(xyz.pangosoft.dtodo.repository.IBultoRepository.class);
     private final PedidoServiceImpl service =
             new PedidoServiceImpl(proformaRepository, etapaRepository, mock(IProformaEntregaRepository.class), ambito,
-                    usuarioService, usuarioRepository, auditoria, mock(xyz.pangosoft.dtodo.repository.IEmpaqueRepository.class));
+                    usuarioService, usuarioRepository, auditoria, empaqueRepository, bultoRepository);
 
     @BeforeEach
     void sesion() {
@@ -275,6 +278,38 @@ class PedidoServiceImplTest {
 
         verify(proformaRepository).findPedidos(eq(TipoProformaEnum.MAYORISTA),
                 eq(Collections.singletonList(EstadoPedidoEnum.EMPACADA)), eq(null), eq(null), eq(null), any(), any(), any());
+    }
+
+    @Test
+    void elDetalleDeUnPedidoEmpacadoTraeSusBultosParaControlarlosAlEntregar() {
+        Proforma proforma = pedido(EstadoPedidoEnum.EN_RUTA);
+        xyz.pangosoft.dtodo.model.Empaque empaque = xyz.pangosoft.dtodo.model.Empaque.builder().idEmpaque(4L).idProforma(7L)
+                .estado(xyz.pangosoft.dtodo.model.Empaque.CERRADO).cajasEstimadas(2).build();
+        xyz.pangosoft.dtodo.model.Producto papel = new xyz.pangosoft.dtodo.model.Producto();
+        papel.setNombre("Papel china");
+        xyz.pangosoft.dtodo.model.EmpaqueDetalle linea = xyz.pangosoft.dtodo.model.EmpaqueDetalle.builder().empaque(empaque).producto(papel).build();
+        xyz.pangosoft.dtodo.model.Bulto bulto = xyz.pangosoft.dtodo.model.Bulto.builder().numero(1).empaque(empaque).build();
+        bulto.getDetalles().add(xyz.pangosoft.dtodo.model.BultoDetalle.builder().bulto(bulto).empaqueDetalle(linea).cantidad(6).build());
+        when(empaqueRepository.findFirstByIdProformaOrderByIdEmpaqueDesc(7L)).thenReturn(java.util.Optional.of(empaque));
+        when(bultoRepository.findByEmpaque_IdEmpaqueOrderByNumero(4L)).thenReturn(java.util.Collections.singletonList(bulto));
+
+        PedidoDetalleDto detalle = service.detalle(7L);
+
+        assertTrue(detalle.isConEmpaque());
+        assertEquals(1, detalle.getBultos().size());
+        assertEquals(2, detalle.getBultos().get(0).getTotal());
+        assertEquals(6, detalle.getBultos().get(0).getUnidades());
+        assertEquals("6 × Papel china", detalle.getBultos().get(0).getContenido().get(0));
+    }
+
+    @Test
+    void elDetalleDeUnPedidoSinEmpaqueNoTraeBultosYSeEntregaComoSiempre() {
+        pedido(EstadoPedidoEnum.EN_RUTA);
+
+        PedidoDetalleDto detalle = service.detalle(7L);
+
+        assertFalse(detalle.isConEmpaque());
+        assertTrue(detalle.getBultos().isEmpty());
     }
 
     @Test

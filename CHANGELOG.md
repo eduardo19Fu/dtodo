@@ -6,6 +6,10 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## [Unreleased]
 
+### Cambiado — Correcciones del cliente: recibo, entrega de pedidos empacados
+- **Nuevo recibo:** al elegir al cliente solo se muestra su deuda (saldo pendiente o a favor, y crédito disponible). Se quitó el historial de *Entregado*, *Devuelto* y *Abonado*, que confundía al cobrar; ese detalle sigue en Cobranza y en el estado de cuenta.
+- **Entregar un pedido empacado:** el formulario muestra el **control de cajas** (cada bulto «n de N» con sus unidades y lo que lleva) y las cantidades **ya no se editan** (se entrega tal como se empacó). La casilla *El inventario ya se descontó a mano* no aparece, porque el inventario se descuenta al cerrar el empaque. Los pedidos sin empaque digital conservan todo como antes. El detalle del pedido trae ahora `conEmpaque` y sus bultos.
+
 ### Cambiado — Aviso de carga al imprimir documentos de Pedidos y detalle más chico en el picking
 - Imprimir la **hoja de picking**, la **lista de empaque** y las **notas de envío** muestra el mismo aviso de carga (toast con spinner) que el detalle del pedido, se cierra al abrirse el PDF o si falla, y no deja pedir otro documento mientras se genera uno.
 - La **hoja de picking** imprime el detalle con letra más chica (código 7.5 pt, producto 8 pt, cantidad 10 pt, filas de 22 en lugar de 26); la lista de empaque sigue más compacta aún.

@@ -56,6 +56,7 @@ public class PedidoServiceImpl implements IPedidoService {
     private final IUsuarioRepository usuarioRepository;
     private final IProformaAuditoriaService auditoria;
     private final xyz.pangosoft.dtodo.repository.IEmpaqueRepository empaqueRepository;
+    private final xyz.pangosoft.dtodo.repository.IBultoRepository bultoRepository;
 
     @Transactional(readOnly = true)
     @Override
@@ -290,6 +291,28 @@ public class PedidoServiceImpl implements IPedidoService {
                 .build());
     }
 
+    /** Si el pedido ya se empacó, lo entrega tal cual y trae sus bultos para controlarlos. */
+    private void agregarBultos(PedidoDetalleDto dto, Proforma proforma) {
+        xyz.pangosoft.dtodo.model.Empaque empaque = empaqueRepository.findFirstByIdProformaOrderByIdEmpaqueDesc(proforma.getIdProforma())
+                .filter(e -> xyz.pangosoft.dtodo.model.Empaque.CERRADO.equals(e.getEstado())).orElse(null);
+        if (empaque == null) {
+            return;
+        }
+        dto.setConEmpaque(true);
+        for (xyz.pangosoft.dtodo.model.Bulto bulto : bultoRepository.findByEmpaque_IdEmpaqueOrderByNumero(empaque.getIdEmpaque())) {
+            PedidoDetalleDto.Bulto fila = new PedidoDetalleDto.Bulto();
+            fila.setNumero(bulto.getNumero());
+            fila.setTotal(empaque.getCajasEstimadas());
+            int unidades = 0;
+            for (xyz.pangosoft.dtodo.model.BultoDetalle linea : bulto.getDetalles()) {
+                unidades += linea.getCantidad();
+                fila.getContenido().add(linea.getCantidad() + " × " + linea.getEmpaqueDetalle().getProducto().getNombre());
+            }
+            fila.setUnidades(unidades);
+            dto.getBultos().add(fila);
+        }
+    }
+
     private PedidoDetalleDto armarDetalle(Proforma proforma) {
         PedidoDetalleDto dto = new PedidoDetalleDto();
         dto.setIdProforma(proforma.getIdProforma());
@@ -326,6 +349,7 @@ public class PedidoServiceImpl implements IPedidoService {
         dto.setExcesoCredito(proforma.getExcesoCredito());
         dto.setDiasCredito(proforma.getDiasCredito());
         dto.setObservaciones(proforma.getObservaciones());
+        agregarBultos(dto, proforma);
         if (proforma.getItemsProforma() != null) {
             proforma.getItemsProforma().stream()
                     .filter(linea -> linea != null && linea.getProducto() != null)

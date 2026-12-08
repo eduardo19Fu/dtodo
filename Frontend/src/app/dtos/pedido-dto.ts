@@ -116,7 +116,18 @@ export class EntregaSolicitudDto {
   lineas: Array<{ idDetalle: number; cantidad: number }> = [];
 }
 
+/** Un bulto (caja) del empaque del pedido. */
+export class BultoPedidoDto {
+  numero: number;
+  total: number;
+  unidades: number;
+  contenido: string[];
+}
+
 export class PedidoDetalleDto {
+  /** Tiene su empaque cerrado: se entrega tal como se empacó. */
+  conEmpaque?: boolean;
+  bultos?: BultoPedidoDto[];
   idProforma: number;
   noProforma: string;
   fechaEmision: Date;

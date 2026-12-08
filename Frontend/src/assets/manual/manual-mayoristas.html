@@ -923,10 +923,10 @@
         <li>Si eres administrador, bodega o vendedor, elige la <strong>Sucursal de la que se descuenta</strong> el inventario. El repartidor no la elige: se usa la del pedido.</li>
         <li>Confirma la <strong>Fecha de entrega</strong>. No puede ser futura, ni de hace más de <strong>7 días</strong>, ni anterior a la emisión del pedido.</li>
         <li>Opcionalmente escribe quién <strong>Entregó</strong> (nombre del piloto o vendedor).</li>
-        <li>En la tabla, escribe en <strong>Entregado ahora</strong> la cantidad de cada producto (esta tabla muestra siempre todas las líneas). Puede ser menos que lo pendiente.</li>
+        <li>En la tabla, escribe en <strong>Entregado ahora</strong> la cantidad de cada producto (esta tabla muestra siempre todas las líneas). Puede ser menos que lo pendiente. <strong>En un pedido ya empacado</strong> (empaque cerrado) las cantidades <strong>no se editan</strong>: la columna dice <em>Se entrega</em> y el formulario muestra el <strong>Control de cajas</strong> con cada bulto (&laquo;Bulto 1 de 3&raquo;, sus unidades y lo que lleva), porque a la hora de entregar nadie abre las cajas: se entrega tal como las dejó empaque.</li>
         <li>Pulsa <span class="btn green">Guardar entrega</span>.</li>
       </ol>
-      <p>Las dos opciones del final del formulario, <em>Entregar aunque no esté cobrado</em> (solo administrador, en pedidos de contado) y <em>El inventario ya se descontó a mano</em>, son <strong>tarjetas con una casilla</strong>: pulsa la tarjeta para marcarla; al activarse se rellena de verde.</p>
+      <p>Las dos opciones del final del formulario, <em>Entregar aunque no esté cobrado</em> (solo administrador, en pedidos de contado) y <em>El inventario ya se descontó a mano</em>, son <strong>tarjetas con una casilla</strong>: pulsa la tarjeta para marcarla; al activarse se rellena de verde. <em>El inventario ya se descontó a mano</em> <strong>no aparece</strong> en un pedido empacado: el inventario ya se descontó al cerrar el empaque.</p>
       <p>Qué pasa al guardar:</p>
       <ul>
         <li>Las unidades <strong>salen del inventario</strong> de la sucursal elegida (con origen &laquo;Entrega de pedido&raquo;).</li>
@@ -942,7 +942,7 @@
 
       <div class="callout note">
         <span class="callout-title">Inventario descontado a mano</span>
-        <p>Si la empresa ya descontó el inventario por otro medio (una salida manual), marca <em>El inventario de lo entregado ya se descontó a mano</em>: esa entrega <strong>no vuelve a descontarlo</strong>. Se usa para pedidos anteriores a la puesta en marcha del sistema. La entrega queda marcada como <span class="pill">Descontado a mano</span>.</p>
+        <p>Si la empresa ya descontó el inventario por otro medio (una salida manual), marca <em>El inventario de lo entregado ya se descontó a mano</em>: esa entrega <strong>no vuelve a descontarlo</strong>. Se usa para pedidos anteriores a la puesta en marcha del sistema o que no pasaron por el empaque digital (en un pedido empacado la opción no aparece). La entrega queda marcada como <span class="pill">Descontado a mano</span>.</p>
       </div>
 
       <h3>9.5 Si algo sale mal (administrador)</h3>
@@ -1018,7 +1018,7 @@
       <ol class="steps">
         <li>Pulsa <span class="btn">+ Nuevo recibo</span>. Se abre el formulario <strong>Registrar nuevo recibo</strong> (la lista de recibos se oculta mientras lo llenas).</li>
         <li>En <strong>Información del cliente</strong>, el campo <strong>Recibido por</strong> muestra tu nombre. En <strong>Buscar cliente</strong> presiona <kbd>Enter</kbd> o la lupa para abrir el directorio de clientes y elige uno.</li>
-        <li>Al elegir al cliente aparece su <strong>resumen</strong>: <em>Entregado, Devuelto</em> (si hay), <em>Abonado, Saldo pendiente</em> (o <em>A favor del cliente</em>) y <em>Crédito disponible</em> si tiene límite.</li>
+        <li>Al elegir al cliente aparece su <strong>deuda</strong>: <em>Saldo pendiente</em> (o <em>A favor del cliente</em>) y <em>Crédito disponible</em> si tiene límite. Para no confundir al cobrar, el recibo ya no muestra el historial de entregado y abonado: ese detalle está en <strong>Cobranza</strong> y en el estado de cuenta.</li>
         <li>En <strong>Aplicar pago a</strong> elige a qué se aplica:
           <ul>
             <li><strong>Abono a la cuenta (se aplica a lo más antiguo):</strong> baja el saldo general; el sistema lo asigna a la entrega más antigua primero.</li>

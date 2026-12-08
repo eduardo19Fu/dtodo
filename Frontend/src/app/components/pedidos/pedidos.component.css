@@ -589,3 +589,12 @@ a.accion-principal { text-decoration: none; }
 
 .modalidad-pill { background: #eef2f7; border-radius: 999px; color: #3e526b; display: inline-block; font-size: 0.72rem; font-weight: 600; margin-top: 0.3rem; padding: 0.15rem 0.6rem; white-space: nowrap; }
 .modalidad-pill i { margin-right: 0.25rem; }
+
+/* Control de cajas de la entrega: lo que el empaque armó, para entregarlo tal cual. */
+.control-cajas { background: #f7fafc; border: 1px solid #dfe5ec; border-radius: 8px; margin: 0.9rem 0; padding: 0.7rem 0.9rem; }
+.control-cajas-titulo { align-items: baseline; color: #344459; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.control-cajas-titulo i { color: var(--app-blue-700, #1769d2); }
+.control-cajas-titulo span { color: #607087; font-size: 0.82rem; margin-left: auto; }
+.control-cajas ul { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+.control-cajas li { align-items: baseline; border-top: 1px solid #e6ecf2; display: flex; flex-wrap: wrap; gap: 0.1rem 0.8rem; padding: 0.35rem 0; }
+.control-cajas li small { color: #607087; flex: 1 1 100%; }

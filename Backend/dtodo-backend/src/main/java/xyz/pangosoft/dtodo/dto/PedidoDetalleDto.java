@@ -47,6 +47,21 @@ public class PedidoDetalleDto {
     private List<Linea> lineas = new ArrayList<>();
     private List<PedidoEtapaDto> etapas = new ArrayList<>();
     private List<EntregaDto> entregas = new ArrayList<>();
+    /** El pedido tiene su empaque cerrado: se entrega tal como se empacó (las cantidades no se editan ni hay inventario que descontar a mano). */
+    private boolean conEmpaque;
+    /** Los bultos (cajas) del empaque, para controlarlos al entregar. */
+    private List<Bulto> bultos = new ArrayList<>();
+
+    @Data
+    @NoArgsConstructor
+    public static class Bulto {
+        private Integer numero;
+        /** El N de «Bulto n de N». */
+        private Integer total;
+        private Integer unidades;
+        /** Lo que lleva la caja: «6 × Papel china». */
+        private List<String> contenido = new ArrayList<>();
+    }
 
     @Data
     @NoArgsConstructor

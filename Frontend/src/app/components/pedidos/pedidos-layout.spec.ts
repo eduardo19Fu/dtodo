@@ -62,4 +62,37 @@ describe('Filtros de pedidos: integración visual', () => {
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
     expect(fixture.nativeElement.querySelector('[role="dialog"]')).not.toBeNull();
   });
+
+  function abrirFormularioDeEntrega(conEmpaque: boolean): void {
+    const componente = fixture.componentInstance;
+    componente.detalle = {
+      idProforma: 7, noProforma: '123P', estadoPedido: 'EN_RUTA', condicionPago: 'CREDITO', idSucursal: 1, entregas: [], etapas: [], conEmpaque,
+      bultos: conEmpaque ? [{ numero: 1, total: 2, unidades: 6, contenido: ['6 × Papel china'] }, { numero: 2, total: 2, unidades: 2, contenido: ['2 × Lápiz'] }] : [],
+      lineas: [{ idDetalle: 1, codigo: 'A-1', producto: 'PAPEL CHINA', cantidad: 6, cantidadEntregada: 0, pendiente: 6 },
+        { idDetalle: 2, codigo: 'B-2', producto: 'LAPIZ', cantidad: 2, cantidadEntregada: 0, pendiente: 2 }]
+    } as any;
+    componente.registrandoEntrega = true;
+    componente.cantidades = { 1: 6, 2: 2 };
+    fixture.detectChanges();
+  }
+
+  it('al entregar un pedido empacado muestra el control de cajas, no edita los productos y no ofrece descontar a mano', () => {
+    abrirFormularioDeEntrega(true);
+    const raiz: HTMLElement = fixture.nativeElement;
+
+    expect(raiz.textContent).toContain('Control de cajas');
+    expect(raiz.textContent).toContain('Bulto 1 de 2');
+    expect(raiz.textContent).toContain('6 × Papel china');
+    expect(raiz.querySelectorAll('.cantidad-entrega').length).toBe(0);
+    expect(raiz.textContent).not.toContain('El inventario ya se descontó a mano');
+  });
+
+  it('al entregar un pedido sin empaque conserva las cantidades editables y la opción de descontar a mano', () => {
+    abrirFormularioDeEntrega(false);
+    const raiz: HTMLElement = fixture.nativeElement;
+
+    expect(raiz.textContent).not.toContain('Control de cajas');
+    expect(raiz.querySelectorAll('.cantidad-entrega').length).toBe(2);
+    expect(raiz.textContent).toContain('El inventario ya se descontó a mano');
+  });
 });
