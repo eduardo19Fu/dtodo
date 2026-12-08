@@ -113,3 +113,7 @@ DROP TABLE IF EXISTS empaques;
 -- Bultos (script 29): va antes del rollback del empaque digital (script 26)
 DROP TABLE IF EXISTS bultos_detalle;
 DROP TABLE IF EXISTS bultos;
+
+-- Bultos en el empaque (script 30): va antes del rollback de los bultos (script 29)
+ALTER TABLE bultos DROP FOREIGN KEY fk_bultos_empaque, DROP INDEX idx_bultos_empaque, DROP COLUMN id_empaque, DROP COLUMN estado, DROP COLUMN total_etiqueta;
+ALTER TABLE empaques DROP COLUMN cajas_estimadas;

@@ -19,11 +19,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
+import xyz.pangosoft.dtodo.dto.AgregarBultoDto;
+import xyz.pangosoft.dtodo.dto.BultoDto;
 import xyz.pangosoft.dtodo.dto.EmpaqueDto;
 import xyz.pangosoft.dtodo.dto.GuardarEmpaqueDto;
 import xyz.pangosoft.dtodo.dto.NoDespachadoDto;
 import xyz.pangosoft.dtodo.error.exceptions.NotFoundException;
 import xyz.pangosoft.dtodo.error.exceptions.ReglaNegocioException;
+import xyz.pangosoft.dtodo.model.Bulto;
+import xyz.pangosoft.dtodo.model.BultoDetalle;
 import xyz.pangosoft.dtodo.model.DetalleProforma;
 import xyz.pangosoft.dtodo.model.Empaque;
 import xyz.pangosoft.dtodo.model.EmpaqueDetalle;
@@ -113,8 +117,7 @@ public class EmpaqueServiceImpl implements IEmpaqueService {
     }
 
     /**
-     * Pasa lo contado al empaque. Al guardar solo se exige que sea válido (de 0 a lo pedido); al cerrar, además, que todo lo que falta
-     * tenga su motivo.
+     * Guarda los motivos de lo que falta. Al cerrar el empaque se exige que todo lo que falta tenga su motivo.
      */
     private void aplicarCuenta(Empaque empaque, GuardarEmpaqueDto cuenta, boolean cerrando) {
         if (cuenta == null || cuenta.getLineas() == null) {
@@ -127,13 +130,8 @@ public class EmpaqueServiceImpl implements IEmpaqueService {
             if (detalle == null) {
                 throw new ReglaNegocioException("Una de las líneas no pertenece al empaque.");
             }
-            int empacada = linea.getCantidadEmpacada() == null ? 0 : linea.getCantidadEmpacada();
-            if (empacada < 0 || empacada > detalle.getCantidadPedida()) {
-                throw new ReglaNegocioException("De " + nombre(detalle.getProducto()) + " se pidieron " + detalle.getCantidadPedida()
-                        + " y no se pueden empacar " + empacada + ".");
-            }
-            detalle.setCantidadEmpacada(empacada);
-            boolean falta = empacada < detalle.getCantidadPedida();
+            // Lo empacado es lo que llevan los bultos: aquí solo se guardan los motivos de lo que falta.
+            boolean falta = detalle.getCantidadEmpacada() < detalle.getCantidadPedida();
             detalle.setMotivoFaltante(falta ? linea.getMotivoFaltante() : null);
             detalle.setObservacionFaltante(falta ? limpiar(linea.getObservacionFaltante()) : null);
         }
@@ -152,6 +150,229 @@ public class EmpaqueServiceImpl implements IEmpaqueService {
         }
     }
 
+    // ------------------------------------------------------------------------------------------ bultos
+
+    private List<Bulto> bultosDe(Empaque empaque) {
+        return empaque.getIdEmpaque() == null ? new ArrayList<>() : bultoRepository.findByEmpaque_IdEmpaqueOrderByNumero(empaque.getIdEmpaque());
+    }
+
+    private static Bulto bultoAbierto(List<Bulto> bultos) {
+        return bultos.stream().filter(bulto -> Bulto.ABIERTO.equals(bulto.getEstado())).findFirst().orElse(null);
+    }
+
+    private void exigirListoParaEmpacar(Proforma pedido) {
+        if (pedido.getEstadoPedido() != EstadoPedidoEnum.LISTO_PARA_EMPAQUE) {
+            throw new ReglaNegocioException("El pedido " + pedido.getNoProforma() + " ya no está «Listo para empaque».");
+        }
+    }
+
+    private static EmpaqueDetalle detalleDe(Empaque empaque, Long idEmpaqueDetalle) {
+        return empaque.getDetalles().stream().filter(d -> d.getIdEmpaqueDetalle() != null && d.getIdEmpaqueDetalle().equals(idEmpaqueDetalle))
+                .findFirst().orElseThrow(() -> new ReglaNegocioException("La línea no pertenece al empaque."));
+    }
+
+    private static BultoDetalle lineaDelBulto(Bulto bulto, EmpaqueDetalle detalle) {
+        return bulto.getDetalles().stream().filter(l -> l.getEmpaqueDetalle() == detalle
+                || (l.getEmpaqueDetalle().getIdEmpaqueDetalle() != null
+                        && l.getEmpaqueDetalle().getIdEmpaqueDetalle().equals(detalle.getIdEmpaqueDetalle()))).findFirst().orElse(null);
+    }
+
+    private static void limpiarMotivoSiCompleto(EmpaqueDetalle detalle) {
+        if (detalle.getCantidadEmpacada() >= detalle.getCantidadPedida()) {
+            detalle.setMotivoFaltante(null);
+            detalle.setObservacionFaltante(null);
+        }
+    }
+
+    @Transactional
+    @Override
+    public EmpaqueDto fijarCajas(Long idEmpaque, Integer cajas) {
+        Empaque empaque = cargar(idEmpaque);
+        exigirAbierto(empaque);
+        if (cajas == null || cajas < 1) {
+            throw new ReglaNegocioException("Indica cuántas cajas estimas (al menos 1).");
+        }
+        int mayor = bultosDe(empaque).stream().mapToInt(Bulto::getNumero).max().orElse(0);
+        if (cajas < mayor) {
+            throw new ReglaNegocioException("Ya hay " + mayor + " bultos: las cajas no pueden ser menos.");
+        }
+        empaque.setCajasEstimadas(cajas);
+        return aDto(empaqueRepository.save(empaque), pedidoService.obtenerPedido(empaque.getIdProforma()));
+    }
+
+    @Transactional
+    @Override
+    public EmpaqueDto agregarAlBulto(Long idEmpaque, AgregarBultoDto solicitud) {
+        Empaque empaque = cargar(idEmpaque);
+        exigirAbierto(empaque);
+        Proforma pedido = pedidoService.obtenerPedido(empaque.getIdProforma());
+        exigirListoParaEmpacar(pedido);
+        if (solicitud == null || solicitud.getCantidad() == null || solicitud.getCantidad() < 1) {
+            throw new ReglaNegocioException("La cantidad que se agrega al bulto debe ser de al menos 1.");
+        }
+        EmpaqueDetalle detalle = detalleDe(empaque, solicitud.getIdEmpaqueDetalle());
+        int cantidad = solicitud.getCantidad();
+        if (detalle.getCantidadEmpacada() + cantidad > detalle.getCantidadPedida()) {
+            throw new ReglaNegocioException("De " + nombre(detalle.getProducto()) + " se pidieron " + detalle.getCantidadPedida() + " y ya van "
+                    + detalle.getCantidadEmpacada() + " en bultos: no caben " + cantidad + " más.");
+        }
+        List<Bulto> bultos = bultosDe(empaque);
+        Bulto bulto = bultoAbierto(bultos);
+        if (bulto == null) {
+            int numero = bultos.stream().mapToInt(Bulto::getNumero).max().orElse(0) + 1;
+            bulto = Bulto.builder().empaque(empaque).cliente(pedido.getCliente())
+                    .sucursal(empaque.getSucursal() != null ? empaque.getSucursal() : pedido.getSucursal()).estado(Bulto.ABIERTO)
+                    .usuario(usuarioSesion()).fechaCreacion(LocalDateTime.now()).numero(numero).build();
+        }
+        BultoDetalle linea = lineaDelBulto(bulto, detalle);
+        if (linea == null) {
+            bulto.getDetalles().add(BultoDetalle.builder().bulto(bulto).empaqueDetalle(detalle).cantidad(cantidad).build());
+        } else {
+            linea.setCantidad(linea.getCantidad() + cantidad);
+        }
+        detalle.setCantidadEmpacada(detalle.getCantidadEmpacada() + cantidad);
+        limpiarMotivoSiCompleto(detalle);
+        bultoRepository.save(bulto);
+        empaqueRepository.save(empaque);
+        return aDto(empaque, pedido);
+    }
+
+    @Transactional
+    @Override
+    public EmpaqueDto fijarEnBulto(Long idEmpaque, Long idBulto, AgregarBultoDto solicitud) {
+        Empaque empaque = cargar(idEmpaque);
+        exigirAbierto(empaque);
+        Proforma pedido = pedidoService.obtenerPedido(empaque.getIdProforma());
+        exigirListoParaEmpacar(pedido);
+        if (solicitud == null || solicitud.getCantidad() == null || solicitud.getCantidad() < 0) {
+            throw new ReglaNegocioException("La cantidad del bulto no es válida.");
+        }
+        List<Bulto> bultos = bultosDe(empaque);
+        Bulto bulto = bultos.stream().filter(b -> b.getIdBulto() != null && b.getIdBulto().equals(idBulto)).findFirst()
+                .orElseThrow(() -> new ReglaNegocioException("El bulto no pertenece al empaque."));
+        EmpaqueDetalle detalle = detalleDe(empaque, solicitud.getIdEmpaqueDetalle());
+        BultoDetalle linea = lineaDelBulto(bulto, detalle);
+        int actual = linea == null ? 0 : linea.getCantidad();
+        int nueva = detalle.getCantidadEmpacada() - actual + solicitud.getCantidad();
+        if (nueva > detalle.getCantidadPedida()) {
+            throw new ReglaNegocioException("De " + nombre(detalle.getProducto()) + " se pidieron " + detalle.getCantidadPedida()
+                    + " y no se pueden empacar " + nueva + ".");
+        }
+        int mayor = bultos.stream().mapToInt(Bulto::getNumero).max().orElse(0);
+        if (solicitud.getCantidad() == 0) {
+            if (linea != null) {
+                bulto.getDetalles().remove(linea);
+            }
+        } else if (linea == null) {
+            bulto.getDetalles().add(BultoDetalle.builder().bulto(bulto).empaqueDetalle(detalle).cantidad(solicitud.getCantidad()).build());
+        } else {
+            linea.setCantidad(solicitud.getCantidad());
+        }
+        detalle.setCantidadEmpacada(nueva);
+        limpiarMotivoSiCompleto(detalle);
+        if (bulto.getDetalles().isEmpty()) {
+            if (Bulto.CERRADO.equals(bulto.getEstado()) && bulto.getNumero() != mayor) {
+                throw new ReglaNegocioException("Un bulto cerrado no puede quedar vacío, salvo el último. Pasa sus productos a otro bulto.");
+            }
+            bultoRepository.delete(bulto);
+        } else {
+            bultoRepository.save(bulto);
+        }
+        empaqueRepository.save(empaque);
+        return aDto(empaque, pedido);
+    }
+
+    @Transactional
+    @Override
+    public EmpaqueDto cerrarBulto(Long idEmpaque) {
+        Empaque empaque = cargar(idEmpaque);
+        exigirAbierto(empaque);
+        Proforma pedido = pedidoService.obtenerPedido(empaque.getIdProforma());
+        exigirListoParaEmpacar(pedido);
+        Bulto bulto = bultoAbierto(bultosDe(empaque));
+        if (bulto == null || bulto.getDetalles().isEmpty()) {
+            throw new ReglaNegocioException("No hay un bulto abierto con productos para cerrar.");
+        }
+        if (empaque.getCajasEstimadas() == null) {
+            throw new ReglaNegocioException("Indica cuántas cajas estimas para el pedido antes de cerrar el primer bulto.");
+        }
+        if (bulto.getNumero() > empaque.getCajasEstimadas()) {
+            empaque.setCajasEstimadas(bulto.getNumero());
+        }
+        bulto.setEstado(Bulto.CERRADO);
+        bulto.setTotalEtiqueta(empaque.getCajasEstimadas());
+        bultoRepository.save(bulto);
+        empaqueRepository.save(empaque);
+        EmpaqueDto dto = aDto(empaque, pedido);
+        dto.setBultoCerrado(bulto.getIdBulto());
+        return dto;
+    }
+
+    @Transactional
+    @Override
+    public EmpaqueDto eliminarBulto(Long idEmpaque, Long idBulto) {
+        Empaque empaque = cargar(idEmpaque);
+        exigirAbierto(empaque);
+        Proforma pedido = pedidoService.obtenerPedido(empaque.getIdProforma());
+        exigirListoParaEmpacar(pedido);
+        List<Bulto> bultos = bultosDe(empaque);
+        Bulto bulto = bultos.stream().filter(b -> b.getIdBulto() != null && b.getIdBulto().equals(idBulto)).findFirst()
+                .orElseThrow(() -> new ReglaNegocioException("El bulto no pertenece al empaque."));
+        if (bulto.getNumero() != bultos.stream().mapToInt(Bulto::getNumero).max().orElse(0)) {
+            throw new ReglaNegocioException("Solo se deshace el último bulto: así los números de las etiquetas no cambian.");
+        }
+        for (BultoDetalle linea : bulto.getDetalles()) {
+            EmpaqueDetalle detalle = detalleDe(empaque, linea.getEmpaqueDetalle().getIdEmpaqueDetalle());
+            detalle.setCantidadEmpacada(Math.max(0, detalle.getCantidadEmpacada() - linea.getCantidad()));
+        }
+        bultoRepository.delete(bulto);
+        empaqueRepository.save(empaque);
+        return aDto(empaque, pedido);
+    }
+
+    /** Al cerrar el empaque no puede quedar un bulto abierto con productos; las cajas finales son los bultos cerrados. */
+    private void cerrarBultos(Empaque empaque) {
+        List<Bulto> bultos = bultosDe(empaque);
+        for (Bulto bulto : bultos) {
+            if (Bulto.ABIERTO.equals(bulto.getEstado())) {
+                if (!bulto.getDetalles().isEmpty()) {
+                    throw new ReglaNegocioException("El bulto " + bulto.getNumero() + " sigue abierto con productos: ciérralo (se imprime su "
+                            + "etiqueta) antes de cerrar el empaque.");
+                }
+                bultoRepository.delete(bulto);
+            }
+        }
+        long cajas = bultos.stream().filter(bulto -> Bulto.CERRADO.equals(bulto.getEstado())).count();
+        if (cajas > 0) {
+            empaque.setCajasEstimadas((int) cajas);
+        }
+    }
+
+    private static BultoDto aBultoDto(Bulto bulto, Empaque empaque, Proforma pedido) {
+        BultoDto dto = new BultoDto();
+        dto.setIdBulto(bulto.getIdBulto());
+        dto.setIdCliente(pedido.getCliente() == null ? null : pedido.getCliente().getIdCliente());
+        dto.setCliente(pedido.getCliente() == null ? null : pedido.getCliente().getNombre());
+        dto.setNumero(bulto.getNumero());
+        dto.setTotal(empaque.getCajasEstimadas() == null ? 0 : empaque.getCajasEstimadas());
+        dto.setEstado(bulto.getEstado());
+        dto.setEtiquetaDesactualizada(Bulto.CERRADO.equals(bulto.getEstado()) && bulto.getTotalEtiqueta() != null
+                && !bulto.getTotalEtiqueta().equals(empaque.getCajasEstimadas()));
+        dto.setUsuario(nombreUsuario(bulto.getUsuario()));
+        dto.setFechaCreacion(bulto.getFechaCreacion());
+        for (BultoDetalle detalle : bulto.getDetalles()) {
+            BultoDto.Linea linea = new BultoDto.Linea();
+            linea.setIdEmpaqueDetalle(detalle.getEmpaqueDetalle().getIdEmpaqueDetalle());
+            linea.setIdProforma(pedido.getIdProforma());
+            linea.setNoProforma(pedido.getNoProforma());
+            linea.setCodigo(detalle.getEmpaqueDetalle().getProducto().getCodProducto());
+            linea.setProducto(detalle.getEmpaqueDetalle().getProducto().getNombre());
+            linea.setCantidad(detalle.getCantidad());
+            dto.getLineas().add(linea);
+        }
+        return dto;
+    }
+
     // ------------------------------------------------------------------------------------------ cerrar
 
     @Transactional
@@ -164,6 +385,7 @@ public class EmpaqueServiceImpl implements IEmpaqueService {
             throw new ReglaNegocioException("El pedido " + pedido.getNoProforma() + " ya no está «Listo para empaque».");
         }
         aplicarCuenta(empaque, cuenta, true);
+        cerrarBultos(empaque);
         if (empaque.getDetalles().stream().noneMatch(detalle -> detalle.getCantidadEmpacada() > 0)) {
             throw new ReglaNegocioException("No hay nada empacado. Si no se despacha nada del pedido, anúlelo en lugar de empacarlo.");
         }
@@ -282,9 +504,6 @@ public class EmpaqueServiceImpl implements IEmpaqueService {
         Empaque empaque = cargar(idEmpaque);
         if (!Empaque.CERRADO.equals(empaque.getEstado())) {
             throw new ReglaNegocioException("El empaque no está cerrado.");
-        }
-        if (bultoRepository.contarDelEmpaque(idEmpaque) > 0) {
-            throw new ReglaNegocioException("Este empaque ya tiene bultos armados. Deshaga primero sus bultos desde «Bultos».");
         }
         Proforma pedido = pedidoService.obtenerPedido(empaque.getIdProforma());
         if (pedido.getEstadoPedido() != EstadoPedidoEnum.EMPACADA) {
@@ -431,6 +650,10 @@ public class EmpaqueServiceImpl implements IEmpaqueService {
         dto.setUsuarioCierra(nombreUsuario(empaque.getUsuarioCierra()));
         dto.setFechaCierre(empaque.getFechaCierre());
         dto.setMotivoReapertura(empaque.getMotivoReapertura());
+        dto.setCajasEstimadas(empaque.getCajasEstimadas());
+        for (Bulto bulto : bultosDe(empaque)) {
+            dto.getBultos().add(aBultoDto(bulto, empaque, pedido));
+        }
         for (EmpaqueDetalle detalle : empaque.getDetalles()) {
             EmpaqueDto.Linea linea = new EmpaqueDto.Linea();
             linea.setIdEmpaqueDetalle(detalle.getIdEmpaqueDetalle());

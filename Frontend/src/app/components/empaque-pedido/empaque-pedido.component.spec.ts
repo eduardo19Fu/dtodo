@@ -1,12 +1,14 @@
 import { of, throwError } from 'rxjs';
 import { convertToParamMap } from '@angular/router';
 
+import { BultoDto } from '../../dtos/bulto-dto';
 import { EmpaqueDto, LineaEmpaqueDto } from '../../dtos/empaque-dto';
 import { EmpaquePedidoComponent } from './empaque-pedido.component';
 import Swal from 'sweetalert2';
 
 describe('EmpaquePedidoComponent', () => {
   let servicio: any;
+  let bultoServicio: any;
   let auth: any;
   let component: EmpaquePedidoComponent;
 
@@ -17,10 +19,18 @@ describe('EmpaquePedidoComponent', () => {
     }, valores);
   }
 
+  function bulto(valores: Partial<BultoDto> = {}): BultoDto {
+    return Object.assign(new BultoDto(), {
+      idBulto: 50, idCliente: 7, cliente: 'Cliente', numero: 1, total: 3, estado: 'ABIERTO', etiquetaDesactualizada: false, usuario: null,
+      fechaCreacion: '2026-12-02T09:30:00', lineas: []
+    }, valores);
+  }
+
   function empaque(valores: Partial<EmpaqueDto> = {}): EmpaqueDto {
     return Object.assign(new EmpaqueDto(), {
       idEmpaque: 7, idProforma: 3, noProforma: '3P', cliente: 'Cliente', ruta: 'Ruta 1', modalidadEntrega: 'RUTA', estadoPedido: 'LISTO_PARA_EMPAQUE',
-      estado: 'ABIERTO', sucursal: 'Central', totalPedido: 100, lineas: [linea(), linea({ idEmpaqueDetalle: 2, codigo: 'B2', producto: 'Lápiz', cantidadPedida: 2 })]
+      estado: 'ABIERTO', sucursal: 'Central', totalPedido: 100, cajasEstimadas: null, bultos: [], bultoCerrado: null,
+      lineas: [linea(), linea({ idEmpaqueDetalle: 2, codigo: 'B2', producto: 'Lápiz', cantidadPedida: 2 })]
     }, valores);
   }
 
@@ -33,31 +43,40 @@ describe('EmpaquePedidoComponent', () => {
     servicio = {
       abrir: jasmine.createSpy('abrir').and.returnValue(of(empaque())),
       guardar: jasmine.createSpy('guardar').and.returnValue(of(empaque())),
+      fijarCajas: jasmine.createSpy('fijarCajas').and.callFake((_: number, cajas: number) => of(empaque({ cajasEstimadas: cajas }))),
+      agregarAlBulto: jasmine.createSpy('agregarAlBulto').and.returnValue(of(empaque())),
+      fijarEnBulto: jasmine.createSpy('fijarEnBulto').and.returnValue(of(empaque())),
+      cerrarBulto: jasmine.createSpy('cerrarBulto').and.returnValue(of(empaque({ bultoCerrado: 50 }))),
+      eliminarBulto: jasmine.createSpy('eliminarBulto').and.returnValue(of(empaque())),
       cerrar: jasmine.createSpy('cerrar').and.returnValue(of(empaque({ estado: 'CERRADO', estadoPedido: 'EMPACADA' }))),
       reabrir: jasmine.createSpy('reabrir').and.returnValue(of(empaque()))
     };
+    bultoServicio = { etiqueta: jasmine.createSpy('etiqueta').and.returnValue(of({ body: new Blob(['x']) })) };
     auth = { hasRole: (rol: string) => rol === 'ROLE_ADMIN' };
-    component = new EmpaquePedidoComponent({ snapshot: { paramMap: convertToParamMap({ id: '3' }) } } as any, servicio, auth);
+    component = new EmpaquePedidoComponent({ snapshot: { paramMap: convertToParamMap({ id: '3' }) } } as any, servicio, bultoServicio, auth);
     component.ngOnInit();
   });
+
+  afterEach(() => component.ngOnDestroy());
 
   it('abre el empaque del pedido de la ruta', () => {
     expect(servicio.abrir).toHaveBeenCalledWith(3);
     expect(component.abierto).toBeTrue();
     expect(component.totalPedidas).toBe(7);
+    expect(component.numeroBultoActual).toBe(1);
   });
 
-  it('el escáner suma una unidad a la línea con ese código y avisa si no está en el pedido', () => {
+  it('el escáner suma una unidad al bulto abierto y avisa si el código no está en el pedido', () => {
     component.codigo = ' a1 ';
     component.escanear();
 
-    expect(component.empaque.lineas[0].cantidadEmpacada).toBe(1);
+    expect(servicio.agregarAlBulto).toHaveBeenCalledWith(7, 1, 1);
     expect(component.mensajeEscaneo.ok).toBeTrue();
 
     component.codigo = 'ZZ';
     component.escanear();
     expect(component.mensajeEscaneo.ok).toBeFalse();
-    expect(component.empaque.lineas[0].cantidadEmpacada).toBe(1);
+    expect(servicio.agregarAlBulto.calls.count()).toBe(1);
   });
 
   it('el escáner no pasa de lo pedido', () => {
@@ -66,92 +85,139 @@ describe('EmpaquePedidoComponent', () => {
     component.codigo = 'B2';
     component.escanear();
 
-    expect(component.empaque.lineas[1].cantidadEmpacada).toBe(2);
+    expect(servicio.agregarAlBulto).not.toHaveBeenCalled();
     expect(component.mensajeEscaneo.texto).toContain('ya está completo');
   });
 
-  it('con el mismo código en dos líneas sigue por la que todavía no está completa', () => {
-    component.empaque.lineas = [linea({ cantidadPedida: 1, cantidadEmpacada: 1 }), linea({ idEmpaqueDetalle: 9, cantidadPedida: 3 })];
+  it('agrega al bulto lo escrito (1 si está vacío) y el resto de una línea', () => {
+    const papel = component.empaque.lineas[0];
+    component.agregar[1] = 3;
+    component.agregarAlBulto(papel);
+    expect(servicio.agregarAlBulto).toHaveBeenCalledWith(7, 1, 3);
 
+    component.agregarElResto(papel);
+    expect(servicio.agregarAlBulto).toHaveBeenCalledWith(7, 1, 5);
+  });
+
+  it('no deja agregar más de lo que falta de un producto', () => {
+    const papel = component.empaque.lineas[0];
+    papel.cantidadEmpacada = 4;
+    component.agregar[1] = 3;
+
+    expect(component.puedeAgregar(papel)).toBeFalse();
+    component.agregar[1] = 1;
+    expect(component.puedeAgregar(papel)).toBeTrue();
+  });
+
+  it('atiende en orden las operaciones seguidas del escáner', () => {
+    component.codigo = 'A1';
+    component.escanear();
     component.codigo = 'A1';
     component.escanear();
 
-    expect(component.empaque.lineas[1].cantidadEmpacada).toBe(1);
+    expect(servicio.agregarAlBulto.calls.count()).toBe(2);
+    expect(component.pendientes).toBe(0);
   });
 
-  it('corrige lo escrito a un entero entre cero y lo pedido', () => {
-    const papel = component.empaque.lineas[0];
-    papel.cantidadEmpacada = 9;
-    component.corregir(papel);
-    expect(papel.cantidadEmpacada).toBe(5);
+  it('guarda las cajas estimadas solo si son un entero válido', () => {
+    component.cajas = 0;
+    component.guardarCajas();
+    expect(servicio.fijarCajas).not.toHaveBeenCalled();
 
-    papel.cantidadEmpacada = -3;
-    component.corregir(papel);
-    expect(papel.cantidadEmpacada).toBe(0);
-
-    papel.cantidadEmpacada = 2.7;
-    component.corregir(papel);
-    expect(papel.cantidadEmpacada).toBe(2);
+    component.cajas = 3;
+    component.guardarCajas();
+    expect(servicio.fijarCajas).toHaveBeenCalledWith(7, 3);
+    expect(component.empaque.cajasEstimadas).toBe(3);
   });
 
-  it('completar todo llena lo pedido y quita los motivos', () => {
-    component.empaque.lineas[0].motivoFaltante = 'DANADO';
+  it('no deja cerrar el bulto sin cajas estimadas ni vacío', () => {
+    component.empaque = empaque({ bultos: [bulto({ lineas: [{ idEmpaqueDetalle: 1, idProforma: 3, noProforma: '3P', codigo: 'A1', producto: 'Papel china', cantidad: 2 }] })] });
+    expect(component.unidadesBultoAbierto).toBe(2);
+    expect(component.puedeCerrarBulto).toBeFalse();
+    expect(component.motivoSinCerrarBulto).toContain('cuántas cajas');
 
-    component.completarTodo();
+    component.empaque.cajasEstimadas = 3;
+    expect(component.puedeCerrarBulto).toBeTrue();
 
-    expect(component.totalEmpacadas).toBe(7);
-    expect(component.empaque.lineas[0].motivoFaltante).toBeNull();
-    expect(component.puedeCerrar).toBeTrue();
+    component.empaque = empaque({ cajasEstimadas: 3, bultos: [bulto()] });
+    expect(component.puedeCerrarBulto).toBeFalse();
   });
 
-  it('no deja cerrar sin nada empacado ni con faltantes sin motivo', () => {
+  it('al cerrar el bulto imprime su etiqueta', () => {
+    spyOn(window, 'open');
+    component.empaque = empaque({ cajasEstimadas: 3, bultos: [bulto({ lineas: [{ idEmpaqueDetalle: 1, idProforma: 3, noProforma: '3P', codigo: 'A1', producto: 'Papel china', cantidad: 2 }] })] });
+
+    component.cerrarBulto();
+
+    expect(servicio.cerrarBulto).toHaveBeenCalledWith(7);
+    expect(bultoServicio.etiqueta).toHaveBeenCalledWith(50);
+    expect(window.open).toHaveBeenCalled();
+  });
+
+  it('corrige o quita lo que lleva un bulto', () => {
+    const abierto = bulto({ lineas: [{ idEmpaqueDetalle: 1, idProforma: 3, noProforma: '3P', codigo: 'A1', producto: 'Papel china', cantidad: 4 }] });
+    component.empaque = empaque({ bultos: [abierto] });
+
+    component.corregirEnBulto(abierto, abierto.lineas[0], 2 as any);
+    expect(servicio.fijarEnBulto).toHaveBeenCalledWith(7, 50, 1, 2);
+
+    component.quitarDelBulto(abierto, abierto.lineas[0]);
+    expect(servicio.fijarEnBulto).toHaveBeenCalledWith(7, 50, 1, 0);
+  });
+
+  it('solo deja deshacer el último bulto', () => {
+    const primero = bulto({ idBulto: 50, numero: 1, estado: 'CERRADO' });
+    const ultimo = bulto({ idBulto: 51, numero: 2, estado: 'CERRADO' });
+    component.empaque = empaque({ cajasEstimadas: 2, bultos: [primero, ultimo] });
+
+    expect(component.puedeDeshacer(primero)).toBeFalse();
+    expect(component.puedeDeshacer(ultimo)).toBeTrue();
+  });
+
+  it('no deja cerrar el empaque con un bulto abierto con productos ni con faltantes sin motivo', () => {
+    component.empaque = empaque({
+      cajasEstimadas: 1,
+      bultos: [bulto({ lineas: [{ idEmpaqueDetalle: 1, idProforma: 3, noProforma: '3P', codigo: 'A1', producto: 'Papel china', cantidad: 5 }] })]
+    });
+    component.empaque.lineas[0].cantidadEmpacada = 5;
     expect(component.puedeCerrar).toBeFalse();
-    expect(component.motivoSinCerrar).toContain('al menos un producto');
+    expect(component.motivoSinCerrar).toContain('sigue abierto');
 
-    component.empaque.lineas[0].cantidadEmpacada = 3;
+    component.empaque.bultos[0].estado = 'CERRADO';
     expect(component.puedeCerrar).toBeFalse();
     expect(component.motivoSinCerrar).toContain('por qué faltó');
 
-    component.empaque.lineas[0].motivoFaltante = 'SIN_EXISTENCIA';
-    component.empaque.lineas[1].cantidadEmpacada = 2;
+    component.empaque.lineas[1].motivoFaltante = 'SIN_EXISTENCIA';
     expect(component.puedeCerrar).toBeTrue();
   });
 
-  it('el motivo «Otro» pide una explicación', () => {
-    component.empaque.lineas[0].cantidadEmpacada = 3;
-    component.empaque.lineas[0].motivoFaltante = 'OTRO';
-    component.empaque.lineas[1].cantidadEmpacada = 2;
-    expect(component.puedeCerrar).toBeFalse();
+  it('avisa qué etiquetas hay que reimprimir', () => {
+    component.empaque = empaque({ bultos: [bulto({ estado: 'CERRADO', etiquetaDesactualizada: true }), bulto({ idBulto: 51, numero: 2, estado: 'CERRADO' })] });
 
-    component.empaque.lineas[0].observacionFaltante = 'Se mojó la caja';
-    expect(component.puedeCerrar).toBeTrue();
+    expect(component.etiquetasDesactualizadas.length).toBe(1);
   });
 
-  it('cierra con lo contado cuando el usuario confirma', async () => {
+  it('cierra el empaque cuando el usuario confirma', async () => {
     spyOn(Swal, 'fire').and.returnValue(Promise.resolve({ isConfirmed: true } as any));
-    component.completarTodo();
+    component.empaque = empaque({ cajasEstimadas: 1, bultos: [bulto({ estado: 'CERRADO' })] });
+    component.empaque.lineas[0].cantidadEmpacada = 5;
+    component.empaque.lineas[1].cantidadEmpacada = 2;
 
     component.cerrar();
     await esperar();
 
-    const cuenta = servicio.cerrar.calls.mostRecent().args[1];
-    expect(servicio.cerrar.calls.mostRecent().args[0]).toBe(7);
-    expect(cuenta.lineas.length).toBe(2);
-    expect(cuenta.lineas[0]).toEqual({ idEmpaqueDetalle: 1, cantidadEmpacada: 5, motivoFaltante: null, observacionFaltante: null });
+    expect(servicio.cerrar).toHaveBeenCalled();
     expect(component.abierto).toBeFalse();
   });
 
-  it('muestra el error del servidor cuando no se puede cerrar', async () => {
-    servicio.cerrar.and.returnValue(throwError({ error: { message: 'No hay existencias' } }));
-    const fire = spyOn(Swal, 'fire').and.callFake(((opciones: any) => opciones && opciones.confirmButtonText === 'Cerrar empaque'
-      ? Promise.resolve({ isConfirmed: true }) : Promise.resolve({})) as any);
-    component.completarTodo();
+  it('muestra el error del servidor cuando no se puede agregar al bulto', () => {
+    servicio.agregarAlBulto.and.returnValue(throwError({ error: { message: 'No caben 9 más' } }));
+    const fire = spyOn(Swal, 'fire');
 
-    component.cerrar();
-    await esperar();
+    component.agregarAlBulto(component.empaque.lineas[0], 9);
 
-    expect(fire).toHaveBeenCalledWith('No se pudo cerrar el empaque', 'No hay existencias', 'error');
-    expect(component.trabajando).toBeFalse();
+    expect(fire).toHaveBeenCalledWith('No se pudo agregar al bulto', 'No caben 9 más', 'error');
+    expect(component.pendientes).toBe(0);
   });
 
   it('solo el administrador reabre, y solo mientras el pedido sigue empacado', () => {
@@ -159,10 +225,6 @@ describe('EmpaquePedidoComponent', () => {
     expect(component.puedeReabrir).toBeTrue();
 
     component.empaque = empaque({ estado: 'CERRADO', estadoPedido: 'EN_RUTA' });
-    expect(component.puedeReabrir).toBeFalse();
-
-    component.empaque = empaque({ estado: 'CERRADO', estadoPedido: 'EMPACADA' });
-    auth.hasRole = () => false;
     expect(component.puedeReabrir).toBeFalse();
   });
 

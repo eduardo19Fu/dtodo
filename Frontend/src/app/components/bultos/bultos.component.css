@@ -1,44 +1,6 @@
 /* Los estilos de botones, campos, avisos y tablas son los compartidos de src/styles.css (listing-*). */
-.avance-total {
-  color: #52647c;
-  font-size: 0.85rem;
-  font-weight: 600;
-  margin-left: auto;
-}
-
-.cantidad-bulto {
-  display: inline-block;
-  font-variant-numeric: tabular-nums;
-  max-width: 110px;
-  text-align: right;
-}
-
-tr.con-cantidad td {
-  background: #e5f6ed;
-}
-
-.lista-bultos {
-  display: grid;
-  gap: 1rem;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.lista-bultos > li {
-  border: 1px solid #dfe5ec;
-  border-radius: 8px;
-  padding: 0.8rem 1rem;
-}
-
-.bulto-titulo {
-  align-items: baseline;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.2rem 1rem;
-}
-
-.bulto-lineas {
-  margin: 0.4rem 0 0.6rem;
-  padding-left: 1.1rem;
-}
+.lista-bultos { display: grid; gap: 1rem; list-style: none; margin: 0; padding: 0; }
+.lista-bultos > li { border: 1px solid #dfe5ec; border-radius: 8px; padding: 0.8rem 1rem; }
+.lista-bultos > li.desactualizado { background: #fffaf0; border-color: #f0c36d; }
+.bulto-titulo { align-items: baseline; display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; }
+.bulto-lineas { margin: 0.4rem 0 0.6rem; padding-left: 1.1rem; }

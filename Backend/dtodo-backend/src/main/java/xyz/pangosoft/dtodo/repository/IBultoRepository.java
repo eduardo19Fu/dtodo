@@ -11,18 +11,6 @@ import xyz.pangosoft.dtodo.model.Bulto;
 
 public interface IBultoRepository extends JpaRepository<Bulto, Long> {
 
-    /**
-     * Lo empacado que todavía se puede poner en bultos: una fila por línea de empaque cerrado de un pedido que sigue «Empacado», con las
-     * unidades que ya van en bultos. Se pide por cliente.
-     */
-    @Query("select ed, e.idEmpaque, p.idProforma, p.noProforma, "
-            + "coalesce((select sum(bd.cantidad) from BultoDetalle bd where bd.empaqueDetalle = ed), 0) "
-            + "from Empaque e, EmpaqueDetalle ed, Proforma p "
-            + "where ed.empaque = e and p.idProforma = e.idProforma and e.estado = 'CERRADO' and p.estadoPedido = 'EMPACADA' "
-            + "and ed.lineaEliminada = false and ed.cantidadEmpacada > 0 and p.cliente.idCliente = :idCliente "
-            + "order by p.noProforma, ed.idEmpaqueDetalle")
-    List<Object[]> lineasEmpacadas(@Param("idCliente") Integer idCliente);
-
     /** Los clientes con pedidos empacados: id, nombre y cuántos pedidos tienen empacados. */
     @Query("select c.idCliente, c.nombre, count(distinct p.idProforma) "
             + "from Empaque e, Proforma p join p.cliente c "
@@ -37,9 +25,14 @@ public interface IBultoRepository extends JpaRepository<Bulto, Long> {
     List<Bulto> findByCliente_IdClienteAndFechaCreacionGreaterThanEqualAndFechaCreacionLessThanOrderByNumero(Integer idCliente,
             LocalDateTime desde, LocalDateTime hasta);
 
-    /** Los bultos que llevan algo de un empaque (para no reabrirlo con bultos armados). */
-    @Query("select count(bd) from BultoDetalle bd where bd.empaqueDetalle.empaque.idEmpaque = :idEmpaque")
-    long contarDelEmpaque(@Param("idEmpaque") Long idEmpaque);
+    /** Los bultos de un empaque en orden. */
+    List<Bulto> findByEmpaque_IdEmpaqueOrderByNumero(Long idEmpaque);
+
+    /** Los bultos de los pedidos empacados de un cliente (los que todavía no salen a ruta), para repasarlos y reimprimir sus etiquetas. */
+    @Query("select b from Bulto b where b.cliente.idCliente = :idCliente and b.empaque is not null and b.estado = 'CERRADO' "
+            + "and exists (select 1 from Proforma p where p.idProforma = b.empaque.idProforma and p.estadoPedido = 'EMPACADA') "
+            + "order by b.fechaCreacion, b.numero")
+    List<Bulto> delClienteEmpacado(@Param("idCliente") Integer idCliente);
 
     /** Los bultos de un pedido, con el pedido de cada línea (para listarlos en el empaque y en la nota de envío). */
     @Query("select distinct b from Bulto b join b.detalles d where d.empaqueDetalle.empaque.idProforma = :idProforma order by b.fechaCreacion, b.numero")

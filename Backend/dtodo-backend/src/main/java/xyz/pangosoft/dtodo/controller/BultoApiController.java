@@ -7,11 +7,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -19,11 +16,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import xyz.pangosoft.dtodo.dto.BultoDto;
 import xyz.pangosoft.dtodo.dto.ClienteEmpacadoDto;
-import xyz.pangosoft.dtodo.dto.CrearBultoDto;
-import xyz.pangosoft.dtodo.dto.PendienteBultoDto;
 import xyz.pangosoft.dtodo.service.IBultoService;
 
-/** Bultos del empaque digital: armarlos por cliente, imprimir su etiqueta y deshacerlos. Bodega y administrador. */
+/** Bultos del empaque digital: repasar los de los pedidos empacados e imprimir su etiqueta. Bodega y administrador. */
 @CrossOrigin(origins = { "http://localhost:4200", "https://dtodojalapa.xyz" })
 @RestController
 @RequestMapping("/api/bultos")
@@ -41,23 +36,8 @@ public class BultoApiController {
 
     @Secured({ "ROLE_ADMIN", "ROLE_BODEGA" })
     @GetMapping("/cliente/{idCliente}")
-    public ResponseEntity<PendienteBultoDto> delCliente(@PathVariable Integer idCliente) {
+    public ResponseEntity<List<BultoDto>> delCliente(@PathVariable Integer idCliente) {
         return ResponseEntity.ok(bultoService.delCliente(idCliente));
-    }
-
-    @Secured({ "ROLE_ADMIN", "ROLE_BODEGA" })
-    @PostMapping("/cliente/{idCliente}")
-    public ResponseEntity<BultoDto> crear(@PathVariable Integer idCliente, @RequestBody CrearBultoDto solicitud) {
-        log.info("Armando un bulto del cliente {}", idCliente);
-        return ResponseEntity.ok(bultoService.crear(idCliente, solicitud));
-    }
-
-    @Secured({ "ROLE_ADMIN", "ROLE_BODEGA" })
-    @DeleteMapping("/{idBulto}")
-    public ResponseEntity<Void> eliminar(@PathVariable Long idBulto) {
-        log.info("Deshaciendo el bulto {}", idBulto);
-        bultoService.eliminar(idBulto);
-        return ResponseEntity.noContent().build();
     }
 
     @Secured({ "ROLE_ADMIN", "ROLE_BODEGA" })

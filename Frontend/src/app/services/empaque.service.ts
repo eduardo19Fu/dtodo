@@ -25,6 +25,31 @@ export class EmpaqueService {
     return this.http.post<EmpaqueDto>(`${this.url}/pedido/${idProforma}/abrir`, null);
   }
 
+  /** Fija cuántas cajas se estima que tendrá el pedido (el N de «Bulto n de N»). */
+  fijarCajas(idEmpaque: number, cajas: number): Observable<EmpaqueDto> {
+    return this.http.put<EmpaqueDto>(`${this.url}/${idEmpaque}/cajas`, { cajas });
+  }
+
+  /** Pone unidades de una línea en el bulto abierto (lo crea si no hay uno). */
+  agregarAlBulto(idEmpaque: number, idEmpaqueDetalle: number, cantidad: number): Observable<EmpaqueDto> {
+    return this.http.post<EmpaqueDto>(`${this.url}/${idEmpaque}/bulto/agregar`, { idEmpaqueDetalle, cantidad });
+  }
+
+  /** Corrige cuántas unidades de una línea lleva un bulto (cero la quita). */
+  fijarEnBulto(idEmpaque: number, idBulto: number, idEmpaqueDetalle: number, cantidad: number): Observable<EmpaqueDto> {
+    return this.http.put<EmpaqueDto>(`${this.url}/${idEmpaque}/bulto/${idBulto}/linea`, { idEmpaqueDetalle, cantidad });
+  }
+
+  /** Cierra el bulto abierto; la respuesta trae en {@code bultoCerrado} el bulto cuya etiqueta se imprime. */
+  cerrarBulto(idEmpaque: number): Observable<EmpaqueDto> {
+    return this.http.post<EmpaqueDto>(`${this.url}/${idEmpaque}/bulto/cerrar`, null);
+  }
+
+  /** Deshace el último bulto del empaque. */
+  eliminarBulto(idEmpaque: number, idBulto: number): Observable<EmpaqueDto> {
+    return this.http.delete<EmpaqueDto>(`${this.url}/${idEmpaque}/bulto/${idBulto}`);
+  }
+
   guardar(idEmpaque: number, cuenta: CuentaEmpaqueDto): Observable<EmpaqueDto> {
     return this.http.put<EmpaqueDto>(`${this.url}/${idEmpaque}`, cuenta);
   }

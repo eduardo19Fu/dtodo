@@ -27,7 +27,7 @@ import lombok.ToString;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@ToString(exclude = { "detalles", "cliente", "sucursal", "usuario" })
+@ToString(exclude = { "detalles", "cliente", "sucursal", "usuario", "empaque" })
 @Entity
 @Table(name = "bultos")
 public class Bulto implements Serializable {
@@ -46,7 +46,22 @@ public class Bulto implements Serializable {
     @JoinColumn(name = "id_sucursal")
     private Sucursal sucursal;
 
-    /** El número del bulto en el día para ese cliente. */
+    /** El empaque del que sale el bulto; nulo en los bultos armados con la pantalla anterior (por cliente). */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_empaque")
+    private Empaque empaque;
+
+    public static final String ABIERTO = "ABIERTO";
+    public static final String CERRADO = "CERRADO";
+
+    /** ABIERTO mientras se llena la caja; CERRADO cuando se imprime su etiqueta. */
+    @Builder.Default
+    private String estado = CERRADO;
+
+    /** El N con que se imprimió la etiqueta, para avisar si hay que reimprimirla. */
+    private Integer totalEtiqueta;
+
+    /** El número del bulto en su empaque (o en el día para ese cliente, en los bultos anteriores). */
     private Integer numero;
 
     @ManyToOne(fetch = FetchType.LAZY)

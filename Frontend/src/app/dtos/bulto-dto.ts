@@ -18,32 +18,13 @@ export class BultoDto {
   idCliente: number;
   cliente: string;
   numero: number;
-  totalDelDia: number;
+  /** El N de «Bulto n de N»: las cajas estimadas del pedido. */
+  total: number;
+  /** ABIERTO mientras se llena la caja; CERRADO cuando se imprimió su etiqueta. */
+  estado: 'ABIERTO' | 'CERRADO';
+  /** La etiqueta se imprimió con otro N: hay que reimprimirla. */
+  etiquetaDesactualizada: boolean;
   usuario: string | null;
   fechaCreacion: string;
   lineas: LineaBultoDto[];
-}
-
-export class LineaPendienteDto {
-  idEmpaqueDetalle: number;
-  idProforma: number;
-  noProforma: string;
-  codigo: string;
-  producto: string;
-  empacada: number;
-  enBultos: number;
-  pendiente: number;
-  /** Lo que el usuario pone en el bulto que está armando; solo en la pantalla. */
-  enEsteBulto?: number;
-}
-
-export class PendienteBultoDto {
-  idCliente: number;
-  cliente: string | null;
-  lineas: LineaPendienteDto[];
-  bultos: BultoDto[];
-}
-
-export class CrearBultoDto {
-  lineas: Array<{ idEmpaqueDetalle: number; cantidad: number }>;
 }

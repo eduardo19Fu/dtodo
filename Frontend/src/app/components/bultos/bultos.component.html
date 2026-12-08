@@ -2,7 +2,7 @@
   <div class="management-heading">
     <h1>{{title}}</h1>
     <app-sucursal-subtitulo></app-sucursal-subtitulo>
-    <p>Reparte lo empacado de un cliente en cajas. Un bulto puede llevar productos de varios pedidos del mismo cliente.</p>
+    <p>Repasa lo que lleva cada caja de los pedidos empacados y reimprime su etiqueta. Los bultos se arman al empacar cada pedido.</p>
   </div>
 </header>
 
@@ -16,7 +16,7 @@
   <div class="card-header listing-card-header"><i class="fas fa-user" aria-hidden="true"></i>Cliente</div>
   <div class="card-body">
     <div *ngIf="cargando" class="text-center p-3"><div class="spinner-border text-primary" role="status"><span class="sr-only">Cargando...</span></div></div>
-    <p class="listing-note mb-0" *ngIf="!cargando && !errorCarga && clientes.length === 0">No hay pedidos empacados. Los bultos se arman después de cerrar el empaque de un pedido.</p>
+    <p class="listing-note mb-0" *ngIf="!cargando && !errorCarga && clientes.length === 0">No hay pedidos empacados. Los bultos aparecen después de cerrar el empaque de un pedido.</p>
     <div class="listing-field" *ngIf="clientes.length > 0">
       <label for="cliente-bultos">Cliente con pedidos empacados</label>
       <select id="cliente-bultos" name="cliente-bultos" class="form-control" [(ngModel)]="idCliente" (ngModelChange)="elegirCliente()">
@@ -27,72 +27,24 @@
   </div>
 </div>
 
-<ng-container *ngIf="pendiente">
-  <div class="card listing-card mt-3">
-    <div class="card-header listing-card-header"><i class="fas fa-box" aria-hidden="true"></i>Nuevo bulto
-      <span class="avance-total">{{unidadesEnEsteBulto | number}} unidades en este bulto · {{unidadesPendientes | number}} pendientes</span>
-    </div>
-    <div class="card-body">
-      <p class="listing-note" *ngIf="pendiente.lineas.length === 0">Todo lo empacado de este cliente ya está en bultos.</p>
-      <div class="table-responsive" *ngIf="pendiente.lineas.length > 0">
-        <table class="table mobile-data-table">
-          <thead>
-            <tr>
-              <th scope="col">Pedido</th>
-              <th scope="col">Código</th>
-              <th scope="col">Producto</th>
-              <th scope="col" class="text-right">Empacado</th>
-              <th scope="col" class="text-right">Ya en bultos</th>
-              <th scope="col" class="text-right">Pendiente</th>
-              <th scope="col" class="text-right">En este bulto</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let linea of pendiente.lineas; trackBy: trackLinea" [class.con-cantidad]="linea.enEsteBulto > 0">
-              <td data-label="Pedido"><span class="listing-id-pill">{{linea.noProforma}}</span></td>
-              <td data-label="Código">{{linea.codigo}}</td>
-              <td data-label="Producto"><strong>{{linea.producto}}</strong></td>
-              <td data-label="Empacado" class="text-money">{{linea.empacada | number}}</td>
-              <td data-label="Ya en bultos" class="text-money">{{linea.enBultos | number}}</td>
-              <td data-label="Pendiente" class="text-money">{{linea.pendiente | number}}</td>
-              <td data-label="En este bulto" class="text-money">
-                <input *ngIf="linea.pendiente > 0" type="number" class="form-control cantidad-bulto" min="0" [max]="linea.pendiente" step="1"
-                  [(ngModel)]="linea.enEsteBulto" (ngModelChange)="corregir(linea)" [name]="'bulto' + linea.idEmpaqueDetalle"
-                  [attr.aria-label]="'Unidades de ' + linea.producto + ' en este bulto'">
-                <span *ngIf="linea.pendiente <= 0" class="text-muted">—</span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="listing-note" *ngIf="unidadesEnEsteBulto > 0">Pedidos en este bulto: {{pedidosDelBulto}}</p>
-      <div class="listing-actions mt-2" *ngIf="pendiente.lineas.length > 0">
-        <button type="button" class="btn listing-page-action listing-primary-action" (click)="armarBulto()" [disabled]="trabajando || unidadesEnEsteBulto === 0">
-          <i class="fas" [ngClass]="trabajando ? 'fa-spinner fa-spin' : 'fa-tag'" aria-hidden="true"></i> Armar bulto e imprimir etiqueta
-        </button>
-        <button type="button" class="btn listing-page-action listing-ghost-action" (click)="ponerTodo()" [disabled]="trabajando">Poner todo lo pendiente</button>
-      </div>
-    </div>
+<div class="card listing-card mt-3" *ngIf="bultos">
+  <div class="card-header listing-card-header"><i class="fas fa-boxes" aria-hidden="true"></i>Bultos del cliente</div>
+  <div class="card-body">
+    <p class="listing-note" *ngIf="bultos.length === 0">Este cliente no tiene bultos en pedidos empacados.</p>
+    <ul class="lista-bultos" *ngIf="bultos.length > 0">
+      <li *ngFor="let bulto of bultos" [class.desactualizado]="bulto.etiquetaDesactualizada">
+        <div class="bulto-titulo">
+          <strong>Bulto {{bulto.numero}} de {{bulto.total}}</strong>
+          <span class="listing-status-pill listing-status-warning" *ngIf="bulto.etiquetaDesactualizada">Reimprimir etiqueta</span>
+          <span class="text-muted">{{unidadesDe(bulto) | number}} unidades · pedido {{pedidosDe(bulto)}} · {{bulto.fechaCreacion | date: 'dd/MM HH:mm'}}</span>
+        </div>
+        <ul class="bulto-lineas">
+          <li *ngFor="let linea of bulto.lineas">{{linea.cantidad | number}} × {{linea.producto}}</li>
+        </ul>
+        <div class="listing-actions">
+          <button type="button" class="btn listing-page-action listing-secondary-action listing-compact" (click)="imprimirEtiqueta(bulto)"><i class="fas fa-print"></i> Etiqueta</button>
+        </div>
+      </li>
+    </ul>
   </div>
-
-  <div class="card listing-card mt-3" *ngIf="pendiente.bultos.length > 0">
-    <div class="card-header listing-card-header"><i class="fas fa-boxes" aria-hidden="true"></i>Bultos de hoy</div>
-    <div class="card-body">
-      <ul class="lista-bultos">
-        <li *ngFor="let bulto of pendiente.bultos">
-          <div class="bulto-titulo">
-            <strong>Bulto {{bulto.numero}} de {{bulto.totalDelDia}}</strong>
-            <span class="text-muted">{{unidadesDe(bulto) | number}} unidades · pedidos {{pedidosDe(bulto)}} · {{bulto.fechaCreacion | date: 'HH:mm'}}</span>
-          </div>
-          <ul class="bulto-lineas">
-            <li *ngFor="let linea of bulto.lineas">{{linea.cantidad | number}} × {{linea.producto}} <small class="text-muted">({{linea.noProforma}})</small></li>
-          </ul>
-          <div class="listing-actions">
-            <button type="button" class="btn listing-page-action listing-secondary-action listing-compact" (click)="imprimirEtiqueta(bulto)"><i class="fas fa-print"></i> Etiqueta</button>
-            <button type="button" class="btn listing-page-action listing-danger-action listing-compact" (click)="deshacer(bulto)" [disabled]="trabajando"><i class="fas fa-undo"></i> Deshacer</button>
-          </div>
-        </li>
-      </ul>
-    </div>
-  </div>
-</ng-container>
+</div>

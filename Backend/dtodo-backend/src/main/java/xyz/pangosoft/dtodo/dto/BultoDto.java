@@ -16,8 +16,12 @@ public class BultoDto {
     private Integer idCliente;
     private String cliente;
     private Integer numero;
-    /** Cuántos bultos tiene el cliente en el día (para «Bulto 2 de 5»). */
-    private int totalDelDia;
+    /** El N de «Bulto n de N»: las cajas estimadas del pedido (o las del día, en los bultos anteriores). */
+    private int total;
+    /** ABIERTO mientras se llena la caja; CERRADO cuando se imprimió su etiqueta. */
+    private String estado;
+    /** La etiqueta se imprimió con otro N: hay que reimprimirla. */
+    private boolean etiquetaDesactualizada;
     private String usuario;
     private LocalDateTime fechaCreacion;
     private List<Linea> lineas = new ArrayList<>();

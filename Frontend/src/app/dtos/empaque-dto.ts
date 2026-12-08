@@ -21,6 +21,8 @@ export class LineaEmpaqueDto {
   observacion: string | null;
 }
 
+import { BultoDto } from './bulto-dto';
+
 export class EmpaqueDto {
   idEmpaque: number;
   idProforma: number;
@@ -39,6 +41,12 @@ export class EmpaqueDto {
   usuarioCierra: string | null;
   fechaCierre: string | null;
   motivoReapertura: string | null;
+  /** Cuántas cajas se calcula que tendrá el pedido (el N de «Bulto n de N»). */
+  cajasEstimadas: number | null;
+  /** Los bultos del empaque (abierto y cerrados), en orden. */
+  bultos: BultoDto[];
+  /** El bulto que acaba de cerrar la última operación, para imprimir su etiqueta. */
+  bultoCerrado: number | null;
   lineas: LineaEmpaqueDto[];
 }
 

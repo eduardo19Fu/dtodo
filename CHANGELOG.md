@@ -6,6 +6,12 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## [Unreleased]
 
+### Cambiado — Los bultos se arman durante el empaque (feedback del cliente)
+- Antes el empaque (contar) y los bultos (cajas) eran dos pasos. Ahora **cada producto que se empaca entra al bulto abierto** (escáner, cantidad escrita o «el resto»), el panel *Bulto n de N* muestra siempre qué lleva la caja, y **al cerrar la caja sale su etiqueta** y se abre la siguiente del mismo pedido. Lo empacado de cada producto es la suma de sus bultos (ya no se escribe a mano).
+- **«n de N» correcto:** al abrir el empaque se escriben las *cajas estimadas*; cada etiqueta sale «Bulto 1 de 3, 2 de 3, 3 de 3». Si resultan más cajas, el total sube y las etiquetas impresas con otro total se marcan *Reimprimir etiqueta*; al cerrar el empaque el total queda igual a los bultos cerrados.
+- Solo se deshace el último bulto (los números no cambian); el empaque no se cierra con una caja abierta con productos; reabrir un empaque **conserva** sus bultos. Mayoristas → Bultos pasa a ser una consulta con reimpresión. La etiqueta usa las cajas estimadas del pedido.
+- Script `30_bultos_en_el_empaque.sql` (`empaques.cajas_estimadas` y `bultos.id_empaque`, `estado`, `total_etiqueta`; aplicado en dev; se aplica después del 29 y antes de desplegar el jar). Los bultos armados antes con la pantalla por cliente se conservan sin empaque.
+
 ### Cambiado — Manual de mayoristas actualizado con los cambios recientes
 - El tutorial incluye ahora el empaque digital (conteo, faltantes, cierre y reapertura), los bultos y la etiqueta de 80 mm, los productos no despachados, la comisión por venta en tienda y el precio con tres decimales. Se actualizaron el índice, la introducción, la tabla de roles, el menú, las etapas del pedido (el botón «Empacar pedido» reemplaza a «Marcar empacado»), la lista de documentos, las preguntas frecuentes y la guía de pruebas, con dos escenarios nuevos (17: empaque, bultos y no despachados; 18: tres decimales y comisión de tienda).
 

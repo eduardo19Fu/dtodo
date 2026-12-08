@@ -488,7 +488,7 @@
             <tr><td>Consultar la <strong>cobranza</strong> y el estado de cuenta</td><td class="c ok-mark">Sí</td><td class="c no-mark">No</td><td class="c no-mark">No</td><td class="c no-mark">No</td><td class="c ok-mark">Sí</td></tr>
             <tr><td>Ver <strong>cuánto se ha cobrado</strong> de un pedido (en su detalle)</td><td class="c ok-mark">Sí</td><td class="c ok-mark">Los suyos</td><td class="c no-mark">No</td><td class="c no-mark">No</td><td class="c ok-mark">Sí</td></tr>
             <tr><td>Registrar y anular <strong>devoluciones</strong> de clientes</td><td class="c ok-mark">Sí</td><td class="c no-mark">No</td><td class="c no-mark">No</td><td class="c no-mark">No</td><td class="c no-mark">No</td></tr>
-            <tr><td>Empacar un pedido, armar bultos y consultar lo no despachado</td><td class="c ok-mark">Sí</td><td class="c no-mark">No</td><td class="c ok-mark">Sí</td><td class="c no-mark">No</td><td class="c no-mark">No</td></tr>
+            <tr><td>Empacar un pedido, armar sus bultos e imprimir etiquetas, y consultar lo no despachado</td><td class="c ok-mark">Sí</td><td class="c no-mark">No</td><td class="c ok-mark">Sí</td><td class="c no-mark">No</td><td class="c no-mark">No</td></tr>
             <tr><td>Reabrir un empaque cerrado</td><td class="c ok-mark">Sí</td><td class="c no-mark">No</td><td class="c no-mark">No</td><td class="c no-mark">No</td><td class="c no-mark">No</td></tr>
             <tr><td><strong>Comisiones</strong>, <strong>comisión de tienda</strong>, <strong>indicadores</strong> y reportes de Mayoristas</td><td class="c ok-mark">Sí</td><td class="c no-mark">No</td><td class="c no-mark">No</td><td class="c no-mark">No</td><td class="c no-mark">No</td></tr>
           </tbody>
@@ -868,7 +868,7 @@
       <ol class="steps">
         <li>Pulsa <span class="btn green">Iniciar picking</span>, la píldora que aparece <strong>bajo la etiqueta de la etapa</strong> (el siguiente paso de cada pedido). Se abre una ventana con el resumen del pedido (cliente, ruta, unidades, etapa y vendedor) que pregunta <em>&iquest;Quién lo hizo? (opcional, si no tiene usuario)</em>: sirve cuando quien trabaja no tiene usuario propio. Confirma.</li>
         <li>Imprime la <strong>hoja de picking</strong> con el icono de la lista (al pasar el cursor, un tooltip dice qué hace cada icono) para juntar los productos. La hoja lleva el logo, los datos del cliente y del pedido, la tabla con casillas para marcar lo preparado, el total de unidades y las líneas de firma.</li>
-        <li>Al terminar de juntar los productos pulsa <span class="btn green">Marcar listo para empaque</span>; después pulsa <span class="btn green">Empacar pedido</span>: se abre la pantalla de empaque (ver <a href="#empaque">9.3.1</a>), donde se cuenta, se cierra el empaque y se arman los bultos (<a href="#bultos">9.3.2</a>). Si quieres, imprime también la <strong>lista de empaque</strong> con el icono de la caja.</li>
+        <li>Al terminar de juntar los productos pulsa <span class="btn green">Marcar listo para empaque</span>; después pulsa <span class="btn green">Empacar pedido</span>: se abre la pantalla de empaque (ver <a href="#empaque">9.3.1</a>), donde se cuenta lo que se empaca <strong>directo en los bultos</strong> (<a href="#bultos">9.3.2</a>) y se cierra el empaque. Si quieres, imprime también la <strong>lista de empaque</strong> con el icono de la caja.</li>
         <li>Pulsa <span class="btn green">Cargar y salir a ruta</span>. El sistema pide el <strong>piloto</strong> (obligatorio): un usuario con rol Repartidor. Si no hay ninguno, avisa que el administrador debe crearlo.</li>
         <li>Para cargar el camión, imprime la <strong>nota de envío</strong>:
           <ul>
@@ -885,27 +885,31 @@
       <p>Los botones de icono de cada pedido son, en este orden: <strong>ojo</strong> (ver el detalle), <strong>lista</strong> (hoja de picking), <strong>caja</strong> (lista de empaque), <strong>usuario</strong> (cambiar piloto) y <strong>flecha</strong> (regresar de etapa, solo administrador).</p>
 
       <h3 id="empaque">9.3.1 Empacar un pedido</h3>
-      <p>Cuando el pedido está <em>Listo para empaque</em>, en <strong>Pedidos</strong> aparece el botón <span class="btn">Empacar pedido</span> (reemplaza a «Marcar empacado»). Se abre la pantalla de empaque:</p>
+      <p>Cuando el pedido está <em>Listo para empaque</em>, en <strong>Pedidos</strong> aparece el botón <span class="btn">Empacar pedido</span> (reemplaza a «Marcar empacado»). <strong>Los bultos se arman al mismo tiempo que se empaca</strong>: cada producto que agregas entra a la caja abierta y, al cerrar la caja, sale su etiqueta y se abre la siguiente.</p>
       <ol class="steps">
-        <li>Cuenta lo que empacas de cada producto y escríbelo en <strong>Empacado</strong>. El campo <strong>Escáner</strong> ayuda a ubicar el producto: al escanear o escribir su código y pulsar <kbd>Enter</kbd> suma una unidad a esa línea (y avisa si el código no está en el pedido). El conteo es a mano: hay productos sin código de barras o con códigos repetidos.</li>
-        <li>Si de un producto empacas menos de lo pedido, elige el <strong>motivo del faltante</strong>: <em>Sin existencia, Dañado, No se encontró</em> u <em>Otro</em> (con una explicación). No se puede empacar más de lo pedido.</li>
-        <li><span class="btn">Guardar avance</span> conserva lo contado sin cerrar; <span class="btn">Completar todo</span> llena todo lo pedido. Con <span class="btn">Cerrar empaque</span> el pedido pasa a <em>Empacado</em>.</li>
+        <li>Escribe las <strong>Cajas estimadas</strong> del pedido (arriba, junto a los datos del cliente). Es el <em>N</em> de las etiquetas («Bulto 2 <em>de 3</em>»). Si después resultan más cajas, el sistema sube el total y te avisa qué etiquetas reimprimir.</li>
+        <li>Agrega productos a la caja abierta: el campo <strong>Escáner</strong> suma <strong>1</strong> unidad al escanear o escribir el código y pulsar <kbd>Enter</kbd> (avisa si el código no está en el pedido); en cada producto también puedes escribir cuántas unidades y pulsar <span class="btn">+</span>, o <em>el resto</em>. El conteo es a mano: hay productos sin código de barras o con códigos repetidos.</li>
+        <li>El panel <strong>Bulto n de N</strong> (a la derecha) muestra <strong>siempre qué lleva la caja</strong>: producto y cantidad. Puedes corregir una cantidad o quitar un producto de la caja.</li>
+        <li>Cuando la caja está llena pulsa <span class="btn">Cerrar bulto e imprimir etiqueta</span>: se abre la etiqueta y queda lista la siguiente caja del mismo pedido.</li>
+        <li>Si de un producto no se empaca todo lo pedido, elige el <strong>motivo del faltante</strong>: <em>Sin existencia, Dañado, No se encontró</em> u <em>Otro</em> (con una explicación). Lo empacado de cada producto es la suma de sus bultos y no puede pasar de lo pedido.</li>
+        <li>Al terminar, <span class="btn">Cerrar empaque</span> (exige que no quede una caja abierta con productos): el pedido pasa a <em>Empacado</em> y el total de cajas queda igual al de bultos cerrados.</li>
       </ol>
       <div class="callout note">
         <span class="callout-title">Qué pasa al cerrar el empaque</span>
         <ul>
           <li>El <strong>inventario se descuenta</strong> en ese momento (de la sucursal del pedido). La entrega ya solo confirma y no vuelve a descontar.</li>
-          <li>La <strong>proforma se corrige a lo empacado</strong>: baja la cantidad y el importe de la línea (conserva su descuento, incluso el precio de fardo) y el total. Una línea sin nada empacado sale de la proforma. El límite de crédito se recalcula con el nuevo total.</li>
+          <li>La <strong>proforma se corrige a lo empacado</strong>: baja la cantidad y el importe de la línea (conserva su descuento, incluso el de fardo) y el total. Una línea sin nada empacado sale de la proforma. El límite de crédito se recalcula con el nuevo total.</li>
           <li>Lo que faltó queda registrado con su motivo como <strong>no despachado</strong> y no se vuelve a enviar.</li>
-          <li>Un empaque cerrado no se edita. El <strong>administrador</strong> puede <span class="btn">Reabrir empaque</span> (con motivo) mientras el pedido siga <em>Empacado</em>: devuelve el inventario, restaura la proforma y el pedido regresa a <em>Listo para empaque</em>. Para regresar un pedido empacado de etapa hay que reabrir primero su empaque.</li>
+          <li>Un empaque cerrado no se edita. El <strong>administrador</strong> puede <span class="btn">Reabrir empaque</span> (con motivo) mientras el pedido siga <em>Empacado</em>: devuelve el inventario, restaura la proforma y el pedido regresa a <em>Listo para empaque</em>. <strong>Los bultos se conservan.</strong> Para regresar un pedido empacado de etapa hay que reabrir primero su empaque.</li>
         </ul>
       </div>
 
       <h3 id="bultos">9.3.2 Bultos y etiquetas</h3>
-      <p>Con el empaque cerrado, <strong>Mayoristas &rarr; Bultos</strong> reparte lo empacado en cajas. Elige el <strong>cliente</strong> (aparecen los que tienen pedidos empacados) y, en <em>Nuevo bulto</em>, escribe cuántas unidades de cada línea van en esa caja. <strong>Un bulto puede mezclar pedidos del mismo cliente</strong>. <span class="btn">Armar bulto e imprimir etiqueta</span> guarda el bulto y abre la etiqueta; <em>Poner todo lo pendiente</em> llena todo lo que falta.</p>
+      <p>Los bultos se arman en la pantalla de empaque (ver <a href="#empaque">9.3.1</a>). Allí mismo se ven los <strong>bultos cerrados</strong> con lo que lleva cada uno, y se puede:</p>
       <ul>
-        <li><strong>Etiqueta.</strong> Es para el rollo térmico de <strong>80 mm</strong> (impresora Epson TM-T88VII): cliente, ruta, pedidos que lleva, &laquo;Bulto 2 de 5&raquo; (el número y el total son del día para ese cliente) y fecha y sucursal. Se vuelve a imprimir con <em>Etiqueta</em> en <em>Bultos de hoy</em>.</li>
-        <li><strong>Corregir.</strong> <em>Deshacer</em> un bulto devuelve lo que llevaba a pendiente, mientras sus pedidos sigan empacados. Para reabrir un empaque hay que deshacer antes sus bultos.</li>
+        <li><strong>Etiqueta.</strong> Es para el rollo térmico de <strong>80 mm</strong> (impresora Epson TM-T88VII): cliente, ruta, pedido, <strong>&laquo;Bulto n de N&raquo;</strong> (N son las cajas estimadas del pedido) y fecha y sucursal. Se vuelve a imprimir con <em>Etiqueta</em>. Una etiqueta que se imprimió con otro N que el actual muestra <em>Reimprimir etiqueta</em>.</li>
+        <li><strong>Corregir.</strong> Mientras el empaque está abierto, puedes cambiar las unidades de un producto en un bulto cerrado y <em>Deshacer</em> el <strong>último</strong> bulto (así los números de las etiquetas no cambian).</li>
+        <li><strong>Repasar después.</strong> <strong>Mayoristas &rarr; Bultos</strong> es una consulta: eliges un cliente con pedidos empacados, ves el contenido de cada caja y reimprimes su etiqueta.</li>
         <li><strong>Nota de envío.</strong> La columna <em>Bultos</em> muestra cuántas cajas lleva cada pedido.</li>
       </ul>
 
@@ -1387,7 +1391,7 @@
           <tbody>
             <tr><td class="c"><span class="box"></span></td><td><strong>Vendedor.</strong> Verifica <em>Condición de pago = Contado</em>, escribe una fecha de entrega estimada (hoy o mañana) y una observación. Pulsa <span class="btn">Guardar proforma</span>.</td><td>Se guarda. La opción <em>Crédito</em> está <strong>desactivada</strong> con el mensaje de que el cliente no tiene crédito.</td></tr>
             <tr><td class="c"><span class="box"></span></td><td><strong>Vendedor.</strong> En Proformas, imprime la proforma.</td><td>Pregunta <em>Copia cliente</em> o <em>Copia tienda</em>. La observación solo sale en la copia de la tienda.</td></tr>
-            <tr><td class="c"><span class="box"></span></td><td><strong>Bodega.</strong> Entra a <strong>Pedidos</strong>. Pulsa <span class="btn green">Iniciar picking</span>, confirma, luego <span class="btn green">Marcar listo para empaque</span> y <span class="btn green">Empacar pedido</span> (<em>Completar todo</em> y <em>Cerrar empaque</em>).</td><td>El pedido pasa de <em>Confirmado</em> a <em>En preparación</em>, <em>Listo para empaque</em> y <em>Empacado</em>. La lista <strong>no muestra importes</strong>.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td><strong>Bodega.</strong> Entra a <strong>Pedidos</strong>. Pulsa <span class="btn green">Iniciar picking</span>, confirma, luego <span class="btn green">Marcar listo para empaque</span> y <span class="btn green">Empacar pedido</span>: escribe <em>Cajas estimadas</em> = 1, agrega los 10 productos con <span class="btn">el resto</span>, pulsa <span class="btn">Cerrar bulto e imprimir etiqueta</span> y luego <span class="btn">Cerrar empaque</span>.</td><td>El pedido pasa de <em>Confirmado</em> a <em>En preparación</em>, <em>Listo para empaque</em> y <em>Empacado</em>. La lista <strong>no muestra importes</strong>.</td></tr>
             <tr><td class="c"><span class="box"></span></td><td><strong>Bodega.</strong> Pulsa <span class="btn green">Cargar y salir a ruta</span> y elige a <code>repartidor.prueba</code> como piloto.</td><td>El pedido queda <em>En ruta</em> con su piloto. (Si no hay repartidores, el sistema lo avisa.)</td></tr>
             <tr><td class="c"><span class="box"></span></td><td><strong>Administrador.</strong> Abre el pedido y pulsa <span class="btn">Registrar entrega</span> con las <strong>10</strong> unidades, <strong>sin</strong> marcar ninguna casilla.</td><td>Lo <strong>rechaza</strong>: el pedido es de contado y falta cobrar <strong>Q900.00</strong>. El detalle dice que se emita un recibo ligado al pedido.</td></tr>
             <tr><td class="c"><span class="box"></span></td><td><strong>Cobrador</strong> (<code>cobrador.prueba</code>). En <strong>Recibos de caja &rarr; Nuevo recibo</strong>: busca a CLIENTE CONTADO; en <em>Aplicar pago a</em> elige <strong>este pedido</strong>; monto <strong>900</strong>; forma <em>Efectivo</em>. Pulsa <span class="btn">Emitir e imprimir</span>.</td><td>Se emite el recibo (por ejemplo <code>S1-000001</code>) y se abre su PDF.</td></tr>
@@ -1624,26 +1628,27 @@
         </table>
       </div>
 
-      <h3>15.19 Escenario 17 &mdash; Empaque digital, bultos y no despachados <small style="font-weight:400;color:var(--muted)">(bodega y administrador)</small></h3>
+      <h3>15.19 Escenario 17 &mdash; Empaque con bultos, etiquetas y no despachados <small style="font-weight:400;color:var(--muted)">(bodega y administrador)</small></h3>
       <p>Necesitas un pedido mayorista en <em>Listo para empaque</em> con dos productos (por ejemplo, <strong>10</strong> de P1 y <strong>5</strong> de P2) y existencias suficientes. Anota la existencia de P1 y P2 antes de empezar.</p>
       <div class="table-wrap">
         <table>
           <thead><tr><th class="c">&check;</th><th>Qué hacer</th><th>Resultado esperado</th></tr></thead>
           <tbody>
             <tr><td class="c"><span class="box"></span></td><td><strong>Bodega.</strong> En <strong>Pedidos</strong>, mira el pedido <em>Listo para empaque</em>.</td><td>Muestra <span class="btn green">Empacar pedido</span> y ya <strong>no</strong> muestra &laquo;Marcar empacado&raquo;.</td></tr>
-            <tr><td class="c"><span class="box"></span></td><td>Pulsa <span class="btn green">Empacar pedido</span>.</td><td>Abre la pantalla de empaque con el cliente, la ruta, la modalidad y las dos líneas con <em>Empacado = 0</em> y <em>Falta</em> igual a lo pedido.</td></tr>
-            <tr><td class="c"><span class="box"></span></td><td>En el campo <strong>Escáner</strong> escribe el código de P1 y presiona <kbd>Enter</kbd> dos veces; luego escribe un código que no sea del pedido.</td><td>P1 sube a <strong>2</strong> y la línea se resalta. El código ajeno avisa que <em>no está en este pedido</em>.</td></tr>
-            <tr><td class="c"><span class="box"></span></td><td>Escribe <strong>12</strong> en <em>Empacado</em> de P1.</td><td>Se corrige a <strong>10</strong> (no se puede empacar más de lo pedido).</td></tr>
-            <tr><td class="c"><span class="box"></span></td><td>Deja P1 en <strong>10</strong> y P2 en <strong>3</strong>. Intenta <span class="btn">Cerrar empaque</span> sin elegir motivo.</td><td>El botón está desactivado y dice que indiques <strong>por qué faltó</strong> cada producto incompleto.</td></tr>
-            <tr><td class="c"><span class="box"></span></td><td>Elige <em>Sin existencia</em> para P2. Pulsa <span class="btn">Guardar avance</span> y recarga la página.</td><td>Lo contado se conserva.</td></tr>
-            <tr><td class="c"><span class="box"></span></td><td>Pulsa <span class="btn">Cerrar empaque</span> y confirma.</td><td>El empaque queda <em>Cerrado</em> y el pedido pasa a <em>Empacado</em>.</td></tr>
-            <tr><td class="c"><span class="box"></span></td><td>Revisa el kardex de P1 y P2 y abre la proforma del pedido (administrador).</td><td>P1 <strong>bajó 10</strong> y P2 <strong>bajó 3</strong>, con origen de empaque de pedido. La proforma tiene P2 con <strong>3</strong> unidades y su total bajó. La proforma <strong>ya no se puede editar</strong>.</td></tr>
-            <tr><td class="c"><span class="box"></span></td><td>Entra a <strong>Mayoristas &rarr; Bultos</strong> y elige al cliente.</td><td>Aparecen las líneas empacadas (P1 10 y P2 3) como pendientes.</td></tr>
-            <tr><td class="c"><span class="box"></span></td><td>Pon <strong>6</strong> de P1 y <strong>3</strong> de P2 y pulsa <span class="btn">Armar bulto e imprimir etiqueta</span>. Luego arma otro con los 4 de P1 que quedan.</td><td>Se abre una etiqueta de <strong>80 mm</strong> con el cliente, la ruta, el pedido y <em>BULTO 1 de 1</em> (la segunda dice <em>BULTO 2 de 2</em>). En <em>Bultos de hoy</em> aparecen los dos.</td></tr>
-            <tr><td class="c"><span class="box"></span></td><td>Intenta poner <strong>1</strong> más de P1 en un bulto nuevo.</td><td>No hay nada pendiente: el sistema no lo permite.</td></tr>
-            <tr><td class="c"><span class="box"></span></td><td><strong>Administrador.</strong> Intenta <em>Reabrir empaque</em> en la pantalla de empaque.</td><td>Lo rechaza: el empaque <strong>tiene bultos armados</strong>.</td></tr>
-            <tr><td class="c"><span class="box"></span></td><td>Deshaz los dos bultos y vuelve a <em>Reabrir empaque</em> con un motivo.</td><td>El pedido regresa a <em>Listo para empaque</em>, P1 y P2 <strong>recuperan</strong> sus existencias y la proforma vuelve a tener P2 con <strong>5</strong> unidades y su total original.</td></tr>
-            <tr><td class="c"><span class="box"></span></td><td>Vuelve a empacar y cierra el empaque con P2 en <strong>0</strong> (motivo <em>No se encontró</em>).</td><td>La línea de P2 <strong>sale de la proforma</strong>, que queda solo con P1.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Pulsa <span class="btn green">Empacar pedido</span>.</td><td>Abre la pantalla de empaque con el cliente, la ruta y la modalidad, las dos líneas con <em>En bultos = 0</em> y el panel <em>Bulto 1</em> vacío.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Intenta <span class="btn">Cerrar bulto e imprimir etiqueta</span> con la caja vacía. Escribe <strong>2</strong> en <em>Cajas estimadas</em>.</td><td>No deja cerrar una caja vacía. Las cajas estimadas se guardan (aviso <em>Cajas guardadas</em>).</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>En el campo <strong>Escáner</strong> escribe el código de P1 y presiona <kbd>Enter</kbd> dos veces; luego escribe un código que no sea del pedido.</td><td>P1 suma <strong>2</strong> en <em>En bultos</em> y el panel <em>Bulto 1 de 2</em> muestra &laquo;P1 &times; 2&raquo;. El código ajeno avisa que <em>no está en este pedido</em>.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>En P1 escribe <strong>9</strong> y pulsa <span class="btn">+</span>.</td><td>No deja: solo faltan 8. Con <strong>8</strong> sí lo agrega; P1 queda en <strong>10</strong> y <em>Completo</em>.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Pulsa <span class="btn">Cerrar bulto e imprimir etiqueta</span>.</td><td>Se abre la etiqueta de <strong>80 mm</strong> con el cliente, la ruta, el pedido y <em>BULTO 1 de 2</em>. El panel pasa a <em>Bulto 2 de 2</em>, vacío, y el bulto 1 aparece en <em>Bultos cerrados</em> con lo que lleva.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Agrega <strong>3</strong> de P2 al bulto 2 y ciérralo. Luego intenta <span class="btn">Cerrar empaque</span>.</td><td>El bulto 2 sale como <em>BULTO 2 de 2</em>. Falta justificar P2 (faltan 2): el sistema pide el <strong>motivo</strong>; elige <em>Sin existencia</em>.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Agrega 1 de P2 a una caja nueva y <strong>no</strong> la cierres; pulsa <span class="btn">Cerrar empaque</span>.</td><td>El botón está desactivado y dice que <strong>el bulto 3 sigue abierto</strong>.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Cierra ese bulto (queda <em>BULTO 3 de 3</em>) y revisa los bultos cerrados.</td><td>Los bultos 1 y 2 muestran <span class="pill wait">Reimprimir etiqueta</span> (dicen &laquo;de 2&raquo;) y la tercera dice &laquo;de 3&raquo;. Reimprime las dos.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Pulsa <span class="btn">Cerrar empaque</span> y confirma.</td><td>El empaque queda <em>Cerrado</em> con 3 cajas y el pedido pasa a <em>Empacado</em>.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Revisa el kardex de P1 y P2 y abre la proforma del pedido (administrador).</td><td>P1 <strong>bajó 10</strong> y P2 <strong>bajó 4</strong>, con origen de empaque de pedido. La proforma tiene P2 con <strong>4</strong> unidades y su total bajó. La proforma <strong>ya no se puede editar</strong>.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Entra a <strong>Mayoristas &rarr; Bultos</strong>, elige al cliente.</td><td>Ves los 3 bultos con su contenido y puedes reimprimir cualquier etiqueta.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td><strong>Administrador.</strong> En la pantalla de empaque pulsa <em>Reabrir empaque</em> con un motivo.</td><td>El pedido regresa a <em>Listo para empaque</em>, P1 y P2 <strong>recuperan</strong> sus existencias, la proforma vuelve a su total original y los <strong>3 bultos se conservan</strong>.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Deshaz el <strong>último</strong> bulto e intenta deshacer el primero.</td><td>El último se deshace (sus unidades vuelven a faltar); el primero no: <em>solo se deshace el último</em>.</td></tr>
+            <tr><td class="c"><span class="box"></span></td><td>Cierra el empaque otra vez con P2 en <strong>0</strong> (motivo <em>No se encontró</em>).</td><td>La línea de P2 <strong>sale de la proforma</strong>, que queda solo con P1.</td></tr>
             <tr><td class="c"><span class="box"></span></td><td>Entra a <strong>Mayoristas &rarr; No despachados</strong> con el período de hoy.</td><td>Lista P2 con <em>pedido 5 &middot; empacado 0 &middot; faltó 5</em> y su motivo (y lo mismo del cierre anterior si no lo reabriste). Los botones de PDF y Excel descargan el reporte.</td></tr>
             <tr><td class="c"><span class="box"></span></td><td>Abre la ficha del cliente en <strong>Clientes</strong>.</td><td>Muestra <em>Últimos productos no despachados</em> con esos faltantes.</td></tr>
             <tr><td class="c"><span class="box"></span></td><td>Imprime la <strong>nota de envío</strong> de la ruta del pedido.</td><td>Tiene la columna <strong>Bultos</strong> con las cajas del pedido.</td></tr>
@@ -1716,12 +1721,12 @@
 
       <details>
         <summary>No me deja cerrar el empaque.</summary>
-        <p>Casi siempre es una de tres cosas: no hay <strong>nada empacado</strong> (cuenta al menos un producto), falta el <strong>motivo</strong> de un producto incompleto (y con <em>Otro</em> hay que explicarlo), o <strong>no hay existencias</strong> suficientes en la sucursal del pedido para lo empacado: el mensaje dice cuánto hay. Empaca menos y registra el faltante.</p>
+        <p>Casi siempre es una de cuatro cosas: no hay <strong>nada en los bultos</strong>, queda un <strong>bulto abierto con productos</strong> (ciérralo primero), falta el <strong>motivo</strong> de un producto incompleto (y con <em>Otro</em> hay que explicarlo), o <strong>no hay existencias</strong> suficientes en la sucursal del pedido: el mensaje dice cuánto hay. Empaca menos y registra el faltante.</p>
       </details>
 
       <details>
         <summary>El empaque está cerrado y me equivoqué en una cantidad.</summary>
-        <p>Un empaque cerrado no se edita. El <strong>administrador</strong> lo reabre con <em>Reabrir empaque</em> (con motivo), siempre que el pedido siga <em>Empacado</em> y <strong>sin bultos armados</strong> (deshazlos antes en <em>Bultos</em>). Al reabrir se devuelve el inventario y se restaura la proforma, incluidas las líneas que habían salido. Si el pedido ya salió a ruta, ya no se puede reabrir.</p>
+        <p>Un empaque cerrado no se edita. El <strong>administrador</strong> lo reabre con <em>Reabrir empaque</em> (con motivo), siempre que el pedido siga <em>Empacado</em>. Al reabrir se devuelve el inventario y se restaura la proforma, incluidas las líneas que habían salido; los bultos se conservan y se pueden corregir. Si el pedido ya salió a ruta, ya no se puede reabrir.</p>
       </details>
 
       <details>
@@ -1731,12 +1736,22 @@
 
       <details>
         <summary>El escáner no encuentra un producto.</summary>
-        <p>El escáner solo ubica el producto por su <strong>código del sistema</strong>. Hay productos sin código de barras, o con códigos repetidos entre proveedores: en esos casos escribe la cantidad a mano. El conteo siempre puede hacerse a mano.</p>
+        <p>El escáner solo ubica el producto por su <strong>código del sistema</strong> y suma una unidad a la caja abierta. Hay productos sin código de barras, o con códigos repetidos entre proveedores: en esos casos escribe la cantidad en el producto y pulsa <span class="btn">+</span>.</p>
       </details>
 
       <details>
         <summary>No aparece un cliente en <em>Bultos</em>.</summary>
-        <p>Solo aparecen los clientes con pedidos <strong>empacados</strong> (empaque cerrado y pedido todavía en <em>Empacado</em>). Si el pedido ya salió a ruta, sus bultos ya no se arman ni se deshacen.</p>
+        <p>Solo aparecen los clientes con pedidos <strong>empacados</strong> (empaque cerrado y pedido todavía en <em>Empacado</em>). Los bultos no se arman ahí: se arman al empacar cada pedido (<a href="#empaque">9.3.1</a>).</p>
+      </details>
+
+      <details>
+        <summary>La etiqueta dice <em>Reimprimir etiqueta</em>.</summary>
+        <p>La etiqueta se imprimió cuando el pedido estimaba otro total de cajas (por ejemplo «1 de 2» y al final resultaron 3 cajas). Pulsa <em>Etiqueta</em> en ese bulto: sale con el total actual.</p>
+      </details>
+
+      <details>
+        <summary>No me deja cerrar el bulto.</summary>
+        <p>La caja debe tener al menos un producto y hay que haber escrito las <strong>Cajas estimadas</strong> del pedido. Si llegas a más cajas de las estimadas, el sistema sube el total solo.</p>
       </details>
 
       <details>

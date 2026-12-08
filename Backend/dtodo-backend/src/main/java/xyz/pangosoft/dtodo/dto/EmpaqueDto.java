@@ -33,6 +33,12 @@ public class EmpaqueDto {
     private String usuarioCierra;
     private LocalDateTime fechaCierre;
     private String motivoReapertura;
+    /** Cuántas cajas se calcula que tendrá el pedido. */
+    private Integer cajasEstimadas;
+    /** Los bultos del empaque (abierto y cerrados), en orden. */
+    private List<BultoDto> bultos = new ArrayList<>();
+    /** El bulto que acaba de cerrar la última operación, para imprimir su etiqueta. */
+    private Long bultoCerrado;
     private List<Linea> lineas = new ArrayList<>();
 
     @Data

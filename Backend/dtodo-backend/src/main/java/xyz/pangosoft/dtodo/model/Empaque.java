@@ -69,6 +69,9 @@ public class Empaque implements Serializable {
 
     private String motivoReapertura;
 
+    /** Cuántas cajas se calcula que tendrá el pedido (el N de «Bulto n de N»); se corrige si cambia. */
+    private Integer cajasEstimadas;
+
     @Builder.Default
     @OneToMany(mappedBy = "empaque", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @OrderBy("idEmpaqueDetalle")

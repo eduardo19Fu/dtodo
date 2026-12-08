@@ -13,6 +13,7 @@ import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -22,6 +23,7 @@ import org.mockito.ArgumentCaptor;
 import xyz.pangosoft.dtodo.dto.EmpaqueDto;
 import xyz.pangosoft.dtodo.dto.GuardarEmpaqueDto;
 import xyz.pangosoft.dtodo.error.exceptions.ReglaNegocioException;
+import xyz.pangosoft.dtodo.model.Bulto;
 import xyz.pangosoft.dtodo.model.Cliente;
 import xyz.pangosoft.dtodo.model.DetalleProforma;
 import xyz.pangosoft.dtodo.model.Empaque;
@@ -35,6 +37,7 @@ import xyz.pangosoft.dtodo.model.Usuario;
 import xyz.pangosoft.dtodo.model.enums.EstadoPedidoEnum;
 import xyz.pangosoft.dtodo.model.enums.MotivoFaltanteEnum;
 import xyz.pangosoft.dtodo.model.enums.TipoMovimientoEnum;
+import xyz.pangosoft.dtodo.repository.IBultoRepository;
 import xyz.pangosoft.dtodo.repository.IDetalleProformaRepository;
 import xyz.pangosoft.dtodo.repository.IEmpaqueRepository;
 import xyz.pangosoft.dtodo.repository.IProformaRepository;
@@ -49,6 +52,9 @@ import xyz.pangosoft.dtodo.service.IUsuarioService;
 class EmpaqueServiceImplTest {
 
     private IEmpaqueRepository empaqueRepository;
+    private IBultoRepository bultoRepository;
+    private final List<Bulto> bultos = new ArrayList<>();
+    private Empaque empaqueActual;
     private IDetalleProformaRepository detalleRepository;
     private IProformaRepository proformaRepository;
     private IPedidoService pedidoService;
@@ -67,6 +73,20 @@ class EmpaqueServiceImplTest {
     @BeforeEach
     void preparar() {
         empaqueRepository = mock(IEmpaqueRepository.class);
+        bultoRepository = mock(IBultoRepository.class);
+        bultos.clear();
+        when(bultoRepository.findByEmpaque_IdEmpaqueOrderByNumero(any())).thenReturn(bultos);
+        when(bultoRepository.save(any())).thenAnswer(i -> {
+            Bulto bulto = i.getArgument(0);
+            if (bulto.getIdBulto() == null) {
+                bulto.setIdBulto(100L + bultos.size());
+            }
+            if (!bultos.contains(bulto)) {
+                bultos.add(bulto);
+            }
+            return bulto;
+        });
+        org.mockito.Mockito.doAnswer(i -> bultos.remove(i.<Bulto>getArgument(0))).when(bultoRepository).delete(any());
         detalleRepository = mock(IDetalleProformaRepository.class);
         proformaRepository = mock(IProformaRepository.class);
         pedidoService = mock(IPedidoService.class);
@@ -76,7 +96,7 @@ class EmpaqueServiceImplTest {
         IAmbitoVendedorService ambito = mock(IAmbitoVendedorService.class);
         IUsuarioService usuarioService = mock(IUsuarioService.class);
         auditoria = mock(IProformaAuditoriaService.class);
-        service = new EmpaqueServiceImpl(empaqueRepository, mock(xyz.pangosoft.dtodo.repository.IBultoRepository.class), detalleRepository, proformaRepository, pedidoService, mayoristaService,
+        service = new EmpaqueServiceImpl(empaqueRepository, bultoRepository, detalleRepository, proformaRepository, pedidoService, mayoristaService,
                 inventarioService, movimientoService, ambito, usuarioService, auditoria);
 
         Usuario bodega = new Usuario();
@@ -134,18 +154,20 @@ class EmpaqueServiceImplTest {
                     .producto(l.getProducto()).cantidadPedida(l.getCantidad()).build());
         }
         when(empaqueRepository.findById(1L)).thenReturn(Optional.of(empaque));
+        empaqueActual = empaque;
         return empaque;
     }
 
-    private static GuardarEmpaqueDto cuenta(int papelEmpacado, int lapizEmpacado, MotivoFaltanteEnum motivo) {
+    /** Lo empacado es lo que llevan los bultos: la prueba lo fija directo y la cuenta solo trae los motivos de los faltantes. */
+    private GuardarEmpaqueDto cuenta(int papelEmpacado, int lapizEmpacado, MotivoFaltanteEnum motivo) {
+        empaqueActual.getDetalles().get(0).setCantidadEmpacada(papelEmpacado);
+        empaqueActual.getDetalles().get(1).setCantidadEmpacada(lapizEmpacado);
         GuardarEmpaqueDto cuenta = new GuardarEmpaqueDto();
         GuardarEmpaqueDto.Linea a = new GuardarEmpaqueDto.Linea();
         a.setIdEmpaqueDetalle(1L);
-        a.setCantidadEmpacada(papelEmpacado);
         a.setMotivoFaltante(motivo);
         GuardarEmpaqueDto.Linea b = new GuardarEmpaqueDto.Linea();
         b.setIdEmpaqueDetalle(2L);
-        b.setCantidadEmpacada(lapizEmpacado);
         b.setMotivoFaltante(motivo);
         cuenta.getLineas().add(a);
         cuenta.getLineas().add(b);
@@ -233,10 +255,9 @@ class EmpaqueServiceImplTest {
     }
 
     @Test
-    void noSePuedeEmpacarMasDeLoPedidoNiCerrarSinNada() {
+    void noSePuedeCerrarSinNadaEmpacado() {
         abierto();
 
-        assertThrows(ReglaNegocioException.class, () -> service.guardar(1L, cuenta(101, 10, null)));
         assertThrows(ReglaNegocioException.class, () -> service.cerrar(1L, cuenta(0, 0, MotivoFaltanteEnum.SIN_EXISTENCIA)));
     }
 
@@ -316,5 +337,171 @@ class EmpaqueServiceImplTest {
 
         assertEquals(null, service.delPedido(10L));
         assertEquals(new ArrayList<>(), service.noDespachados(null, null, null, null));
+    }
+
+    private static xyz.pangosoft.dtodo.dto.AgregarBultoDto unidades(long idEmpaqueDetalle, int cantidad) {
+        xyz.pangosoft.dtodo.dto.AgregarBultoDto dto = new xyz.pangosoft.dtodo.dto.AgregarBultoDto();
+        dto.setIdEmpaqueDetalle(idEmpaqueDetalle);
+        dto.setCantidad(cantidad);
+        return dto;
+    }
+
+    @Test
+    void cadaProductoQueSeEmpacaEntraAlBultoAbiertoYSeSumaLoEmpacado() {
+        abierto();
+
+        service.agregarAlBulto(1L, unidades(1L, 6));
+        EmpaqueDto dto = service.agregarAlBulto(1L, unidades(1L, 4));
+        dto = service.agregarAlBulto(1L, unidades(2L, 3));
+
+        assertEquals(1, dto.getBultos().size());
+        assertEquals(Bulto.ABIERTO, dto.getBultos().get(0).getEstado());
+        assertEquals(1, dto.getBultos().get(0).getNumero());
+        assertEquals(10, dto.getLineas().get(0).getCantidadEmpacada());
+        assertEquals(3, dto.getLineas().get(1).getCantidadEmpacada());
+        assertEquals(2, dto.getBultos().get(0).getLineas().size());
+    }
+
+    @Test
+    void noCabeMasDeLoPedidoEnLosBultos() {
+        abierto();
+        service.agregarAlBulto(1L, unidades(1L, 95));
+
+        assertThrows(ReglaNegocioException.class, () -> service.agregarAlBulto(1L, unidades(1L, 6)));
+        assertThrows(ReglaNegocioException.class, () -> service.agregarAlBulto(1L, unidades(1L, 0)));
+    }
+
+    @Test
+    void cerrarElBultoExigeLasCajasEstimadasYDejaListaLaEtiquetaYElSiguienteBulto() {
+        abierto();
+        service.agregarAlBulto(1L, unidades(1L, 50));
+
+        assertThrows(ReglaNegocioException.class, () -> service.cerrarBulto(1L));
+
+        service.fijarCajas(1L, 3);
+        EmpaqueDto cerrado = service.cerrarBulto(1L);
+
+        assertEquals(Bulto.CERRADO, cerrado.getBultos().get(0).getEstado());
+        assertEquals(3, cerrado.getBultos().get(0).getTotal());
+        assertEquals(cerrado.getBultos().get(0).getIdBulto(), cerrado.getBultoCerrado());
+
+        EmpaqueDto siguiente = service.agregarAlBulto(1L, unidades(1L, 50));
+        assertEquals(2, siguiente.getBultos().size());
+        assertEquals(2, siguiente.getBultos().get(1).getNumero());
+        assertEquals(Bulto.ABIERTO, siguiente.getBultos().get(1).getEstado());
+    }
+
+    @Test
+    void siSeLlegaAMasCajasDeLasEstimadasSeSubeElTotalYLasEtiquetasViejasSeMarcanParaReimprimir() {
+        abierto();
+        service.fijarCajas(1L, 1);
+        service.agregarAlBulto(1L, unidades(1L, 30));
+        service.cerrarBulto(1L);
+        service.agregarAlBulto(1L, unidades(1L, 30));
+
+        EmpaqueDto dto = service.cerrarBulto(1L);
+
+        assertEquals(2, dto.getCajasEstimadas());
+        assertTrue(dto.getBultos().get(0).isEtiquetaDesactualizada());
+        assertFalse(dto.getBultos().get(1).isEtiquetaDesactualizada());
+    }
+
+    @Test
+    void lasCajasNoPuedenSerMenosQueLosBultosYaArmados() {
+        abierto();
+        service.fijarCajas(1L, 2);
+        service.agregarAlBulto(1L, unidades(1L, 30));
+        service.cerrarBulto(1L);
+        service.agregarAlBulto(1L, unidades(1L, 30));
+        service.cerrarBulto(1L);
+
+        assertThrows(ReglaNegocioException.class, () -> service.fijarCajas(1L, 1));
+        assertThrows(ReglaNegocioException.class, () -> service.fijarCajas(1L, null));
+    }
+
+    @Test
+    void noSeCierraElEmpaqueConUnBultoAbiertoConProductos() {
+        abierto();
+        service.fijarCajas(1L, 1);
+        service.agregarAlBulto(1L, unidades(1L, 100));
+        service.agregarAlBulto(1L, unidades(2L, 10));
+
+        ReglaNegocioException error = assertThrows(ReglaNegocioException.class, () -> service.cerrar(1L, cuentaSoloMotivos()));
+        assertTrue(error.getMessage().contains("sigue abierto"));
+
+        service.cerrarBulto(1L);
+        EmpaqueDto dto = service.cerrar(1L, cuentaSoloMotivos());
+        assertEquals(Empaque.CERRADO, dto.getEstado());
+        assertEquals(1, dto.getCajasEstimadas());
+    }
+
+    private static GuardarEmpaqueDto cuentaSoloMotivos() {
+        return new GuardarEmpaqueDto();
+    }
+
+    @Test
+    void alCerrarElEmpaqueLasCajasSonLosBultosCerrados() {
+        abierto();
+        service.fijarCajas(1L, 5);
+        service.agregarAlBulto(1L, unidades(1L, 100));
+        service.cerrarBulto(1L);
+        service.agregarAlBulto(1L, unidades(2L, 10));
+        service.cerrarBulto(1L);
+
+        EmpaqueDto dto = service.cerrar(1L, cuentaSoloMotivos());
+
+        assertEquals(2, dto.getCajasEstimadas());
+        assertTrue(dto.getBultos().get(0).isEtiquetaDesactualizada());
+    }
+
+    @Test
+    void corregirLasUnidadesDeUnaLineaEnUnBultoYQuitarlaPorCompleto() {
+        abierto();
+        service.agregarAlBulto(1L, unidades(1L, 10));
+        service.agregarAlBulto(1L, unidades(2L, 4));
+        Long idBulto = bultos.get(0).getIdBulto();
+
+        EmpaqueDto dto = service.fijarEnBulto(1L, idBulto, unidades(1L, 7));
+        assertEquals(7, dto.getLineas().get(0).getCantidadEmpacada());
+
+        dto = service.fijarEnBulto(1L, idBulto, unidades(2L, 0));
+        assertEquals(0, dto.getLineas().get(1).getCantidadEmpacada());
+        assertEquals(1, dto.getBultos().get(0).getLineas().size());
+
+        assertThrows(ReglaNegocioException.class, () -> service.fijarEnBulto(1L, idBulto, unidades(1L, 101)));
+    }
+
+    @Test
+    void soloSeDeshaceElUltimoBultoYSuContenidoVuelveASinEmpacar() {
+        abierto();
+        service.fijarCajas(1L, 2);
+        service.agregarAlBulto(1L, unidades(1L, 20));
+        service.cerrarBulto(1L);
+        service.agregarAlBulto(1L, unidades(1L, 30));
+        Long primero = bultos.get(0).getIdBulto();
+        Long ultimo = bultos.get(1).getIdBulto();
+
+        assertThrows(ReglaNegocioException.class, () -> service.eliminarBulto(1L, primero));
+        EmpaqueDto dto = service.eliminarBulto(1L, ultimo);
+
+        assertEquals(1, dto.getBultos().size());
+        assertEquals(20, dto.getLineas().get(0).getCantidadEmpacada());
+    }
+
+    @Test
+    void reabrirElEmpaqueConservaSusBultos() {
+        Empaque empaque = abierto();
+        service.fijarCajas(1L, 1);
+        service.agregarAlBulto(1L, unidades(1L, 100));
+        service.agregarAlBulto(1L, unidades(2L, 10));
+        service.cerrarBulto(1L);
+        service.cerrar(1L, cuentaSoloMotivos());
+        pedido.setEstadoPedido(EstadoPedidoEnum.EMPACADA);
+
+        EmpaqueDto dto = service.reabrir(1L, "Se equivocaron");
+
+        assertEquals(Empaque.ABIERTO, empaque.getEstado());
+        assertEquals(1, dto.getBultos().size());
+        assertEquals(100, dto.getLineas().get(0).getCantidadEmpacada());
     }
 }

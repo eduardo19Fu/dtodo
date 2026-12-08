@@ -12,6 +12,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import xyz.pangosoft.dtodo.dto.AgregarBultoDto;
 import xyz.pangosoft.dtodo.dto.EmpaqueDto;
 import xyz.pangosoft.dtodo.dto.GuardarEmpaqueDto;
 import xyz.pangosoft.dtodo.dto.NoDespachadoDto;
@@ -58,6 +60,39 @@ public class EmpaqueApiController {
     @PutMapping("/{idEmpaque}")
     public ResponseEntity<EmpaqueDto> guardar(@PathVariable Long idEmpaque, @RequestBody GuardarEmpaqueDto cuenta) {
         return ResponseEntity.ok(empaqueService.guardar(idEmpaque, cuenta));
+    }
+
+    @Secured({ "ROLE_ADMIN", "ROLE_BODEGA" })
+    @PutMapping("/{idEmpaque}/cajas")
+    public ResponseEntity<EmpaqueDto> fijarCajas(@PathVariable Long idEmpaque, @RequestBody Map<String, Integer> cuerpo) {
+        return ResponseEntity.ok(empaqueService.fijarCajas(idEmpaque, cuerpo.get("cajas")));
+    }
+
+    @Secured({ "ROLE_ADMIN", "ROLE_BODEGA" })
+    @PostMapping("/{idEmpaque}/bulto/agregar")
+    public ResponseEntity<EmpaqueDto> agregarAlBulto(@PathVariable Long idEmpaque, @RequestBody AgregarBultoDto solicitud) {
+        return ResponseEntity.ok(empaqueService.agregarAlBulto(idEmpaque, solicitud));
+    }
+
+    @Secured({ "ROLE_ADMIN", "ROLE_BODEGA" })
+    @PutMapping("/{idEmpaque}/bulto/{idBulto}/linea")
+    public ResponseEntity<EmpaqueDto> fijarEnBulto(@PathVariable Long idEmpaque, @PathVariable Long idBulto,
+            @RequestBody AgregarBultoDto solicitud) {
+        return ResponseEntity.ok(empaqueService.fijarEnBulto(idEmpaque, idBulto, solicitud));
+    }
+
+    @Secured({ "ROLE_ADMIN", "ROLE_BODEGA" })
+    @PostMapping("/{idEmpaque}/bulto/cerrar")
+    public ResponseEntity<EmpaqueDto> cerrarBulto(@PathVariable Long idEmpaque) {
+        log.info("Cerrando el bulto abierto del empaque {}", idEmpaque);
+        return ResponseEntity.ok(empaqueService.cerrarBulto(idEmpaque));
+    }
+
+    @Secured({ "ROLE_ADMIN", "ROLE_BODEGA" })
+    @DeleteMapping("/{idEmpaque}/bulto/{idBulto}")
+    public ResponseEntity<EmpaqueDto> eliminarBulto(@PathVariable Long idEmpaque, @PathVariable Long idBulto) {
+        log.info("Deshaciendo el bulto {} del empaque {}", idBulto, idEmpaque);
+        return ResponseEntity.ok(empaqueService.eliminarBulto(idEmpaque, idBulto));
     }
 
     @Secured({ "ROLE_ADMIN", "ROLE_BODEGA" })
