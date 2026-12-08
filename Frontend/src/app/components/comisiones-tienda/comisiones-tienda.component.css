@@ -38,18 +38,37 @@
   margin-left: auto;
 }
 
+/* Cada usuario es una tarjeta con interruptor, como «Solo vencidos» de Cobranza o «Incluir anulados» de Recibos. */
 .lista-colaboradores {
   display: grid;
-  gap: 0.25rem 1.5rem;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px 16px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.lista-colaboradores .listing-check {
+.colaborador-toggle {
   align-items: center;
+  background: #fff;
+  border: 1px solid #cbd6e2;
+  border-radius: 7px;
+  box-sizing: border-box;
+  cursor: pointer;
   display: flex;
-  gap: 0.5rem;
-  padding: 0.3rem 0;
+  gap: 16px;
+  justify-content: space-between;
+  margin: 0;
+  min-height: 52px;
+  padding: 8px 12px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
+
+.colaborador-toggle:hover { border-color: #9fb1c6; }
+.colaborador-toggle.is-activo { background: #f1f8fd; border-color: var(--app-blue-700, #1769d2); }
+.colaborador-toggle:focus-within { border-color: var(--app-blue-700, #1769d2); box-shadow: 0 0 0 3px rgba(var(--app-accent-rgb), 0.14); }
+
+.colaborador-datos { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.colaborador-datos strong { color: #344459; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.colaborador-datos small { color: #607087; font-size: 12px; }
+.colaborador-toggle .listing-switch { flex: 0 0 40px; margin: 0; }

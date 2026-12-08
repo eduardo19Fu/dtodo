@@ -92,10 +92,14 @@
     <p class="listing-note" *ngIf="colaboradores.length === 0">No hay usuarios para mostrar.</p>
     <ul class="lista-colaboradores" *ngIf="colaboradores.length > 0">
       <li *ngFor="let colaborador of colaboradores">
-        <label class="listing-check">
-          <input type="checkbox" [checked]="colaborador.activo" (change)="alternarColaborador(colaborador)"
+        <label class="colaborador-toggle" [class.is-activo]="colaborador.activo" [for]="'colaborador' + colaborador.idUsuario">
+          <span class="colaborador-datos">
+            <strong>{{colaborador.nombre}}</strong>
+            <small>{{colaborador.usuario}}</small>
+          </span>
+          <input type="checkbox" role="switch" class="listing-switch" [id]="'colaborador' + colaborador.idUsuario"
+            [checked]="colaborador.activo" (change)="alternarColaborador(colaborador)"
             [name]="'colaborador' + colaborador.idUsuario" [attr.aria-label]="'Comisión de tienda de ' + colaborador.nombre">
-          <span><strong>{{colaborador.nombre}}</strong> <small class="text-muted">{{colaborador.usuario}}</small></span>
         </label>
       </li>
     </ul>

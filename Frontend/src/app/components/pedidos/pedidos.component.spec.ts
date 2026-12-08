@@ -1,4 +1,4 @@
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 
 import { PedidoDetalleDto, PedidoDto } from '../../dtos/pedido-dto';
 import { PedidosComponent } from './pedidos.component';
@@ -202,6 +202,38 @@ describe('PedidosComponent', () => {
     expect(servicio.empaque).toHaveBeenCalledWith(7);
     expect(servicio.notaEnvio).toHaveBeenCalledWith(1);
     expect(window.open).toHaveBeenCalledTimes(3);
+  });
+
+  it('al generar un documento muestra el aviso de carga y lo cierra al terminar', () => {
+    spyOn(window, 'open');
+    const fire = spyOn(Swal, 'fire');
+    const cerrar = spyOn(Swal, 'close');
+
+    component.imprimirPicking(pedido());
+
+    const aviso = fire.calls.first().args[0] as any;
+    expect(aviso.toast).toBeTrue();
+    expect(aviso.title).toBe('Generando hoja de picking');
+    expect(aviso.customClass.popup).toBe('app-loading-toast');
+    expect(cerrar).toHaveBeenCalled();
+    expect(component.generandoPdf).toBeFalse();
+  });
+
+  it('no pide otro documento mientras se genera uno y muestra el error si falla', () => {
+    const pendiente = new Subject<Blob>();
+    servicio.empaque.and.returnValue(pendiente);
+    const fire = spyOn(Swal, 'fire');
+    spyOn(Swal, 'close');
+
+    component.imprimirEmpaque(pedido());
+    component.imprimirEmpaque(pedido());
+    expect(servicio.empaque).toHaveBeenCalledTimes(1);
+    expect(component.generandoPdf).toBeTrue();
+
+    pendiente.error({ error: { message: 'Sin plantilla' } });
+
+    expect(component.generandoPdf).toBeFalse();
+    expect(fire).toHaveBeenCalledWith('No se pudo generar el documento', 'Sin plantilla', 'error');
   });
 
   it('la nota de envío necesita una ruta', () => {

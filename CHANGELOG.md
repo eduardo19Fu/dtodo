@@ -6,6 +6,11 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## [Unreleased]
 
+### Cambiado — Aviso de carga al imprimir documentos de Pedidos y detalle más chico en el picking
+- Imprimir la **hoja de picking**, la **lista de empaque** y las **notas de envío** muestra el mismo aviso de carga (toast con spinner) que el detalle del pedido, se cierra al abrirse el PDF o si falla, y no deja pedir otro documento mientras se genera uno.
+- La **hoja de picking** imprime el detalle con letra más chica (código 7.5 pt, producto 8 pt, cantidad 10 pt, filas de 22 en lugar de 26); la lista de empaque sigue más compacta aún.
+- Casillas de **Comisión de tienda** → «Quién cobra la comisión»: ahora son tarjetas con interruptor, como en Cobranza y Recibos.
+
 ### Cambiado — Filtros de No despachados y Bultos; lista de empaque más compacta
 - **No despachados** y **Bultos** usan la tarjeta de filtros del resto del sistema (selector de fechas, botones «Buscar» / «Restablecer» o «Actualizar»), en lugar de los campos de fecha nativos y el botón de ancho completo.
 - La **lista de empaque** imprime el detalle con letra más chica (código y producto 7 a 7.5 pt, cantidad 9 pt, filas de 19 en lugar de 26): caben más productos por página. La hoja de picking no cambia.

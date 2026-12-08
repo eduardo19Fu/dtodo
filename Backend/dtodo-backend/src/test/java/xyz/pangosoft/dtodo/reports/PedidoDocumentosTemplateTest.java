@@ -178,7 +178,7 @@ class PedidoDocumentosTemplateTest {
     void laListaDeEmpaqueUsaLetraMasChicaYCabenMasLineasPorPaginaQueEnElPicking() throws Exception {
         JasperReport reporte = compilar("/reports/pedido_bodega.jrxml");
         List<Map<String, Object>> filas = new ArrayList<>();
-        for (int i = 1; i <= 100; i++) {
+        for (int i = 1; i <= 200; i++) {
             filas.add(linea("C-" + i, "PRODUCTO DE PRUEBA NUMERO " + i, 1000 + i, null));
         }
 

@@ -52,6 +52,8 @@ export class PedidosComponent implements OnInit {
   procesando: number = null;
   detalle: PedidoDetalleDto = null;
   cargandoDetalle = false;
+  /** Se está generando un PDF (picking, empaque o nota de envío): no se pide otro hasta que termine. */
+  generandoPdf = false;
   /** Paginación de las líneas del detalle (el servidor las manda todas; se reparten en el cliente). */
   paginaLineas = 0;
   tamanoPaginaLineas = 10;
@@ -260,7 +262,7 @@ export class PedidosComponent implements OnInit {
   }
 
   imprimirNotasDeEnvio(): void {
-    this.abrirPdf(this.pedidoService.notaEnvioTodas());
+    this.abrirPdf(() => this.pedidoService.notaEnvioTodas(), 'Generando notas de envío', 'Preparando las rutas con pedidos por cargar...');
   }
 
   /** El nombre de la etapa; si el pedido no va por la ruta, «En ruta» se dice según cómo se entrega. */
@@ -738,11 +740,11 @@ export class PedidosComponent implements OnInit {
   }
 
   imprimirPicking(pedido: PedidoDto): void {
-    this.abrirPdf(this.pedidoService.picking(pedido.idProforma));
+    this.abrirPdf(() => this.pedidoService.picking(pedido.idProforma), 'Generando hoja de picking', `Preparando el pedido ${pedido.noProforma}...`);
   }
 
   imprimirEmpaque(pedido: PedidoDto): void {
-    this.abrirPdf(this.pedidoService.empaque(pedido.idProforma));
+    this.abrirPdf(() => this.pedidoService.empaque(pedido.idProforma), 'Generando lista de empaque', `Preparando el pedido ${pedido.noProforma}...`);
   }
 
   imprimirNotaEnvio(grupo: GrupoRuta): void {
@@ -750,15 +752,36 @@ export class PedidosComponent implements OnInit {
       Swal.fire('Pedidos sin ruta', 'La nota de envío se imprime por ruta.', 'info');
       return;
     }
-    this.abrirPdf(this.pedidoService.notaEnvio(grupo.idRuta));
+    this.abrirPdf(() => this.pedidoService.notaEnvio(grupo.idRuta), 'Generando nota de envío', `Preparando la ruta ${grupo.ruta || ''}...`);
   }
 
-  private abrirPdf(origen: Observable<Blob>): void {
-    origen.subscribe(blob => {
+  /** Genera el PDF con el mismo aviso de carga (toast) que el detalle del pedido; no deja pedir otro mientras se genera. */
+  private abrirPdf(origen: () => Observable<Blob>, titulo = 'Generando documento', texto = 'Esto puede tardar unos segundos...'): void {
+    if (this.generandoPdf) {
+      return;
+    }
+    this.generandoPdf = true;
+    Swal.fire({
+      toast: true,
+      position: 'top-end',
+      icon: 'info',
+      title: titulo,
+      text: texto,
+      showConfirmButton: false,
+      customClass: { popup: 'app-loading-toast' },
+      didOpen: () => Swal.showLoading()
+    });
+    origen().subscribe(blob => {
+      this.generandoPdf = false;
+      Swal.close();
       const url = window.URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
       window.open(url, '_blank');
       window.URL.revokeObjectURL(url);
-    }, error => this.mostrarErrorPdf(error));
+    }, error => {
+      this.generandoPdf = false;
+      Swal.close();
+      this.mostrarErrorPdf(error);
+    });
   }
 
   private mostrarErrorPdf(error: any): void {
