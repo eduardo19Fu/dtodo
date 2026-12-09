@@ -5,6 +5,7 @@ import xyz.pangosoft.dtodo.dto.ProformaDto;
 import xyz.pangosoft.dtodo.dto.UsuarioDto;
 import xyz.pangosoft.dtodo.dto.DetalleDocumentoDto;
 import xyz.pangosoft.dtodo.dto.DocumentoOrigenNotaDto;
+import xyz.pangosoft.dtodo.dto.DocumentoRecienteNotaDto;
 import xyz.pangosoft.dtodo.model.Proforma;
 import xyz.pangosoft.dtodo.service.IEstadoService;
 import xyz.pangosoft.dtodo.service.IProformaService;
@@ -133,6 +134,14 @@ public class ProformaApiController {
     public ResponseEntity<DocumentoOrigenNotaDto> getOrigenNotaDto(
             @PathVariable("noProforma") String noProforma) {
         return ResponseEntity.ok(proformaService.findOrigenNotaDto(noProforma));
+    }
+
+    @Secured(value = {"ROLE_ADMIN", "ROLE_COBRADOR", "ROLE_INVENTARIO"})
+    @GetMapping("/proformas-dto/nota-credito/recientes")
+    public ResponseEntity<List<DocumentoRecienteNotaDto>> getRecientesNotaDto(
+            @RequestParam("idCliente") Integer idCliente,
+            @RequestParam(value = "limite", defaultValue = "10") Integer limite) {
+        return ResponseEntity.ok(proformaService.findRecientesParaNota(idCliente, limite));
     }
 
     @Secured(value = {"ROLE_ADMIN", "ROLE_COBRADOR", "ROLE_INVENTARIO"})
