@@ -4,5 +4,5 @@ import java.time.LocalDate;
 
 public interface IComprasProveedorProductoReporteService {
 
-    byte[] generar(Integer idSucursal, LocalDate fechaInicio, LocalDate fechaFin, Integer idProveedor);
+    byte[] generar(Integer idSucursal, Integer idBodega, LocalDate fechaInicio, LocalDate fechaFin, Integer idProveedor);
 }

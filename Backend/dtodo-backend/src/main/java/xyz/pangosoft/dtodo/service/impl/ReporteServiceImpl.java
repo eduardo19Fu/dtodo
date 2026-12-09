@@ -236,12 +236,13 @@ public class ReporteServiceImpl implements IReporteService {
     @Override
     public byte[] generarComprasPeriodo(
             Integer idSucursal,
+            Integer idBodega,
             String fechaInicio,
             String fechaFin,
             Integer idProveedor,
             String estado,
             String formato) {
-        validarId(idSucursal, "La sucursal seleccionada no es válida.");
+        validarLugarEntrada(idSucursal, idBodega);
         if (idProveedor != null) {
             validarId(idProveedor, "El proveedor seleccionado no es válido.");
         }
@@ -249,22 +250,35 @@ public class ReporteServiceImpl implements IReporteService {
         EstadoCompraEnum estadoValido = validarEstadoCompra(estado);
         String formatoValido = validarFormato(formato);
         return comprasPeriodoReporteService.generar(
-                idSucursal, rango[0], rango[1], idProveedor, estadoValido, formatoValido);
+                idSucursal, idBodega, rango[0], rango[1], idProveedor, estadoValido, formatoValido);
     }
 
     @Override
     public byte[] generarComprasProveedorProducto(
             Integer idSucursal,
+            Integer idBodega,
             String fechaInicio,
             String fechaFin,
             Integer idProveedor) {
-        validarId(idSucursal, "La sucursal seleccionada no es válida.");
+        validarLugarEntrada(idSucursal, idBodega);
         if (idProveedor != null) {
             validarId(idProveedor, "El proveedor seleccionado no es válido.");
         }
         LocalDate[] rango = validarRango(fechaInicio, fechaFin);
         return comprasProveedorProductoReporteService.generar(
-                idSucursal, rango[0], rango[1], idProveedor);
+                idSucursal, idBodega, rango[0], rango[1], idProveedor);
+    }
+
+    /** Una compra ingresa a una sucursal o a una bodega: el reporte necesita exactamente una de las dos. */
+    private void validarLugarEntrada(Integer idSucursal, Integer idBodega) {
+        if ((idSucursal == null) == (idBodega == null)) {
+            throw new BadRequestException("Selecciona una sucursal o una bodega (solo una de las dos).", null);
+        }
+        if (idSucursal != null) {
+            validarId(idSucursal, "La sucursal seleccionada no es válida.");
+        } else {
+            validarId(idBodega, "La bodega seleccionada no es válida.");
+        }
     }
 
     @Override
