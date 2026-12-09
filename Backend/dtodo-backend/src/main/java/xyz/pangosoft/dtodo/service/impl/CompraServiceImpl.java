@@ -16,6 +16,7 @@ import xyz.pangosoft.dtodo.dto.CompraDetalleDocumentoDto;
 import xyz.pangosoft.dtodo.dto.CompraDto;
 import xyz.pangosoft.dtodo.error.exceptions.BadRequestException;
 import xyz.pangosoft.dtodo.error.exceptions.NotFoundException;
+import xyz.pangosoft.dtodo.model.Bodega;
 import xyz.pangosoft.dtodo.model.Compra;
 import xyz.pangosoft.dtodo.model.CompraDetalle;
 import xyz.pangosoft.dtodo.model.MovimientoProducto;
@@ -24,9 +25,13 @@ import xyz.pangosoft.dtodo.model.Proveedor;
 import xyz.pangosoft.dtodo.model.Sucursal;
 import xyz.pangosoft.dtodo.model.Usuario;
 import xyz.pangosoft.dtodo.model.enums.EstadoCompraEnum;
+import xyz.pangosoft.dtodo.model.enums.TipoMovimientoBodegaEnum;
 import xyz.pangosoft.dtodo.model.enums.TipoMovimientoEnum;
 import xyz.pangosoft.dtodo.repository.ICompraRepository;
+import xyz.pangosoft.dtodo.service.IBodegaService;
 import xyz.pangosoft.dtodo.service.ICompraService;
+import xyz.pangosoft.dtodo.service.IInventarioBodegaService;
+import xyz.pangosoft.dtodo.service.IInventarioSucursalService;
 import xyz.pangosoft.dtodo.service.IMovimientoProductoService;
 import xyz.pangosoft.dtodo.service.IProductoService;
 import xyz.pangosoft.dtodo.service.IProveedorService;
@@ -37,6 +42,8 @@ import xyz.pangosoft.dtodo.service.IUsuarioService;
 @RequiredArgsConstructor
 @Slf4j
 public class CompraServiceImpl implements ICompraService {
+
+	private static final String DOCUMENTO_ORIGEN = "COMPRA";
 
 	private final ICompraRepository compraRepository;
 
@@ -49,6 +56,12 @@ public class CompraServiceImpl implements ICompraService {
 	private final IProductoService productoService;
 
 	private final IMovimientoProductoService movimientoProductoService;
+
+	private final IBodegaService bodegaService;
+
+	private final IInventarioBodegaService inventarioBodegaService;
+
+	private final IInventarioSucursalService inventarioSucursalService;
 
 	@Transactional(readOnly = true)
 	@Override
@@ -118,19 +131,24 @@ public class CompraServiceImpl implements ICompraService {
 		if (compra.getUsuario() == null || compra.getUsuario().getIdUsuario() == null) {
 			throw new BadRequestException("La compra debe indicar el usuario que la registra.", null);
 		}
-		if (compra.getSucursal() == null || compra.getSucursal().getIdSucursal() == null) {
-			throw new BadRequestException("La compra debe indicar la sucursal donde ingresa la mercadería.", null);
+		boolean haySucursal = compra.getSucursal() != null && compra.getSucursal().getIdSucursal() != null;
+		boolean hayBodega = compra.getBodega() != null && compra.getBodega().getIdBodega() != null;
+		if (haySucursal == hayBodega) {
+			throw new BadRequestException(
+					"La compra debe indicar si la mercadería ingresa a una sucursal o a una bodega (solo una de las dos).", null);
 		}
 		if (compra.getProveedor() == null || compra.getProveedor().getIdProveedor() == null) {
 			throw new BadRequestException("La compra debe indicar el proveedor.", null);
 		}
 
 		Usuario usuario = usuarioService.findById(compra.getUsuario().getIdUsuario());
-		Sucursal sucursal = sucursalService.findById(compra.getSucursal().getIdSucursal());
+		Sucursal sucursal = haySucursal ? sucursalService.findById(compra.getSucursal().getIdSucursal()) : null;
+		Bodega bodega = hayBodega ? bodegaService.findActivaById(compra.getBodega().getIdBodega()) : null;
 		Proveedor proveedor = proveedorService.findById(compra.getProveedor().getIdProveedor());
 
 		compra.setUsuario(usuario);
 		compra.setSucursal(sucursal);
+		compra.setBodega(bodega);
 		compra.setProveedor(proveedor);
 		compra.setEstado(EstadoCompraEnum.ACTIVA);
 		if (compra.getCostoEnvio() == null) {
@@ -145,9 +163,14 @@ public class CompraServiceImpl implements ICompraService {
 						"El detalle de la compra contiene un producto, cantidad o precio unitario inválido.", null);
 			}
 
-			Producto producto = item.getProducto().getIdProducto() == null
+			boolean productoNuevo = item.getProducto().getIdProducto() == null;
+			Producto producto = productoNuevo
 					? productoService.save(item.getProducto())
 					: productoService.findById(item.getProducto().getIdProducto());
+			if (productoNuevo && bodega != null) {
+				// Todo producto debe tener al menos una fila de inventario de sucursal, igual que al crearlo desde Productos
+				inventarioSucursalService.obtenerOCrear(sucursalParaProductosNuevos(bodega, usuario), producto);
+			}
 
 			item.setProducto(producto);
 			item.setSubTotal(item.getPrecioUnitario().multiply(BigDecimal.valueOf(item.getCantidad())));
@@ -157,16 +180,23 @@ public class CompraServiceImpl implements ICompraService {
 
 		Compra compraGuardada = compraRepository.save(compra);
 
-		compraGuardada.getItems().forEach(item -> movimientoProductoService.save(
-				MovimientoProducto.builder()
-						.tipoMovimiento(TipoMovimientoEnum.COMPRA)
-						.tipoDocumentoOrigen("COMPRA")
-						.idDocumentoOrigen(compraGuardada.getIdCompra())
-						.usuario(usuario)
-						.producto(item.getProducto())
-						.sucursal(sucursal)
-						.cantidad(item.getCantidad())
-						.build()));
+		if (bodega != null) {
+			String motivo = "Ingreso por la compra #" + compraGuardada.getIdCompra();
+			compraGuardada.getItems().forEach(item -> inventarioBodegaService.registrarMovimiento(bodega,
+					item.getProducto(), TipoMovimientoBodegaEnum.INGRESO_COMPRA, item.getCantidad(), motivo, usuario,
+					DOCUMENTO_ORIGEN, compraGuardada.getIdCompra()));
+		} else {
+			compraGuardada.getItems().forEach(item -> movimientoProductoService.save(
+					MovimientoProducto.builder()
+							.tipoMovimiento(TipoMovimientoEnum.COMPRA)
+							.tipoDocumentoOrigen(DOCUMENTO_ORIGEN)
+							.idDocumentoOrigen(compraGuardada.getIdCompra())
+							.usuario(usuario)
+							.producto(item.getProducto())
+							.sucursal(sucursal)
+							.cantidad(item.getCantidad())
+							.build()));
+		}
 
 		return compraGuardada;
 	}
@@ -185,10 +215,19 @@ public class CompraServiceImpl implements ICompraService {
 		compra.setEstado(EstadoCompraEnum.ANULADA);
 		Compra compraAnulada = compraRepository.save(compra);
 
+		if (compraAnulada.getBodega() != null) {
+			// Se descuenta de la bodega donde ingresó; falla completo si ya no quedan las unidades
+			String motivo = "Anulación de la compra #" + compraAnulada.getIdCompra();
+			compraAnulada.getItems().forEach(item -> inventarioBodegaService.registrarMovimiento(
+					compraAnulada.getBodega(), item.getProducto(), TipoMovimientoBodegaEnum.ANULACION_COMPRA,
+					item.getCantidad(), motivo, usuarioAnula, DOCUMENTO_ORIGEN, compraAnulada.getIdCompra()));
+			return compraAnulada;
+		}
+
 		compraAnulada.getItems().forEach(item -> movimientoProductoService.save(
 				MovimientoProducto.builder()
 						.tipoMovimiento(TipoMovimientoEnum.ELIMINAR_COMPRA)
-						.tipoDocumentoOrigen("COMPRA")
+						.tipoDocumentoOrigen(DOCUMENTO_ORIGEN)
 						.idDocumentoOrigen(compraAnulada.getIdCompra())
 						.usuario(usuarioAnula)
 						.producto(item.getProducto())
@@ -198,6 +237,16 @@ public class CompraServiceImpl implements ICompraService {
 						.build()));
 
 		return compraAnulada;
+	}
+
+	/** Sucursal donde queda visible un producto nuevo comprado para una bodega: la de la bodega o, si no tiene, la del usuario. */
+	private Sucursal sucursalParaProductosNuevos(Bodega bodega, Usuario usuario) {
+		Sucursal sucursal = bodega.getSucursal() != null ? bodega.getSucursal() : usuario.getSucursal();
+		if (sucursal == null) {
+			throw new BadRequestException("No se pueden crear productos nuevos: la bodega no tiene una sucursal asignada "
+					+ "y tu usuario tampoco. Asigna una sucursal a la bodega e inténtalo de nuevo.", null);
+		}
+		return sucursal;
 	}
 
 }

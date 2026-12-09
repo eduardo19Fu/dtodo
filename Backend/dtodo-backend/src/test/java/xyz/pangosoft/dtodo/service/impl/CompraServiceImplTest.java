@@ -13,6 +13,7 @@ import xyz.pangosoft.dtodo.dto.CompraDetalleDocumentoDto;
 import xyz.pangosoft.dtodo.dto.CompraDto;
 import xyz.pangosoft.dtodo.error.exceptions.BadRequestException;
 import xyz.pangosoft.dtodo.error.exceptions.NotFoundException;
+import xyz.pangosoft.dtodo.model.Bodega;
 import xyz.pangosoft.dtodo.model.Compra;
 import xyz.pangosoft.dtodo.model.CompraDetalle;
 import xyz.pangosoft.dtodo.model.MovimientoProducto;
@@ -21,8 +22,12 @@ import xyz.pangosoft.dtodo.model.Proveedor;
 import xyz.pangosoft.dtodo.model.Sucursal;
 import xyz.pangosoft.dtodo.model.Usuario;
 import xyz.pangosoft.dtodo.model.enums.EstadoCompraEnum;
+import xyz.pangosoft.dtodo.model.enums.TipoMovimientoBodegaEnum;
 import xyz.pangosoft.dtodo.model.enums.TipoMovimientoEnum;
 import xyz.pangosoft.dtodo.repository.ICompraRepository;
+import xyz.pangosoft.dtodo.service.IBodegaService;
+import xyz.pangosoft.dtodo.service.IInventarioBodegaService;
+import xyz.pangosoft.dtodo.service.IInventarioSucursalService;
 import xyz.pangosoft.dtodo.service.IMovimientoProductoService;
 import xyz.pangosoft.dtodo.service.IProductoService;
 import xyz.pangosoft.dtodo.service.IProveedorService;
@@ -46,8 +51,29 @@ class CompraServiceImplTest {
     private final IProductoService productoService = mock(IProductoService.class);
     private final IMovimientoProductoService movimientoProductoService = mock(IMovimientoProductoService.class);
 
+    private final IBodegaService bodegaService = mock(IBodegaService.class);
+    private final IInventarioBodegaService inventarioBodegaService = mock(IInventarioBodegaService.class);
+    private final IInventarioSucursalService inventarioSucursalService = mock(IInventarioSucursalService.class);
+
     private final CompraServiceImpl service = new CompraServiceImpl(
-            compraRepository, proveedorService, usuarioService, sucursalService, productoService, movimientoProductoService);
+            compraRepository, proveedorService, usuarioService, sucursalService, productoService, movimientoProductoService,
+            bodegaService, inventarioBodegaService, inventarioSucursalService);
+
+    private Bodega bodega() {
+        return Bodega.builder().idBodega(3).nombre("Bodega Norte").sucursal(sucursal()).build();
+    }
+
+    private Compra compraABodega(Producto productoDelDetalle) {
+        CompraDetalle detalle = CompraDetalle.builder().producto(productoDelDetalle).cantidad(6)
+                .precioUnitario(new BigDecimal("10.00")).build();
+        Compra compra = new Compra();
+        compra.setIdCompra(60L);
+        compra.setUsuario(Usuario.builder().idUsuario(1).build());
+        compra.setBodega(Bodega.builder().idBodega(3).build());
+        compra.setProveedor(Proveedor.builder().idProveedor(1).build());
+        compra.setItems(List.of(detalle));
+        return compra;
+    }
 
     private Usuario usuario() {
         return Usuario.builder().idUsuario(1).usuario("admin").build();
@@ -163,6 +189,75 @@ class CompraServiceImplTest {
         compra.setItems(List.of(detalle));
 
         assertThrows(BadRequestException.class, () -> service.crear(compra));
+    }
+
+    @Test
+    void unaCompraConBodegaIngresaElStockALaBodegaYNoALaSucursal() {
+        Usuario usuario = usuario();
+        Bodega bodega = bodega();
+        Producto producto = Producto.builder().idProducto(10).nombre("Producto A").build();
+        when(usuarioService.findById(1)).thenReturn(usuario);
+        when(bodegaService.findActivaById(3)).thenReturn(bodega);
+        when(proveedorService.findById(1)).thenReturn(proveedor());
+        when(productoService.findById(10)).thenReturn(producto);
+        when(compraRepository.save(any(Compra.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Compra resultado = service.crear(compraABodega(Producto.builder().idProducto(10).build()));
+
+        assertEquals(bodega, resultado.getBodega());
+        assertEquals(null, resultado.getSucursal());
+        verify(inventarioBodegaService).registrarMovimiento(bodega, producto, TipoMovimientoBodegaEnum.INGRESO_COMPRA, 6,
+                "Ingreso por la compra #60", usuario, "COMPRA", 60L);
+        verify(movimientoProductoService, never()).save(any(MovimientoProducto.class));
+        verify(inventarioSucursalService, never()).obtenerOCrear(any(), any());
+    }
+
+    @Test
+    void unProductoNuevoCompradoParaUnaBodegaQuedaVisibleEnLaSucursalDeLaBodega() {
+        Bodega bodega = bodega();
+        Producto nuevo = Producto.builder().nombre("Nuevo").build();
+        Producto guardado = Producto.builder().idProducto(99).nombre("NUEVO").build();
+        when(usuarioService.findById(1)).thenReturn(usuario());
+        when(bodegaService.findActivaById(3)).thenReturn(bodega);
+        when(proveedorService.findById(1)).thenReturn(proveedor());
+        when(productoService.save(nuevo)).thenReturn(guardado);
+        when(compraRepository.save(any(Compra.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        service.crear(compraABodega(nuevo));
+
+        verify(inventarioSucursalService).obtenerOCrear(bodega.getSucursal(), guardado);
+    }
+
+    @Test
+    void lanzaBadRequestSiLaCompraIndicaSucursalYBodegaALaVez() {
+        Compra compra = compraABodega(Producto.builder().idProducto(10).build());
+        compra.setSucursal(Sucursal.builder().idSucursal(1).build());
+
+        assertThrows(BadRequestException.class, () -> service.crear(compra));
+
+        verify(compraRepository, never()).save(any(Compra.class));
+    }
+
+    @Test
+    void anularUnaCompraDeBodegaDescuentaElStockDeEsaBodega() {
+        Bodega bodega = bodega();
+        Producto producto = Producto.builder().idProducto(10).build();
+        Compra compraExistente = new Compra();
+        compraExistente.setIdCompra(1L);
+        compraExistente.setEstado(EstadoCompraEnum.ACTIVA);
+        compraExistente.setBodega(bodega);
+        compraExistente.setItems(List.of(CompraDetalle.builder().producto(producto).cantidad(4).build()));
+        Usuario usuarioAnula = Usuario.builder().idUsuario(2).build();
+        when(compraRepository.findById(1L)).thenReturn(Optional.of(compraExistente));
+        when(usuarioService.findById(2)).thenReturn(usuarioAnula);
+        when(compraRepository.save(any(Compra.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Compra resultado = service.anular(1L, 2);
+
+        assertEquals(EstadoCompraEnum.ANULADA, resultado.getEstado());
+        verify(inventarioBodegaService).registrarMovimiento(bodega, producto, TipoMovimientoBodegaEnum.ANULACION_COMPRA, 4,
+                "Anulación de la compra #1", usuarioAnula, "COMPRA", 1L);
+        verify(movimientoProductoService, never()).save(any(MovimientoProducto.class));
     }
 
     @Test

@@ -13,9 +13,9 @@ public interface ICompraRepository extends JpaRepository<Compra, Long> {
 
 	@Query(value = "SELECT new xyz.pangosoft.dtodo.dto.CompraDto(" +
 			"c.idCompra, c.fechaCompra, c.fechaRegistro, c.noComprobante, c.tipoComprobante, " +
-			"c.total, c.costoEnvio, c.estado, p.nombre, s.nombre, u.usuario, " +
+			"c.total, c.costoEnvio, c.estado, p.nombre, s.nombre, b.nombre, u.usuario, " +
 			"concat(coalesce(u.primerNombre, ''), ' ', coalesce(u.apellido, '')), c.observaciones) " +
-			"FROM Compra c LEFT JOIN c.proveedor p LEFT JOIN c.sucursal s LEFT JOIN c.usuario u " +
+			"FROM Compra c LEFT JOIN c.proveedor p LEFT JOIN c.sucursal s LEFT JOIN c.bodega b LEFT JOIN c.usuario u " +
 			"WHERE (:idSucursal IS NULL OR s.idSucursal = :idSucursal) " +
 			"AND (:filtro = '' OR LOWER(c.noComprobante) LIKE LOWER(CONCAT('%', :filtro, '%')) " +
 			"OR LOWER(p.nombre) LIKE LOWER(CONCAT('%', :filtro, '%')))",

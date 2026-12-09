@@ -25,7 +25,11 @@ public enum TipoMovimientoBodegaEnum {
     /** Salida del producto que ingresó por un despacho entre bodegas que luego se revirtió. */
     REVERSION_DESPACHO(false),
     /** Ingreso de producto devuelto por una sucursal cuando un administrador aprueba la devolución. */
-    INGRESO_DEVOLUCION(true);
+    INGRESO_DEVOLUCION(true),
+    /** Ingreso de producto por una compra cuyo lugar de entrada es esta bodega. */
+    INGRESO_COMPRA(true),
+    /** Salida del producto que ingresó por una compra a bodega que luego se anuló. */
+    ANULACION_COMPRA(false);
 
     private final boolean incrementaStock;
 
