@@ -9,7 +9,7 @@ describe('CreateCompraComponent - totales', () => {
   let component: CreateCompraComponent;
 
   beforeEach(() => {
-    component = new CreateCompraComponent(null, null, null, null, null, null, null);
+    component = new CreateCompraComponent(null, null, null, null, null, null, null, null);
   });
 
   function detalle(cantidad: number, precioUnitario: number): DetalleCompra {
@@ -45,7 +45,7 @@ describe('CreateCompraComponent - agregarLinea', () => {
   let component: CreateCompraComponent;
 
   beforeEach(() => {
-    component = new CreateCompraComponent(null, null, null, null, null, null, null);
+    component = new CreateCompraComponent(null, null, null, null, null, null, null, null);
   });
 
   it('inicia sin cantidad y muestra el placeholder hasta que se ingrese un valor', () => {
@@ -161,7 +161,7 @@ describe('CreateCompraComponent - edicion de detalle', () => {
   let item: DetalleCompra;
 
   beforeEach(() => {
-    component = new CreateCompraComponent(null, null, null, null, null, null, null);
+    component = new CreateCompraComponent(null, null, null, null, null, null, null, null);
     const producto = new Producto();
     producto.idProducto = 1;
     producto.nombre = 'Producto de prueba';
@@ -248,4 +248,21 @@ describe('CreateCompraComponent - edicion de detalle', () => {
     expect(component.edicionDetalleAbierta).toBeFalse();
     expect(origen.focus).toHaveBeenCalled();
   }));
+});
+
+describe('CreateCompraComponent - lugar de entrada', () => {
+  it('al elegir bodega se limpia la sucursal y al volver a sucursal se limpia la bodega', () => {
+    const auth: any = { usuario: { sucursal: { idSucursal: 2 } } };
+    const component = new CreateCompraComponent(null, null, null, null, null, null, auth, null);
+    component.sucursales = [{ idSucursal: 1, esPrincipal: true } as any, { idSucursal: 2 } as any];
+    component.compra.sucursal = component.sucursales[1];
+
+    component.cambiarTipoEntrada('BODEGA');
+    expect(component.compra.sucursal).toBeUndefined();
+    component.compra.bodega = { idBodega: 5 } as any;
+
+    component.cambiarTipoEntrada('SUCURSAL');
+    expect(component.compra.bodega).toBeUndefined();
+    expect(component.compra.sucursal.idSucursal).toBe(2);
+  });
 });
