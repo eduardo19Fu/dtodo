@@ -178,7 +178,8 @@ public class FacturaApiController {
         return ResponseEntity.status(HttpStatus.CREATED).body(facturaCreated);
     }
 
-    @Secured(value = {"ROLE_COBRADOR", "ROLE_ADMIN"})
+    // Anular una factura es exclusivo del administrador.
+    @Secured(value = {"ROLE_ADMIN"})
     @PutMapping(value = "/facturas/cancelV2/{idusuario}")
     public ResponseEntity<Object> cancelV2(@RequestBody Factura factura, @PathVariable("idusuario") Integer idusuario) {
         log.info("********** Anulando Factura {} Versión 2 **********", factura.getCertificacionSat());
