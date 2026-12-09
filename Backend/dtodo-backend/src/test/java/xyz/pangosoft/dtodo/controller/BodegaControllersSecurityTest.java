@@ -57,19 +57,18 @@ class BodegaControllersSecurityTest {
     }
 
     @Test
-    void aprobarUnDespachoEsExclusivoDeAdmin() throws Exception {
+    void aprobarUnDespachoLoAdmitenAdminYBodega() throws Exception {
         Method aprobar = Arrays.stream(DespachoBodegaApiController.class.getDeclaredMethods())
                 .filter(metodo -> metodo.getName().equals("aprobar")).findFirst().orElseThrow();
 
-        assertEquals(Set.of("ROLE_ADMIN"), roles(aprobar));
+        // Que no lo apruebe quien lo registró se valida en el servicio.
+        assertEquals(ROLES_DEL_MODULO, roles(aprobar));
     }
 
     @Test
-    void aprobarUnaDevolucionEsExclusivoDeAdminYElRestoAdmiteAAdminYBodega() {
+    void todosLosEndpointsDeDevolucionesAdmitenAAdminYBodega() {
         for (Method metodo : endpoints(DevolucionBodegaApiController.class)) {
-            Set<String> esperado = metodo.getName().equals("aprobar") ? Set.of("ROLE_ADMIN") : ROLES_DEL_MODULO;
-
-            assertEquals(esperado, roles(metodo), metodo.getName());
+            assertEquals(ROLES_DEL_MODULO, roles(metodo), metodo.getName());
         }
     }
 
@@ -96,9 +95,7 @@ class BodegaControllersSecurityTest {
     @Test
     void elRestoDeLosEndpointsDeDespachosAdmiteAAdminYBodega() {
         for (Method metodo : endpoints(DespachoBodegaApiController.class)) {
-            if (!metodo.getName().equals("aprobar")) {
-                assertEquals(ROLES_DEL_MODULO, roles(metodo), metodo.getName());
-            }
+            assertEquals(ROLES_DEL_MODULO, roles(metodo), metodo.getName());
         }
     }
 
