@@ -4,6 +4,7 @@ import xyz.pangosoft.dtodo.dto.ProformaFechaDto;
 import xyz.pangosoft.dtodo.dto.ProformaDto;
 import xyz.pangosoft.dtodo.dto.DetalleDocumentoDto;
 import xyz.pangosoft.dtodo.dto.DocumentoOrigenNotaDto;
+import xyz.pangosoft.dtodo.dto.DocumentoRecienteNotaDto;
 import xyz.pangosoft.dtodo.dto.UsuarioDto;
 import xyz.pangosoft.dtodo.model.Proforma;
 import net.sf.jasperreports.engine.JRException;
@@ -32,6 +33,8 @@ public interface IProformaService {
     Page<DetalleDocumentoDto> findDetalleDto(Long idProforma, Pageable pageable);
 
     DocumentoOrigenNotaDto findOrigenNotaDto(String noProforma);
+
+    List<DocumentoRecienteNotaDto> findRecientesParaNota(Integer idCliente, int limite);
 
     List<UsuarioDto> findUsuariosExportacion();
 

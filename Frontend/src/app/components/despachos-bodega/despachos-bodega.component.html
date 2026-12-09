@@ -1,4 +1,5 @@
 <app-detail-despacho-bodega *ngIf="despachoSeleccionado" [despacho]="despachoSeleccionado" [puedeAprobar]="puedeAprobar"
+  [aprobable]="puedeAprobarDespacho(despachoSeleccionado.usuarioDespacha?.idUsuario)"
   [verCostos]="verCostos" [procesando]="procesandoId !== null" (cerrar)="cerrarDetalle()" [imprimiendo]="imprimiendoId !== null" (imprimir)="imprimir($event)"
   (aprobar)="aprobar($event.idDespacho, $event.destino)" (cancelar)="cancelar($event.idDespacho, $event.estado)"></app-detail-despacho-bodega>
 
@@ -126,7 +127,7 @@
                 <i class="fas" [ngClass]="imprimiendoId === despacho.idDespacho ? 'fa-spinner fa-spin' : 'fa-print'"></i>
               </button>
               <button class="btn btn-sm listing-table-action listing-action-approve" type="button"
-                      *ngIf="despacho.estado === 'PENDIENTE' && puedeAprobar"
+                      *ngIf="despacho.estado === 'PENDIENTE' && puedeAprobarDespacho(despacho.idUsuarioDespacha)"
                       appTooltip="Aprobar despacho" aria-label="Aprobar despacho"
                       [disabled]="procesandoId !== null" (click)="aprobar(despacho.idDespacho, nombreDestino(despacho))">
                 <i class="fas fa-check"></i>

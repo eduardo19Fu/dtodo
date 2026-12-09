@@ -332,16 +332,17 @@ public class ReporteApiController {
     @Secured("ROLE_ADMIN")
     @GetMapping("/compras")
     public ResponseEntity<byte[]> comprasPeriodo(
-            @RequestParam Integer idSucursal,
+            @RequestParam(required = false) Integer idSucursal,
+            @RequestParam(required = false) Integer idBodega,
             @RequestParam String fechaInicio,
             @RequestParam String fechaFin,
             @RequestParam(required = false) Integer idProveedor,
             @RequestParam(required = false) String estado,
             @RequestParam(defaultValue = "PDF") String formato) {
-        log.info("Generando compras por período. sucursal={}, proveedor={}, estado={}, formato={}, periodo={}..{}",
-                idSucursal, idProveedor, estado, formato, fechaInicio, fechaFin);
+        log.info("Generando compras por período. sucursal={}, bodega={}, proveedor={}, estado={}, formato={}, periodo={}..{}",
+                idSucursal, idBodega, idProveedor, estado, formato, fechaInicio, fechaFin);
         byte[] reporte = reporteService.generarComprasPeriodo(
-                idSucursal, fechaInicio, fechaFin, idProveedor, estado, formato);
+                idSucursal, idBodega, fechaInicio, fechaFin, idProveedor, estado, formato);
         boolean esPdf = "PDF".equalsIgnoreCase(formato);
         String extension = esPdf ? "pdf" : "xlsx";
         return archivo(reporte, esPdf ? MediaType.APPLICATION_PDF : XLSX_MEDIA_TYPE,
@@ -351,14 +352,15 @@ public class ReporteApiController {
     @Secured("ROLE_ADMIN")
     @GetMapping("/compras/proveedores-productos")
     public ResponseEntity<byte[]> comprasProveedorProducto(
-            @RequestParam Integer idSucursal,
+            @RequestParam(required = false) Integer idSucursal,
+            @RequestParam(required = false) Integer idBodega,
             @RequestParam String fechaInicio,
             @RequestParam String fechaFin,
             @RequestParam(required = false) Integer idProveedor) {
-        log.info("Generando compras por proveedor o producto. sucursal={}, proveedor={}, periodo={}..{}",
-                idSucursal, idProveedor, fechaInicio, fechaFin);
+        log.info("Generando compras por proveedor o producto. sucursal={}, bodega={}, proveedor={}, periodo={}..{}",
+                idSucursal, idBodega, idProveedor, fechaInicio, fechaFin);
         byte[] reporte = reporteService.generarComprasProveedorProducto(
-                idSucursal, fechaInicio, fechaFin, idProveedor);
+                idSucursal, idBodega, fechaInicio, fechaFin, idProveedor);
         return archivo(reporte, XLSX_MEDIA_TYPE,
                 nombrePeriodo("compras_proveedor_producto", fechaInicio, fechaFin, "xlsx"), false);
     }

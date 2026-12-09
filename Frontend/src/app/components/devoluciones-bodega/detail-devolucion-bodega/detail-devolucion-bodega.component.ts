@@ -20,6 +20,8 @@ export class DetailDevolucionBodegaComponent implements AfterViewInit, OnDestroy
 
   @Input() devolucion: DevolucionBodega;
   @Input() puedeAprobar = false;
+  /** El usuario actual puede aprobar este documento (rol permitido y distinto de quien lo registró). */
+  @Input() aprobable = false;
   /** El costo y el valor de la devolución solo los ve un administrador. */
   @Input() verCostos = false;
   @Input() procesando = false;

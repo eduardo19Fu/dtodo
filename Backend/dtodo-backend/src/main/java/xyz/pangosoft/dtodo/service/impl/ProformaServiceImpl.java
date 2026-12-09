@@ -4,6 +4,7 @@ import xyz.pangosoft.dtodo.dto.ProformaFechaDto;
 import xyz.pangosoft.dtodo.dto.ProformaDto;
 import xyz.pangosoft.dtodo.dto.DetalleDocumentoDto;
 import xyz.pangosoft.dtodo.dto.DocumentoOrigenNotaDto;
+import xyz.pangosoft.dtodo.dto.DocumentoRecienteNotaDto;
 import xyz.pangosoft.dtodo.dto.UsuarioDto;
 import xyz.pangosoft.dtodo.error.exceptions.DataAccessException;
 import xyz.pangosoft.dtodo.error.exceptions.BadRequestException;
@@ -282,6 +283,12 @@ public class ProformaServiceImpl implements IProformaService {
     public DocumentoOrigenNotaDto findOrigenNotaDto(String noProforma) {
         return proformaRepository.findOrigenNotaDto(noProforma)
                 .orElseThrow(() -> new NotFoundException("No existe proforma con el número: " + noProforma));
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<DocumentoRecienteNotaDto> findRecientesParaNota(Integer idCliente, int limite) {
+        return proformaRepository.findRecientesParaNota(idCliente, PageRequest.of(0, Math.max(1, Math.min(limite, 50))));
     }
 
     private Date[] parseDateRange(String fechaIni, String fechaFin) {

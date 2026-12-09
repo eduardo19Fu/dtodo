@@ -134,6 +134,42 @@ describe('ReportesComponent', () => {
       expect(component.puedeGenerar()).toBeTrue();
     });
 
+    it('los reportes de compras exigen elegir una sucursal o una bodega según el lugar de entrada', () => {
+      const component = crear(['ROLE_ADMIN']);
+      component.reporteSeleccionado = component.reportes.find(reporte => reporte.codigo === 'COMPRAS_PERIODO');
+      component.idSucursal = null;
+
+      expect(component.mostrarSelectorSucursal).toBeTrue();
+      expect(component.mostrarSelectorBodega).toBeFalse();
+      expect(component.puedeGenerar()).toBeFalse();
+
+      component.idSucursal = 1;
+      expect(component.puedeGenerar()).toBeTrue();
+
+      component.cambiarTipoLugarEntrada('BODEGA');
+      expect(component.mostrarSelectorSucursal).toBeFalse();
+      expect(component.mostrarSelectorBodega).toBeTrue();
+      expect(component.puedeGenerar()).toBeFalse();
+
+      component.idBodega = 4;
+      expect(component.puedeGenerar()).toBeTrue();
+    });
+
+    it('al generar compras por bodega solo se envía la bodega', () => {
+      const generar = jasmine.createSpy('generar').and.returnValue({ subscribe: () => undefined });
+      const component = new ReportesComponent({ usuario: {}, hasRole: () => true } as any, { generar } as any);
+      component.reporteSeleccionado = component.reportes.find(reporte => reporte.codigo === 'COMPRAS_PERIODO');
+      component.idSucursal = 1;
+      component.cambiarTipoLugarEntrada('BODEGA');
+      component.idBodega = 4;
+
+      component.generar();
+
+      const filtros = generar.calls.mostRecent().args[1];
+      expect(filtros.idSucursal).toBeNull();
+      expect(filtros.idBodega).toBe(4);
+    });
+
     it('los despachos de bodega permiten generar sin elegir bodega y usan sus propios estados', () => {
       const component = crear(['ROLE_ADMIN']);
       component.reporteSeleccionado = component.reportes.find(reporte => reporte.codigo === 'BODEGA_DESPACHOS');

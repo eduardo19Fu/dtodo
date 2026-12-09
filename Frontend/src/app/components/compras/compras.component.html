@@ -68,7 +68,7 @@
           <th class="col-fecha-registro">Fecha de registro</th>
           <th class="col-comprobante">No. Comprobante</th>
           <th class="col-proveedor">Proveedor</th>
-          <th class="col-sucursal">Sucursal</th>
+          <th class="col-sucursal">Lugar de entrada</th>
           <th class="col-total">Total</th>
           <th class="col-estado">Estado</th>
           <th class="col-opciones">Opciones</th>
@@ -91,7 +91,7 @@
           <td class="col-proveedor" data-label="Proveedor">
             <span class="cell-ellipsis" [title]="compra.proveedor">{{compra.proveedor}}</span>
           </td>
-          <td class="col-sucursal" data-label="Sucursal">{{compra.sucursal}}</td>
+          <td class="col-sucursal" data-label="Lugar de entrada">{{compra.bodega ? 'Bodega: ' + compra.bodega : compra.sucursal}}</td>
           <td class="col-total" data-label="Total">Q{{compra.total | number: '1.2-2'}}</td>
           <td class="col-estado" data-label="Estado">
             <span class="listing-status-pill"

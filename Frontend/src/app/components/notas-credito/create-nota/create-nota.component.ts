@@ -4,6 +4,7 @@ import { UsuarioAuxiliar } from 'src/app/models/auxiliar/usuario-auxiliar';
 import { Cliente } from 'src/app/models/cliente';
 import { DetalleDocumentoDto } from 'src/app/dtos/detalleDocumentoDto';
 import { DocumentoOrigenNotaDto } from 'src/app/dtos/documento-origen-nota-dto';
+import { DocumentoRecienteNotaDto } from 'src/app/dtos/documento-reciente-nota-dto';
 import { NotaCredito, TipoDocumentoOrigen } from 'src/app/models/nota-credito';
 import { NotaCreditoDetalle } from 'src/app/models/nota-credito-detalle';
 import { Producto } from 'src/app/models/producto';
@@ -64,6 +65,10 @@ export class CreateNotaComponent implements OnInit {
   cargandoProductosOrigen: boolean = false;
   modalClienteVisible: boolean = false;
 
+  // Últimos documentos del cliente, ofrecidos como origen de la nota
+  recientes: DocumentoRecienteNotaDto[] = [];
+  recienteSeleccionado: number = null;
+
   // Paginación del modal
   paginaActual: number = 0;
   pageSize: number = 5;
@@ -115,10 +120,49 @@ export class CreateNotaComponent implements OnInit {
       this.notaCredito.serieFacturaSat = null;
     }
     this.documentoOrigenCargado = null;
+    this.cargarRecientes();
+  }
+
+  /** Carga las últimas facturas o proformas del cliente según el origen elegido. */
+  cargarRecientes(): void {
+    this.recientes = [];
+    this.recienteSeleccionado = null;
+    if (!this.cliente || !this.cliente.idCliente) {
+      return;
+    }
+    const idCliente = this.cliente.idCliente;
+    const tipo = this.tipoOrigen;
+    const recientes$ = tipo === 'FACTURA'
+      ? this.facturaService.getRecientesNotaDto(idCliente)
+      : this.proformaService.getRecientesNotaDto(idCliente);
+    recientes$.subscribe(
+      docs => {
+        // Se descarta la respuesta si el usuario cambió de cliente u origen mientras cargaba
+        if (this.cliente.idCliente === idCliente && this.tipoOrigen === tipo) {
+          this.recientes = docs;
+        }
+      },
+      () => this.recientes = []
+    );
+  }
+
+  /** Rellena los datos de referencia con el documento elegido de la lista. */
+  seleccionarReciente(idDocumento: number): void {
+    const doc = this.recientes.find(r => r.idDocumento === +idDocumento);
+    if (!doc) {
+      return;
+    }
+    if (this.tipoOrigen === 'FACTURA') {
+      this.notaCredito.correlativoFacturaSat = doc.numero;
+      this.notaCredito.serieFacturaSat = doc.serie;
+    } else {
+      this.notaCredito.noProforma = doc.numero;
+    }
   }
 
   cargarCliente(event): void {
     this.cliente = event;
+    this.cargarRecientes();
   }
 
   abrirModalCliente(): void {
@@ -141,6 +185,7 @@ export class CreateNotaComponent implements OnInit {
       this.clienteService.getClienteByNit(nit).subscribe(
         cliente => {
           this.cliente = cliente;
+          this.cargarRecientes();
           if (this.myCorrelativo) {
             this.myCorrelativo.nativeElement.focus();
           }

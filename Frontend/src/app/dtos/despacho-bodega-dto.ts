@@ -17,4 +17,5 @@ export class DespachoBodegaDto {
   usuarioDespacha: string;
   usuarioResuelve: string;
   totalLineas: number;
+  idUsuarioDespacha: number;
 }

@@ -9,6 +9,7 @@ import xyz.pangosoft.dtodo.model.TipoFactura;
 import xyz.pangosoft.dtodo.dto.FacturaDto;
 import xyz.pangosoft.dtodo.dto.DetalleDocumentoDto;
 import xyz.pangosoft.dtodo.dto.DocumentoOrigenNotaDto;
+import xyz.pangosoft.dtodo.dto.DocumentoRecienteNotaDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -33,6 +34,8 @@ public interface IFacturaService {
 	Page<DetalleDocumentoDto> findDetalleDto(Long idFactura, Pageable pageable);
 
 	DocumentoOrigenNotaDto findOrigenNotaDto(String correlativoSat, String serieSat);
+
+	List<DocumentoRecienteNotaDto> findRecientesParaNota(Integer idCliente, int limite);
 	
 	public Factura findFactura(Long idfactura);
 

@@ -70,6 +70,7 @@ class ComprasPeriodoTemplateTest {
     private Map<String, Object> parametros() {
         Map<String, Object> parameters = new HashMap<>();
         parameters.put("ID_SUCURSAL", 1);
+        parameters.put("ID_BODEGA", null);
         parameters.put("FECHA_INICIO", Date.valueOf(LocalDate.of(2026, 9, 1)));
         parameters.put("FECHA_FIN_EXCLUSIVA", Date.valueOf(LocalDate.of(2026, 9, 20)));
         parameters.put("RANGO", "Del 01/09/2026 al 19/09/2026");

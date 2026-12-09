@@ -71,6 +71,7 @@ public interface IReporteService {
 
     byte[] generarComprasPeriodo(
             Integer idSucursal,
+            Integer idBodega,
             String fechaInicio,
             String fechaFin,
             Integer idProveedor,
@@ -79,6 +80,7 @@ public interface IReporteService {
 
     byte[] generarComprasProveedorProducto(
             Integer idSucursal,
+            Integer idBodega,
             String fechaInicio,
             String fechaFin,
             Integer idProveedor);

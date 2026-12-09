@@ -18,6 +18,7 @@
     </style>
 
     <parameter name="ID_SUCURSAL" class="java.lang.Integer"/>
+    <parameter name="ID_BODEGA" class="java.lang.Integer"/>
     <parameter name="FECHA_INICIO" class="java.sql.Date"/>
     <parameter name="FECHA_FIN_EXCLUSIVA" class="java.sql.Date"/>
     <parameter name="RANGO" class="java.lang.String"/>
@@ -39,7 +40,7 @@
           FROM compras c
           INNER JOIN proveedores p ON p.id_proveedor = c.id_proveedor
           INNER JOIN usuarios u ON u.id_usuario = c.id_usuario
-         WHERE c.id_sucursal = $P{ID_SUCURSAL}
+         WHERE (c.id_sucursal = $P{ID_SUCURSAL} OR c.id_bodega = $P{ID_BODEGA})
            AND c.fecha_compra >= $P{FECHA_INICIO}
            AND c.fecha_compra < $P{FECHA_FIN_EXCLUSIVA}
            AND ($P{ID_PROVEEDOR} IS NULL OR c.id_proveedor = $P{ID_PROVEEDOR})
