@@ -73,7 +73,7 @@ public class DespachoBodegaApiController {
 		return new ResponseEntity<>(serviceDespacho.crear(request, Utils.obtenerIdUsuario(jwt)), HttpStatus.CREATED);
 	}
 
-	@Secured(value = { "ROLE_ADMIN" })
+	@Secured(value = { "ROLE_ADMIN", "ROLE_BODEGA" })
 	@PutMapping(value = "/despachos-bodega/{id}/aprobar")
 	public ResponseEntity<DespachoBodega> aprobar(@PathVariable("id") Long id, @AuthenticationPrincipal Jwt jwt) {
 		log.info("Aprobando despacho de bodega: {}", id);

@@ -19,6 +19,7 @@ import xyz.pangosoft.dtodo.dto.DespachoBodegaDto;
 import xyz.pangosoft.dtodo.dto.DespachoBodegaRequest;
 import xyz.pangosoft.dtodo.error.exceptions.BadRequestException;
 import xyz.pangosoft.dtodo.error.exceptions.NotFoundException;
+import xyz.pangosoft.dtodo.error.exceptions.ReglaNegocioException;
 import xyz.pangosoft.dtodo.model.Bodega;
 import xyz.pangosoft.dtodo.model.DespachoBodega;
 import xyz.pangosoft.dtodo.model.DespachoBodegaDetalle;
@@ -163,6 +164,11 @@ public class DespachoBodegaServiceImpl implements IDespachoBodegaService {
 	public DespachoBodega aprobar(Long idDespacho, Integer idUsuario) {
 		DespachoBodega despacho = obtenerPendiente(idDespacho);
 		Usuario usuario = usuarioService.findById(idUsuario);
+		if (despacho.getUsuarioDespacha() != null
+				&& idUsuario.equals(despacho.getUsuarioDespacha().getIdUsuario())) {
+			throw new ReglaNegocioException(
+					"El despacho debe ser aprobado por un usuario distinto al que lo registró.");
+		}
 		if (despacho.getBodegaDestino() != null) {
 			ingresarEnBodegaDestino(despacho, usuario);
 		} else {

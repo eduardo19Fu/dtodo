@@ -12,6 +12,7 @@ import org.springframework.data.domain.PageRequest;
 import xyz.pangosoft.dtodo.dto.DevolucionBodegaRequest;
 import xyz.pangosoft.dtodo.error.exceptions.BadRequestException;
 import xyz.pangosoft.dtodo.error.exceptions.NotFoundException;
+import xyz.pangosoft.dtodo.error.exceptions.ReglaNegocioException;
 import xyz.pangosoft.dtodo.model.Bodega;
 import xyz.pangosoft.dtodo.model.DevolucionBodega;
 import xyz.pangosoft.dtodo.model.DevolucionBodegaDetalle;
@@ -250,6 +251,17 @@ class DevolucionBodegaServiceImplTest {
                 eq("DEVOLUCION_BODEGA"), eq(55L));
         // La sucursal ya había descontado el stock al registrar la devolución
         verify(movimientoProductoService, never()).save(any());
+    }
+
+    @Test
+    void aprobarFallaSiLoApruebaElMismoUsuarioQueLaRegistro() {
+        prepararEntorno();
+        DevolucionBodega devolucion = devolucionPendiente();
+        when(devolucionRepo.findParaResolver(55L)).thenReturn(Optional.of(devolucion));
+
+        assertThrows(ReglaNegocioException.class, () -> service.aprobar(55L, 9));
+
+        assertEquals(EstadoDespachoBodegaEnum.PENDIENTE, devolucion.getEstado());
     }
 
     @Test

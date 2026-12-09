@@ -31,4 +31,5 @@ public class DevolucionBodegaDto {
 	private String usuarioRegistra;
 	private String usuarioResuelve;
 	private Integer totalLineas;
+	private Integer idUsuarioRegistra;
 }

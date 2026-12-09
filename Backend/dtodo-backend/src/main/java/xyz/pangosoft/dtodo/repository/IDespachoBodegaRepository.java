@@ -27,7 +27,7 @@ public interface IDespachoBodegaRepository extends JpaRepository<DespachoBodega,
 			"b.idBodega, b.nombre, s.idSucursal, s.nombre, bd.idBodega, bd.nombre, " +
 			"concat(coalesce(ud.primerNombre, ''), ' ', coalesce(ud.apellido, '')), " +
 			"concat(coalesce(ur.primerNombre, ''), ' ', coalesce(ur.apellido, '')), " +
-			"size(d.items)) " +
+			"size(d.items), ud.idUsuario) " +
 			"FROM DespachoBodega d JOIN d.bodega b LEFT JOIN d.sucursalDestino s LEFT JOIN d.bodegaDestino bd " +
 			"JOIN d.usuarioDespacha ud " +
 			"LEFT JOIN d.usuarioResuelve ur " +

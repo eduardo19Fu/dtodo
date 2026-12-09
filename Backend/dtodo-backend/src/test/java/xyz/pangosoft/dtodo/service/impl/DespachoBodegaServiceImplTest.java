@@ -12,6 +12,7 @@ import org.springframework.data.domain.PageRequest;
 import xyz.pangosoft.dtodo.dto.DespachoBodegaRequest;
 import xyz.pangosoft.dtodo.error.exceptions.BadRequestException;
 import xyz.pangosoft.dtodo.error.exceptions.NotFoundException;
+import xyz.pangosoft.dtodo.error.exceptions.ReglaNegocioException;
 import xyz.pangosoft.dtodo.model.Bodega;
 import xyz.pangosoft.dtodo.model.DespachoBodega;
 import xyz.pangosoft.dtodo.model.DespachoBodegaDetalle;
@@ -283,6 +284,18 @@ class DespachoBodegaServiceImplTest {
         }
         assertEquals(4, movimientos.getAllValues().get(0).getCantidad());
         assertEquals(20, movimientos.getAllValues().get(1).getCantidad());
+    }
+
+    @Test
+    void aprobarFallaSiLoApruebaElMismoUsuarioQueLoRegistro() {
+        prepararEntorno();
+        DespachoBodega despacho = despachoPendiente();
+        when(despachoRepo.findParaResolver(77L)).thenReturn(Optional.of(despacho));
+
+        assertThrows(ReglaNegocioException.class, () -> service.aprobar(77L, 9));
+
+        assertEquals(EstadoDespachoBodegaEnum.PENDIENTE, despacho.getEstado());
+        verify(movimientoProductoService, never()).save(any(MovimientoProducto.class));
     }
 
     @Test
