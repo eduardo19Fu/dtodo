@@ -1,5 +1,6 @@
 import { DetalleCompra } from './detalle-compra';
 import { Proveedor } from './proveedor';
+import { Bodega } from './bodega';
 import { Sucursal } from './sucursal';
 import { UsuarioAuxiliar } from './auxiliar/usuario-auxiliar';
 
@@ -20,5 +21,6 @@ export class Compra {
     proveedor: Proveedor;
     usuario: UsuarioAuxiliar;
     sucursal: Sucursal;
+    bodega: Bodega;
     items: DetalleCompra[] = [];
 }

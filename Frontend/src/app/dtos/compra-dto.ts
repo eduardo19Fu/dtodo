@@ -11,6 +11,7 @@ export class CompraDto {
   estado: EstadoCompra;
   proveedor: string;
   sucursal: string;
+  bodega: string;
   usuario: string;
   registradoPor: string;
   observaciones: string;

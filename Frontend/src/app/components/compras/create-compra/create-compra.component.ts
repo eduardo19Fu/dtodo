@@ -13,6 +13,8 @@ import { DetalleCompra } from 'src/app/models/detalle-compra';
 import { Producto } from 'src/app/models/producto';
 import { Proveedor } from 'src/app/models/proveedor';
 import { Sucursal } from 'src/app/models/sucursal';
+import { Bodega } from 'src/app/models/bodega';
+import { BodegaService } from 'src/app/services/bodega.service';
 
 import swal from 'sweetalert2';
 
@@ -34,6 +36,9 @@ export class CreateCompraComponent implements OnInit {
 
   proveedores: Proveedor[] = [];
   sucursales: Sucursal[] = [];
+  bodegas: Bodega[] = [];
+  /** Lugar donde ingresa la mercadería: una sucursal o una bodega. */
+  tipoEntrada: 'SUCURSAL' | 'BODEGA' = 'SUCURSAL';
 
   tiposComprobante: TipoComprobanteCompra[] = ['FACTURA', 'RECIBO', 'NOTA_ENVIO', 'TICKET', 'OTRO'];
 
@@ -60,6 +65,7 @@ export class CreateCompraComponent implements OnInit {
     private compraService: CompraService,
     private proveedorService: ProveedorService,
     private sucursalService: SucursalService,
+    private bodegaService: BodegaService,
     private productoService: ProductoService,
     private usuarioService: UsuarioService,
     private authService: AuthService,
@@ -71,6 +77,7 @@ export class CreateCompraComponent implements OnInit {
 
   ngOnInit(): void {
     this.proveedorService.getProveedores().subscribe(proveedores => this.proveedores = proveedores);
+    this.bodegaService.getBodegas(true).subscribe(bodegas => this.bodegas = bodegas);
     this.sucursalService.getSucursales().subscribe(sucursales => {
       this.sucursales = sucursales;
       const idSucursalActiva = this.authService.usuario?.sucursal?.idSucursal;
@@ -80,6 +87,23 @@ export class CreateCompraComponent implements OnInit {
 
   compararProveedor(o1: Proveedor, o2: Proveedor): boolean {
     return o1 == null || o2 == null ? false : o1.idProveedor === o2.idProveedor;
+  }
+
+  compararBodega(o1: Bodega, o2: Bodega): boolean {
+    return o1 == null || o2 == null ? false : o1.idBodega === o2.idBodega;
+  }
+
+  /** Cambia entre sucursal y bodega; solo uno de los dos puede quedar elegido. */
+  cambiarTipoEntrada(tipo: 'SUCURSAL' | 'BODEGA'): void {
+    this.tipoEntrada = tipo;
+    if (tipo === 'BODEGA') {
+      this.compra.sucursal = undefined;
+    } else {
+      this.compra.bodega = undefined;
+      const idSucursalActiva = this.authService.usuario?.sucursal?.idSucursal;
+      this.compra.sucursal = this.sucursales.find(s => s.idSucursal === idSucursalActiva)
+        || this.sucursales.find(s => s.esPrincipal);
+    }
   }
 
   compararSucursal(o1: Sucursal, o2: Sucursal): boolean {
@@ -280,8 +304,10 @@ export class CreateCompraComponent implements OnInit {
       swal.fire('Sin productos', 'Agrega al menos un producto al detalle de la compra.', 'warning');
       return;
     }
-    if (!this.compra.proveedor || !this.compra.sucursal) {
-      swal.fire('Datos incompletos', 'Selecciona el proveedor y la sucursal de la compra.', 'warning');
+    const lugarEntrada = this.tipoEntrada === 'BODEGA' ? this.compra.bodega : this.compra.sucursal;
+    if (!this.compra.proveedor || !lugarEntrada) {
+      swal.fire('Datos incompletos',
+        `Selecciona el proveedor y ${this.tipoEntrada === 'BODEGA' ? 'la bodega' : 'la sucursal'} de entrada de la compra.`, 'warning');
       return;
     }
 
