@@ -8,6 +8,7 @@ import { Proforma } from 'src/app/models/proforma';
 import { catchError, map } from 'rxjs/operators';
 import { UsuarioDto } from '../../dtos/usuario-dto';
 import { DocumentoOrigenNotaDto } from '../../dtos/documento-origen-nota-dto';
+import { DocumentoRecienteNotaDto } from '../../dtos/documento-reciente-nota-dto';
 import { AuthService } from '../auth.service';
 
 @Injectable({
@@ -142,6 +143,12 @@ export class ProformaService {
   getOrigenNotaDto(noProforma: string): Observable<DocumentoOrigenNotaDto> {
     const numero = encodeURIComponent(noProforma);
     return this.httpClient.get<DocumentoOrigenNotaDto>(`${this.url}/proformas-dto/nota-credito/origen/${numero}`)
+      .pipe(catchError(e => throwError(e)));
+  }
+
+  getRecientesNotaDto(idCliente: number, limite: number = 10): Observable<DocumentoRecienteNotaDto[]> {
+    const params = new HttpParams().set('idCliente', idCliente.toString()).set('limite', limite.toString());
+    return this.httpClient.get<DocumentoRecienteNotaDto[]>(`${this.url}/proformas-dto/nota-credito/recientes`, { params })
       .pipe(catchError(e => throwError(e)));
   }
 
