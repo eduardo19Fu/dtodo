@@ -299,6 +299,20 @@
                     </div>
 
                     <div class="form-grid origin-data-grid invoice-origin-grid" *ngIf="tipoOrigen === 'FACTURA'">
+                        <div class="field-group" style="grid-column: 1 / -1;">
+                            <label for="reciente-factura">Últimas facturas del cliente</label>
+                            <div class="control-with-icon">
+                                <i class="fas fa-history" aria-hidden="true"></i>
+                                <select id="reciente-factura" name="reciente-factura" class="form-control" [disabled]="recientes.length === 0"
+                                    [ngModel]="recienteSeleccionado"
+                                    (ngModelChange)="recienteSeleccionado = $event; seleccionarReciente($event)">
+                                    <option [ngValue]="null">{{ !cliente?.idCliente ? 'Seleccione primero un cliente' : (recientes.length === 0 ? 'El cliente no tiene facturas recientes' : 'Elegir de la lista o ingresar manualmente') }}</option>
+                                    <option *ngFor="let r of recientes" [ngValue]="r.idDocumento">
+                                        {{r.numero}} &middot; Serie {{r.serie}} &middot; {{r.fecha | date: 'dd/MM/yyyy'}} &middot; {{r.total | currency: 'Q' : 'symbol'}}
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
                         <div class="field-group">
                             <label for="correlativo-factura">No. correlativo <span class="required-mark">*</span></label>
                             <div class="control-with-icon">
@@ -327,6 +341,20 @@
                     </div>
 
                     <div class="form-grid origin-data-grid proforma-origin-grid" *ngIf="tipoOrigen === 'PROFORMA'">
+                        <div class="field-group" style="grid-column: 1 / -1;">
+                            <label for="reciente-proforma">Últimas proformas del cliente</label>
+                            <div class="control-with-icon">
+                                <i class="fas fa-history" aria-hidden="true"></i>
+                                <select id="reciente-proforma" name="reciente-proforma" class="form-control" [disabled]="recientes.length === 0"
+                                    [ngModel]="recienteSeleccionado"
+                                    (ngModelChange)="recienteSeleccionado = $event; seleccionarReciente($event)">
+                                    <option [ngValue]="null">{{ !cliente?.idCliente ? 'Seleccione primero un cliente' : (recientes.length === 0 ? 'El cliente no tiene proformas recientes' : 'Elegir de la lista o ingresar manualmente') }}</option>
+                                    <option *ngFor="let r of recientes" [ngValue]="r.idDocumento">
+                                        {{r.numero}} &middot; {{r.fecha | date: 'dd/MM/yyyy'}} &middot; {{r.total | currency: 'Q' : 'symbol'}}
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
                         <div class="field-group">
                             <label for="no-proforma">No. proforma <span class="required-mark">*</span></label>
                             <div class="control-with-icon">

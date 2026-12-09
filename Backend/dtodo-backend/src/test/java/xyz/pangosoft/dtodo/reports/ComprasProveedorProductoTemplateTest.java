@@ -85,18 +85,19 @@ class ComprasProveedorProductoTemplateTest {
             statement.execute("CREATE TABLE proveedores (id_proveedor INT PRIMARY KEY, nombre VARCHAR(100))");
             statement.execute("CREATE TABLE productos (id_producto INT PRIMARY KEY, cod_producto VARCHAR(30), nombre VARCHAR(100))");
             statement.execute("CREATE TABLE compras (id_compra BIGINT PRIMARY KEY, fecha_compra DATE, estado VARCHAR(20), "
-                    + "id_sucursal INT, id_proveedor INT)");
+                    + "id_sucursal INT, id_bodega INT, id_proveedor INT)");
             statement.execute("CREATE TABLE compras_detalle (id_compra BIGINT, id_producto INT, cantidad INT, "
                     + "sub_total DECIMAL(12,2))");
             statement.execute("INSERT INTO proveedores VALUES (1, 'Proveedor Uno'), (2, 'Proveedor Dos')");
             statement.execute("INSERT INTO productos VALUES (10, 'A10', 'Cuaderno'), (20, 'B20', 'Lápiz')");
-            statement.execute("INSERT INTO compras VALUES (1, DATE '2026-09-10', 'ACTIVA', 1, 1), "
-                    + "(2, DATE '2026-09-11', 'ACTIVA', 1, 1), "
-                    + "(3, DATE '2026-09-12', 'ANULADA', 1, 1), "
-                    + "(4, DATE '2026-09-13', 'ACTIVA', 2, 1), "
-                    + "(5, DATE '2026-09-14', 'ACTIVA', 1, 2)");
+            statement.execute("INSERT INTO compras VALUES (1, DATE '2026-09-10', 'ACTIVA', 1, NULL, 1), "
+                    + "(2, DATE '2026-09-11', 'ACTIVA', 1, NULL, 1), "
+                    + "(3, DATE '2026-09-12', 'ANULADA', 1, NULL, 1), "
+                    + "(4, DATE '2026-09-13', 'ACTIVA', 2, NULL, 1), "
+                    + "(5, DATE '2026-09-14', 'ACTIVA', 1, NULL, 2), "
+                    + "(6, DATE '2026-09-15', 'ACTIVA', NULL, 7, 1)");
             statement.execute("INSERT INTO compras_detalle VALUES (1, 10, 2, 20.00), (2, 10, 3, 36.00), "
-                    + "(3, 10, 100, 1000.00), (4, 10, 100, 1000.00), (5, 20, 4, 12.00)");
+                    + "(3, 10, 100, 1000.00), (4, 10, 100, 1000.00), (5, 20, 4, 12.00), (6, 20, 8, 80.00)");
 
             JasperReport report = JasperCompileManager.compileReport(template);
             Map<String, Object> parameters = parametros();
@@ -113,6 +114,18 @@ class ComprasProveedorProductoTemplateTest {
             assertTrue(textos.contains("Q 11.20"));
             assertTrue(textos.contains("Q 56.00"));
             assertTrue(!textos.contains("Lápiz"));
+
+            // Una compra a bodega aparece al filtrar por esa bodega y no al filtrar por sucursal
+            Map<String, Object> deBodega = parametros();
+            deBodega.put("ID_SUCURSAL", null);
+            deBodega.put("ID_BODEGA", 7);
+            JasperPrint printBodega = JasperFillManager.fillReport(report, deBodega, connection);
+            List<String> textosBodega = new ArrayList<>();
+            printBodega.getPages().forEach(page -> page.getElements()
+                    .forEach(element -> recogerTexto(element, textosBodega)));
+            assertTrue(textosBodega.contains("Lápiz"));
+            assertTrue(textosBodega.contains("Q 80.00"));
+            assertTrue(!textosBodega.contains("Cuaderno"));
         }
     }
 
@@ -127,6 +140,7 @@ class ComprasProveedorProductoTemplateTest {
     private Map<String, Object> parametros() {
         Map<String, Object> parameters = new HashMap<>();
         parameters.put("ID_SUCURSAL", 1);
+        parameters.put("ID_BODEGA", null);
         parameters.put("ID_PROVEEDOR", null);
         parameters.put("FECHA_INICIO", Date.valueOf(LocalDate.of(2026, 9, 1)));
         parameters.put("FECHA_FIN_EXCLUSIVA", Date.valueOf(LocalDate.of(2026, 10, 1)));

@@ -25,6 +25,7 @@ public class CompraDto {
 	private EstadoCompraEnum estado;
 	private String proveedor;
 	private String sucursal;
+	private String bodega;
 	private String usuario;
 	private String registradoPor;
 	private String observaciones;

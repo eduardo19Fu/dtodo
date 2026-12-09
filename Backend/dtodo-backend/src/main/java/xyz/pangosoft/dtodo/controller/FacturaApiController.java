@@ -6,6 +6,7 @@ import xyz.pangosoft.dtodo.model.Factura;
 import xyz.pangosoft.dtodo.dto.FacturaDto;
 import xyz.pangosoft.dtodo.dto.DetalleDocumentoDto;
 import xyz.pangosoft.dtodo.dto.DocumentoOrigenNotaDto;
+import xyz.pangosoft.dtodo.dto.DocumentoRecienteNotaDto;
 import xyz.pangosoft.dtodo.service.IFacturaService;
 
 import lombok.RequiredArgsConstructor;
@@ -122,6 +123,14 @@ public class FacturaApiController {
         return ResponseEntity.ok(serviceFactura.findOrigenNotaDto(correlativo, serie));
     }
 
+    @Secured(value = {"ROLE_ADMIN", "ROLE_COBRADOR", "ROLE_INVENTARIO"})
+    @GetMapping(value = "/facturas-dto/nota-credito/recientes")
+    public ResponseEntity<List<DocumentoRecienteNotaDto>> getRecientesNotaDto(
+            @RequestParam("idCliente") Integer idCliente,
+            @RequestParam(value = "limite", defaultValue = "10") Integer limite) {
+        return ResponseEntity.ok(serviceFactura.findRecientesParaNota(idCliente, limite));
+    }
+
     @Secured(value = {"ROLE_ADMIN", "ROLE_COBRADOR"})
     @GetMapping(value = "/facturas/cantidad-ventas")
     public ResponseEntity<Integer> cantidadVentas(
@@ -178,7 +187,8 @@ public class FacturaApiController {
         return ResponseEntity.status(HttpStatus.CREATED).body(facturaCreated);
     }
 
-    @Secured(value = {"ROLE_COBRADOR", "ROLE_ADMIN"})
+    // Anular una factura es exclusivo del administrador.
+    @Secured(value = {"ROLE_ADMIN"})
     @PutMapping(value = "/facturas/cancelV2/{idusuario}")
     public ResponseEntity<Object> cancelV2(@RequestBody Factura factura, @PathVariable("idusuario") Integer idusuario) {
         log.info("********** Anulando Factura {} Versión 2 **********", factura.getCertificacionSat());

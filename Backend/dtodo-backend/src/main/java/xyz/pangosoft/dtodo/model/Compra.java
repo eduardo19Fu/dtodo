@@ -73,6 +73,12 @@ public class Compra implements Serializable {
 	@JsonIgnoreProperties({ "usuario", "hibernateLazyInitializer", "handler" })
 	private Sucursal sucursal;
 
+	/** Bodega donde ingresa la mercadería; es excluyente con la sucursal (la compra entra a una u otra). */
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "id_bodega")
+	@JsonIgnoreProperties({ "sucursal", "usuario", "estado", "hibernateLazyInitializer", "handler" })
+	private Bodega bodega;
+
 	@OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 	@JoinColumn(name = "id_compra")
 	@JsonIgnoreProperties({ "hibernateLazyInitializer", "handler" })

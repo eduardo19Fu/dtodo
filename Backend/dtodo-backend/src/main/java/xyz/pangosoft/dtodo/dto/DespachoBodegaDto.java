@@ -33,4 +33,5 @@ public class DespachoBodegaDto {
 	private String usuarioDespacha;
 	private String usuarioResuelve;
 	private Integer totalLineas;
+	private Integer idUsuarioDespacha;
 }

@@ -28,6 +28,7 @@ import xyz.pangosoft.dtodo.error.exceptions.BadRequestException;
 import xyz.pangosoft.dtodo.dto.FacturaDto;
 import xyz.pangosoft.dtodo.dto.DetalleDocumentoDto;
 import xyz.pangosoft.dtodo.dto.DocumentoOrigenNotaDto;
+import xyz.pangosoft.dtodo.dto.DocumentoRecienteNotaDto;
 import xyz.pangosoft.dtodo.error.exceptions.NotFoundException;
 import xyz.pangosoft.dtodo.error.exceptions.ReglaNegocioException;
 import xyz.pangosoft.dtodo.error.exceptions.ReportGenerationException;
@@ -291,6 +292,12 @@ public class FacturaServiceImpl implements IFacturaService {
 		return repoFactura.findOrigenNotaDto(correlativoSat, serieSat)
 				.orElseThrow(() -> new NotFoundException(
 						"No existe una factura con correlativo SAT: " + correlativoSat + " y serie SAT: " + serieSat));
+	}
+
+	@Transactional(readOnly = true)
+	@Override
+	public List<DocumentoRecienteNotaDto> findRecientesParaNota(Integer idCliente, int limite) {
+		return repoFactura.findRecientesParaNota(idCliente, PageRequest.of(0, Math.max(1, Math.min(limite, 50))));
 	}
 
 	private Date[] parseDateRange(String fechaIni, String fechaFin) {

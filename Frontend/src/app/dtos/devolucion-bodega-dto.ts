@@ -15,4 +15,5 @@ export class DevolucionBodegaDto {
   usuarioRegistra: string;
   usuarioResuelve: string;
   totalLineas: number;
+  idUsuarioRegistra: number;
 }

@@ -5,13 +5,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.mockito.ArgumentCaptor;
 import org.springframework.data.domain.PageRequest;
 
 import xyz.pangosoft.dtodo.dto.DespachoBodegaRequest;
 import xyz.pangosoft.dtodo.error.exceptions.BadRequestException;
 import xyz.pangosoft.dtodo.error.exceptions.NotFoundException;
+import xyz.pangosoft.dtodo.error.exceptions.ReglaNegocioException;
 import xyz.pangosoft.dtodo.model.Bodega;
 import xyz.pangosoft.dtodo.model.DespachoBodega;
 import xyz.pangosoft.dtodo.model.DespachoBodegaDetalle;
@@ -283,6 +288,37 @@ class DespachoBodegaServiceImplTest {
         }
         assertEquals(4, movimientos.getAllValues().get(0).getCantidad());
         assertEquals(20, movimientos.getAllValues().get(1).getCantidad());
+    }
+
+    @AfterEach
+    void limpiarSesion() {
+        SecurityContextHolder.clearContext();
+    }
+
+    @Test
+    void elAdministradorPuedeAprobarUnDespachoQueElMismoRegistro() {
+        prepararEntorno();
+        DespachoBodega despacho = despachoPendiente();
+        despacho.setUsuarioDespacha(admin);
+        when(despachoRepo.findParaResolver(77L)).thenReturn(Optional.of(despacho));
+        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
+                "admin", null, java.util.List.of(new SimpleGrantedAuthority("ROLE_ADMIN"))));
+
+        DespachoBodega resultado = service.aprobar(77L, 1);
+
+        assertEquals(EstadoDespachoBodegaEnum.REALIZADO, resultado.getEstado());
+    }
+
+    @Test
+    void aprobarFallaSiLoApruebaElMismoUsuarioQueLoRegistro() {
+        prepararEntorno();
+        DespachoBodega despacho = despachoPendiente();
+        when(despachoRepo.findParaResolver(77L)).thenReturn(Optional.of(despacho));
+
+        assertThrows(ReglaNegocioException.class, () -> service.aprobar(77L, 9));
+
+        assertEquals(EstadoDespachoBodegaEnum.PENDIENTE, despacho.getEstado());
+        verify(movimientoProductoService, never()).save(any(MovimientoProducto.class));
     }
 
     @Test

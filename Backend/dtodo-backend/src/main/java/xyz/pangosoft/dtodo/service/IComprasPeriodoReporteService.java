@@ -8,6 +8,7 @@ public interface IComprasPeriodoReporteService {
 
     byte[] generar(
             Integer idSucursal,
+            Integer idBodega,
             LocalDate fechaInicio,
             LocalDate fechaFin,
             Integer idProveedor,
