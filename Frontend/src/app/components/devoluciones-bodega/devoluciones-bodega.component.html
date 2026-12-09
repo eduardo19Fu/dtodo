@@ -1,4 +1,5 @@
 <app-detail-devolucion-bodega *ngIf="devolucionSeleccionada" [devolucion]="devolucionSeleccionada" [puedeAprobar]="puedeAprobar"
+  [aprobable]="puedeAprobarDevolucion(devolucionSeleccionada.usuarioRegistra?.idUsuario)"
   [verCostos]="verCostos" [procesando]="procesandoId !== null" (cerrar)="cerrarDetalle()" [imprimiendo]="imprimiendoId !== null" (imprimir)="imprimir($event)"
   (aprobar)="aprobar($event.idDevolucion, $event.bodega)"
   (rechazar)="rechazar($event.idDevolucion, $event.sucursal)"></app-detail-devolucion-bodega>
@@ -137,7 +138,7 @@
                 <i class="fas" [ngClass]="imprimiendoId === devolucion.idDevolucion ? 'fa-spinner fa-spin' : 'fa-print'"></i>
               </button>
               <button class="btn btn-sm listing-table-action listing-action-approve" type="button"
-                      *ngIf="devolucion.estado === 'PENDIENTE' && puedeAprobar"
+                      *ngIf="devolucion.estado === 'PENDIENTE' && puedeAprobarDevolucion(devolucion.idUsuarioRegistra)"
                       appTooltip="Aprobar devolución" aria-label="Aprobar devolución"
                       [disabled]="procesandoId !== null" (click)="aprobar(devolucion.idDevolucion, devolucion.bodega)">
                 <i class="fas fa-check"></i>

@@ -80,6 +80,12 @@ export class DevolucionesBodegaComponent implements OnInit, OnDestroy {
     return this.auth.hasRole('ROLE_ADMIN');
   }
 
+  /** Aprueban admin y bodega, pero nunca quien registró la devolución. */
+  puedeAprobarDevolucion(idUsuarioRegistra: number): boolean {
+    return (this.auth.hasRole('ROLE_ADMIN') || this.auth.hasRole('ROLE_BODEGA'))
+      && idUsuarioRegistra !== this.auth.usuario.idUsuario;
+  }
+
   etiquetaEstado(estado: EstadoDevolucionBodega): string {
     return ETIQUETAS_ESTADO_DEVOLUCION[estado] || estado;
   }

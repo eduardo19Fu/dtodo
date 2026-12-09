@@ -171,7 +171,7 @@
             <i class="fas" [ngClass]="imprimiendo ? 'fa-spinner fa-spin' : 'fa-print'" aria-hidden="true"></i>
             {{ imprimiendo ? 'Generando...' : 'Imprimir comprobante' }}
           </button>
-          <button type="button" class="close-action approve-action" *ngIf="pendiente && puedeAprobar" [disabled]="procesando"
+          <button type="button" class="close-action approve-action" *ngIf="pendiente && aprobable" [disabled]="procesando"
             (click)="solicitarAprobacion()">
             <i class="fas fa-check" aria-hidden="true"></i> Aprobar
           </button>
