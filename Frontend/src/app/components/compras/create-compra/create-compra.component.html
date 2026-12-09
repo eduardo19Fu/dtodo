@@ -75,6 +75,18 @@
           </div>
 
           <div class="field-group">
+            <label for="tipoEntrada">Lugar de entrada <span class="required-mark">*</span></label>
+            <div class="select-control">
+              <i class="fas fa-dolly" aria-hidden="true"></i>
+              <select id="tipoEntrada" name="tipoEntrada" class="form-control" [ngModel]="tipoEntrada"
+                (ngModelChange)="cambiarTipoEntrada($event)">
+                <option value="SUCURSAL">Sucursal</option>
+                <option value="BODEGA">Bodega</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group" *ngIf="tipoEntrada === 'SUCURSAL'">
             <label for="sucursal">Sucursal <span class="required-mark">*</span></label>
             <div class="select-control">
               <i class="fas fa-store" aria-hidden="true"></i>
@@ -82,6 +94,18 @@
                 [(ngModel)]="compra.sucursal" required>
                 <option [ngValue]="undefined">Seleccionar sucursal</option>
                 <option *ngFor="let sucursal of sucursales" [ngValue]="sucursal">{{ sucursal.nombre }}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group" *ngIf="tipoEntrada === 'BODEGA'">
+            <label for="bodega">Bodega <span class="required-mark">*</span></label>
+            <div class="select-control">
+              <i class="fas fa-warehouse" aria-hidden="true"></i>
+              <select id="bodega" [compareWith]="compararBodega" name="bodega" class="form-control"
+                [(ngModel)]="compra.bodega" required>
+                <option [ngValue]="undefined">Seleccionar bodega</option>
+                <option *ngFor="let bodega of bodegas" [ngValue]="bodega">{{ bodega.nombre }}</option>
               </select>
             </div>
           </div>

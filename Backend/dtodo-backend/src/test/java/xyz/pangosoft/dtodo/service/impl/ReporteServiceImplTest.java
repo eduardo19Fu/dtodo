@@ -345,23 +345,49 @@ class ReporteServiceImplTest {
     void comprasPeriodoDelegaFiltrosValidados() {
         byte[] esperado = new byte[] { 10, 11 };
         when(comprasPeriodoReporteService.generar(
-                2, java.time.LocalDate.of(2026, 9, 1), java.time.LocalDate.of(2026, 9, 19), 4,
+                2, null, java.time.LocalDate.of(2026, 9, 1), java.time.LocalDate.of(2026, 9, 19), 4,
                 xyz.pangosoft.dtodo.model.enums.EstadoCompraEnum.ACTIVA, "PDF"))
                 .thenReturn(esperado);
 
         byte[] resultado = service.generarComprasPeriodo(
-                2, "2026-09-01", "2026-09-19", 4, "activa", "pdf");
+                2, null, "2026-09-01", "2026-09-19", 4, "activa", "pdf");
 
         assertArrayEquals(esperado, resultado);
         verify(comprasPeriodoReporteService).generar(
-                2, java.time.LocalDate.of(2026, 9, 1), java.time.LocalDate.of(2026, 9, 19), 4,
+                2, null, java.time.LocalDate.of(2026, 9, 1), java.time.LocalDate.of(2026, 9, 19), 4,
                 xyz.pangosoft.dtodo.model.enums.EstadoCompraEnum.ACTIVA, "PDF");
+    }
+
+    @Test
+    void comprasPeriodoAceptaUnaBodegaEnLugarDeLaSucursal() {
+        byte[] esperado = new byte[] { 12 };
+        when(comprasPeriodoReporteService.generar(
+                null, 3, java.time.LocalDate.of(2026, 9, 1), java.time.LocalDate.of(2026, 9, 19), null, null, "PDF"))
+                .thenReturn(esperado);
+
+        assertArrayEquals(esperado, service.generarComprasPeriodo(
+                null, 3, "2026-09-01", "2026-09-19", null, null, "PDF"));
+    }
+
+    @Test
+    void comprasRechazanSucursalYBodegaALaVezOSinNinguna() {
+        assertThrows(BadRequestException.class, () -> service.generarComprasPeriodo(
+                1, 3, "2026-09-01", "2026-09-19", null, null, "PDF"));
+        assertThrows(BadRequestException.class, () -> service.generarComprasPeriodo(
+                null, null, "2026-09-01", "2026-09-19", null, null, "PDF"));
+        assertThrows(BadRequestException.class, () -> service.generarComprasProveedorProducto(
+                1, 3, "2026-09-01", "2026-09-30", null));
+        assertThrows(BadRequestException.class, () -> service.generarComprasProveedorProducto(
+                null, null, "2026-09-01", "2026-09-30", null));
+
+        verifyNoInteractions(comprasPeriodoReporteService);
+        verifyNoInteractions(comprasProveedorProductoReporteService);
     }
 
     @Test
     void comprasPeriodoRechazaProveedorInvalido() {
         assertThrows(BadRequestException.class, () -> service.generarComprasPeriodo(
-                1, "2026-09-01", "2026-09-19", 0, null, "PDF"));
+                1, null, "2026-09-01", "2026-09-19", 0, null, "PDF"));
 
         verifyNoInteractions(comprasPeriodoReporteService);
     }
@@ -370,21 +396,21 @@ class ReporteServiceImplTest {
     void comprasProveedorProductoDelegaFiltrosValidados() {
         byte[] esperado = new byte[] { 28, 29 };
         when(comprasProveedorProductoReporteService.generar(
-                2, java.time.LocalDate.of(2026, 9, 1), java.time.LocalDate.of(2026, 9, 30), 4))
+                2, null, java.time.LocalDate.of(2026, 9, 1), java.time.LocalDate.of(2026, 9, 30), 4))
                 .thenReturn(esperado);
 
         byte[] resultado = service.generarComprasProveedorProducto(
-                2, "2026-09-01", "2026-09-30", 4);
+                2, null, "2026-09-01", "2026-09-30", 4);
 
         assertArrayEquals(esperado, resultado);
         verify(comprasProveedorProductoReporteService).generar(
-                2, java.time.LocalDate.of(2026, 9, 1), java.time.LocalDate.of(2026, 9, 30), 4);
+                2, null, java.time.LocalDate.of(2026, 9, 1), java.time.LocalDate.of(2026, 9, 30), 4);
     }
 
     @Test
     void comprasProveedorProductoRechazaProveedorInvalido() {
         assertThrows(BadRequestException.class, () -> service.generarComprasProveedorProducto(
-                1, "2026-09-01", "2026-09-30", 0));
+                1, null, "2026-09-01", "2026-09-30", 0));
 
         verifyNoInteractions(comprasProveedorProductoReporteService);
     }

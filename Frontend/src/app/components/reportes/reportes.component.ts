@@ -74,11 +74,11 @@ export class ReportesComponent implements OnInit {
       'Productos de notas de crédito aún pendientes de entregar.', 'fa-truck-loading', ['PDF', 'XLSX'],
       ['FECHAS', 'SUCURSAL', 'CLIENTE'], ['ROLE_ADMIN', 'ROLE_INVENTARIO'], true),
     this.reporte('COMPRAS_PERIODO', 'COMPRAS', 'Compras por período',
-      'Compras registradas por sucursal, proveedor y estado.', 'fa-shopping-cart', ['PDF', 'XLSX'],
-      ['FECHAS', 'SUCURSAL', 'PROVEEDOR', 'ESTADO'], ['ROLE_ADMIN'], true),
+      'Compras registradas por sucursal o bodega de entrada, proveedor y estado.', 'fa-shopping-cart', ['PDF', 'XLSX'],
+      ['FECHAS', 'LUGAR_ENTRADA', 'PROVEEDOR', 'ESTADO'], ['ROLE_ADMIN'], true),
     this.reporte('COMPRAS_PROVEEDOR', 'COMPRAS', 'Compras por proveedor o producto',
       'Detalle de abastecimiento agrupado por proveedor y producto.', 'fa-dolly-flatbed', ['XLSX'],
-      ['FECHAS', 'SUCURSAL', 'PROVEEDOR'], ['ROLE_ADMIN'], true),
+      ['FECHAS', 'LUGAR_ENTRADA', 'PROVEEDOR'], ['ROLE_ADMIN'], true),
     this.reporte('BODEGA_EXISTENCIAS', 'BODEGAS', 'Existencias de bodega',
       'Productos y existencias del inventario de una bodega. El valor al costo solo lo incluye para administradores.',
       'fa-boxes', ['PDF', 'XLSX'],
@@ -129,6 +129,12 @@ export class ReportesComponent implements OnInit {
   fechaCorte: string;
   idSucursal: number;
   idBodega: number;
+  /** En los reportes de compras: la mercadería ingresó a una sucursal o a una bodega. */
+  tipoLugarEntrada: 'SUCURSAL' | 'BODEGA' = 'SUCURSAL';
+  readonly opcionesTipoLugarEntrada: ReporteSelectorOpcionDto[] = [
+    { valor: 'SUCURSAL', etiqueta: 'Sucursal' },
+    { valor: 'BODEGA', etiqueta: 'Bodega' }
+  ];
   idUsuario: number;
   idProveedor: number;
   idCategoria: number;
@@ -242,9 +248,11 @@ export class ReportesComponent implements OnInit {
     this.idProducto = null;
     this.idRuta = null;
     this.idBodega = null;
+    this.tipoLugarEntrada = 'SUCURSAL';
     this.estado = '';
     this.formatoSeleccionado = reporte.formatos[0];
-    if (reporte.filtros.includes('BODEGA') || reporte.filtros.includes('BODEGA_OPCIONAL')) {
+    if (reporte.filtros.includes('BODEGA') || reporte.filtros.includes('BODEGA_OPCIONAL')
+      || reporte.filtros.includes('LUGAR_ENTRADA')) {
       this.cargarBodegas();
     }
     if (reporte.filtros.includes('USUARIO') || reporte.filtros.includes('VENDEDOR_OPCIONAL')) {
@@ -350,6 +358,25 @@ export class ReportesComponent implements OnInit {
     return !!this.reporteSeleccionado && this.reporteSeleccionado.filtros.indexOf(filtro as any) >= 0;
   }
 
+  /** El selector de sucursal se muestra siempre que se pida, o cuando el lugar de entrada elegido es una sucursal. */
+  get mostrarSelectorSucursal(): boolean {
+    return this.requiereFiltro('SUCURSAL')
+      || (this.requiereFiltro('LUGAR_ENTRADA') && this.tipoLugarEntrada === 'SUCURSAL');
+  }
+
+  /** El selector de bodega se muestra siempre que se pida, o cuando el lugar de entrada elegido es una bodega. */
+  get mostrarSelectorBodega(): boolean {
+    return this.requiereFiltro('BODEGA')
+      || (this.requiereFiltro('LUGAR_ENTRADA') && this.tipoLugarEntrada === 'BODEGA');
+  }
+
+  cambiarTipoLugarEntrada(tipo: 'SUCURSAL' | 'BODEGA'): void {
+    this.tipoLugarEntrada = tipo;
+    if (tipo === 'BODEGA') {
+      this.idBodega = null;
+    }
+  }
+
   get estadosDisponibles(): Array<{ codigo: string; nombre: string }> {
     if (this.reporteSeleccionado && this.reporteSeleccionado.codigo === 'BODEGA_DESPACHOS') {
       return this.estadosDespachoBodega;
@@ -365,7 +392,7 @@ export class ReportesComponent implements OnInit {
     if (!this.reporteSeleccionado || this.generando) {
       return false;
     }
-    if (this.requiereFiltro('SUCURSAL') && !this.idSucursal) {
+    if (this.mostrarSelectorSucursal && !this.idSucursal) {
       return false;
     }
     if (this.requiereFiltro('USUARIO') && !this.idUsuario) {
@@ -374,7 +401,7 @@ export class ReportesComponent implements OnInit {
     if (this.requiereFiltro('PRODUCTO') && !this.idProducto) {
       return false;
     }
-    if (this.requiereFiltro('BODEGA') && !this.idBodega) {
+    if (this.mostrarSelectorBodega && !this.idBodega) {
       return false;
     }
     if (this.requiereFiltro('FECHA_CORTE') && !this.fechaCorte) {
@@ -391,8 +418,9 @@ export class ReportesComponent implements OnInit {
       fechaInicio: this.fechaInicio,
       fechaFin: this.fechaFin,
       fechaCorte: this.fechaCorte,
-      idSucursal: this.idSucursal,
-      idBodega: this.idBodega,
+      // En los reportes de compras solo viaja el lugar de entrada elegido: sucursal o bodega, nunca ambos
+      idSucursal: this.requiereFiltro('LUGAR_ENTRADA') && this.tipoLugarEntrada === 'BODEGA' ? null : this.idSucursal,
+      idBodega: this.requiereFiltro('LUGAR_ENTRADA') && this.tipoLugarEntrada === 'SUCURSAL' ? null : this.idBodega,
       idUsuario: this.idUsuario,
       idProveedor: this.idProveedor,
       idCategoria: this.idCategoria,

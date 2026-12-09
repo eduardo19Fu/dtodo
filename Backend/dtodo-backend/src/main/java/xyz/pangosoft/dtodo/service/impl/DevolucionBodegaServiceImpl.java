@@ -20,6 +20,7 @@ import xyz.pangosoft.dtodo.dto.DevolucionBodegaRequest;
 import xyz.pangosoft.dtodo.dto.InventarioSucursalDto;
 import xyz.pangosoft.dtodo.error.exceptions.BadRequestException;
 import xyz.pangosoft.dtodo.error.exceptions.NotFoundException;
+import xyz.pangosoft.dtodo.error.exceptions.ReglaNegocioException;
 import xyz.pangosoft.dtodo.model.Bodega;
 import xyz.pangosoft.dtodo.model.DevolucionBodega;
 import xyz.pangosoft.dtodo.model.DevolucionBodegaDetalle;
@@ -39,6 +40,7 @@ import xyz.pangosoft.dtodo.service.IMovimientoProductoService;
 import xyz.pangosoft.dtodo.service.IProductoService;
 import xyz.pangosoft.dtodo.service.ISucursalService;
 import xyz.pangosoft.dtodo.service.IUsuarioService;
+import xyz.pangosoft.dtodo.util.Utils;
 
 /**
  * Devoluciones de producto desde una sucursal (tienda) hacia una bodega.
@@ -171,6 +173,12 @@ public class DevolucionBodegaServiceImpl implements IDevolucionBodegaService {
 	public DevolucionBodega aprobar(Long idDevolucion, Integer idUsuario) {
 		DevolucionBodega devolucion = obtenerPendiente(idDevolucion);
 		Usuario usuario = usuarioService.findById(idUsuario);
+		// El administrador es la excepción: puede aprobar lo que él mismo registró.
+		if (!Utils.esAdministrador() && devolucion.getUsuarioRegistra() != null
+				&& idUsuario.equals(devolucion.getUsuarioRegistra().getIdUsuario())) {
+			throw new ReglaNegocioException(
+					"La devolución debe ser aprobada por un usuario distinto al que la registró.");
+		}
 
 		Bodega bodega = bodegaService.findActivaById(devolucion.getBodega().getIdBodega());
 		String motivo = "Ingreso por la devolución #" + idDevolucion + " desde la sucursal "

@@ -6,6 +6,7 @@ import xyz.pangosoft.dtodo.dto.ProformaFechaDto;
 import xyz.pangosoft.dtodo.dto.ProformaDto;
 import xyz.pangosoft.dtodo.dto.DetalleDocumentoDto;
 import xyz.pangosoft.dtodo.dto.DocumentoOrigenNotaDto;
+import xyz.pangosoft.dtodo.dto.DocumentoRecienteNotaDto;
 import xyz.pangosoft.dtodo.dto.UsuarioDto;
 import xyz.pangosoft.dtodo.dto.ReporteSelectorDto;
 import xyz.pangosoft.dtodo.model.Proforma;
@@ -140,6 +141,14 @@ public interface IProformaRepository extends JpaRepository<Proforma, Long> {
     List<ProformaFechaDto> findAllProformasDto(@Param("date1") Date date1, @Param("date2") Date date2);
 
     Optional<Proforma> findProformaByNoProforma(String noProforma);
+
+    /** Últimas proformas no anuladas del cliente (estado 4 = anulado). */
+    @Query("select new xyz.pangosoft.dtodo.dto.DocumentoRecienteNotaDto(" +
+            "p.idProforma, p.noProforma, '', p.fechaEmision, p.total) " +
+            "from Proforma p " +
+            "where p.cliente.idCliente = :idCliente and p.estado.idEstado <> 4 " +
+            "order by p.fechaEmision desc, p.idProforma desc")
+    List<DocumentoRecienteNotaDto> findRecientesParaNota(@Param("idCliente") Integer idCliente, Pageable pageable);
 
     @Query("select new xyz.pangosoft.dtodo.dto.DocumentoOrigenNotaDto(" +
             "p.idProforma, c.idCliente, c.nombre, p.noProforma, '') " +

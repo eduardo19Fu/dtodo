@@ -27,7 +27,7 @@ public interface IDevolucionBodegaRepository extends JpaRepository<DevolucionBod
 			"s.idSucursal, s.nombre, b.idBodega, b.nombre, " +
 			"concat(coalesce(ur.primerNombre, ''), ' ', coalesce(ur.apellido, '')), " +
 			"concat(coalesce(uv.primerNombre, ''), ' ', coalesce(uv.apellido, '')), " +
-			"size(d.items)) " +
+			"size(d.items), ur.idUsuario) " +
 			"FROM DevolucionBodega d JOIN d.sucursalOrigen s JOIN d.bodega b " +
 			"JOIN d.usuarioRegistra ur " +
 			"LEFT JOIN d.usuarioResuelve uv " +

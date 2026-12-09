@@ -5,6 +5,7 @@ import { Observable, throwError } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
 import { Factura } from 'src/app/models/factura';
 import { DocumentoOrigenNotaDto } from 'src/app/dtos/documento-origen-nota-dto';
+import { DocumentoRecienteNotaDto } from 'src/app/dtos/documento-reciente-nota-dto';
 
 import { global } from '../global';
 import { AuthService } from '../auth.service';
@@ -110,6 +111,12 @@ export class FacturaService {
       .set('correlativo', correlativo)
       .set('serie', serie);
     return this.http.get<DocumentoOrigenNotaDto>(`${this.url}/facturas-dto/nota-credito/origen`, { params })
+      .pipe(catchError(e => throwError(e)));
+  }
+
+  getRecientesNotaDto(idCliente: number, limite: number = 10): Observable<DocumentoRecienteNotaDto[]> {
+    const params = new HttpParams().set('idCliente', idCliente.toString()).set('limite', limite.toString());
+    return this.http.get<DocumentoRecienteNotaDto[]>(`${this.url}/facturas-dto/nota-credito/recientes`, { params })
       .pipe(catchError(e => throwError(e)));
   }
 

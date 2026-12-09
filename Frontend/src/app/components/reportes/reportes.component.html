@@ -80,13 +80,19 @@
 
       <form (ngSubmit)="generar()">
         <div class="config-body">
-          <app-reporte-selector *ngIf="requiereFiltro('SUCURSAL')" etiqueta="Sucursal" icono="fa-store"
+          <app-reporte-selector *ngIf="requiereFiltro('LUGAR_ENTRADA')" etiqueta="Lugar de entrada" icono="fa-dolly"
+            [opciones]="opcionesTipoLugarEntrada" [valor]="tipoLugarEntrada" [permitirVacio]="false"
+            textoVacio="Selecciona el lugar de entrada" placeholderBusqueda="Buscar lugar de entrada"
+            (valorChange)="cambiarTipoLugarEntrada($event)">
+          </app-reporte-selector>
+
+          <app-reporte-selector *ngIf="mostrarSelectorSucursal" etiqueta="Sucursal" icono="fa-store"
             [opciones]="opcionesSucursal" [valor]="idSucursal" [permitirVacio]="false" [requerido]="true"
             [deshabilitado]="!auth.hasRole('ROLE_ADMIN')" textoVacio="Selecciona una sucursal"
             placeholderBusqueda="Buscar sucursal" (valorChange)="seleccionarSucursal($event)">
           </app-reporte-selector>
 
-          <app-reporte-selector *ngIf="requiereFiltro('BODEGA')" etiqueta="Bodega" icono="fa-warehouse"
+          <app-reporte-selector *ngIf="mostrarSelectorBodega" etiqueta="Bodega" icono="fa-warehouse"
             [opciones]="opcionesBodega" [(valor)]="idBodega" [permitirVacio]="false" [requerido]="true"
             textoVacio="Selecciona una bodega" placeholderBusqueda="Buscar bodega">
           </app-reporte-selector>

@@ -30,6 +30,11 @@
   color: #d9c9f1;
 }
 
+/* Observaciones ocupa toda la fila, debajo del resto de campos */
+.compra-page .description-field {
+  grid-column: 1 / -1;
+}
+
 .compra-page .field-group .form-control:focus,
 .compra-page .detail-edit-input-wrap .form-control:focus {
   box-shadow: 0 0 0 3px rgba(var(--app-accent-rgb), 0.15);

@@ -87,7 +87,7 @@ public class DevolucionBodegaApiController {
 		return new ResponseEntity<>(serviceDevolucion.crear(request, Utils.obtenerIdUsuario(jwt)), HttpStatus.CREATED);
 	}
 
-	@Secured(value = { "ROLE_ADMIN" })
+	@Secured(value = { "ROLE_ADMIN", "ROLE_BODEGA" })
 	@PutMapping(value = "/devoluciones-bodega/{id}/aprobar")
 	public ResponseEntity<DevolucionBodega> aprobar(@PathVariable("id") Long id, @AuthenticationPrincipal Jwt jwt) {
 		log.info("Aprobando devolución a bodega: {}", id);

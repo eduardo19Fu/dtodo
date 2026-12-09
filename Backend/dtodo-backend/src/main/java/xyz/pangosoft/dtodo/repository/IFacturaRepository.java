@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import xyz.pangosoft.dtodo.dto.FacturaDto;
 import xyz.pangosoft.dtodo.dto.DetalleDocumentoDto;
 import xyz.pangosoft.dtodo.dto.DocumentoOrigenNotaDto;
+import xyz.pangosoft.dtodo.dto.DocumentoRecienteNotaDto;
 import xyz.pangosoft.dtodo.model.Factura;
 import xyz.pangosoft.dtodo.model.Proforma;
 import jakarta.persistence.LockModeType;
@@ -77,6 +78,14 @@ public interface IFacturaRepository extends JpaRepository<Factura, Long> {
             "where f.correlativoSat = :correlativo and f.serieSat = :serie")
     Optional<DocumentoOrigenNotaDto> findOrigenNotaDto(@Param("correlativo") String correlativo,
                                                         @Param("serie") String serie);
+
+    /** Últimas facturas certificadas y no anuladas del cliente (estado 4 = anulado). */
+    @Query("select new xyz.pangosoft.dtodo.dto.DocumentoRecienteNotaDto(" +
+            "f.idFactura, f.correlativoSat, f.serieSat, f.fecha, f.total) " +
+            "from Factura f " +
+            "where f.cliente.idCliente = :idCliente and f.estado.idEstado <> 4 and f.correlativoSat is not null " +
+            "order by f.fecha desc, f.idFactura desc")
+    List<DocumentoRecienteNotaDto> findRecientesParaNota(@Param("idCliente") Integer idCliente, Pageable pageable);
 
     @Query(value = "{call sp_get_facturas(:date1, :date2);}", nativeQuery = true)
     List<Factura> findAllFacturas(@Param("date1") Date date1, @Param("date2") Date date2);
