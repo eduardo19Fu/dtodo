@@ -75,10 +75,10 @@ export class DespachosBodegaComponent implements OnInit, OnDestroy {
     return this.auth.hasRole('ROLE_ADMIN');
   }
 
-  /** Aprueban admin y bodega, pero nunca quien registró el despacho. */
+  /** Aprueban admin (siempre) y bodega (nunca quien registró el despacho). */
   puedeAprobarDespacho(idUsuarioRegistra: number): boolean {
-    return (this.auth.hasRole('ROLE_ADMIN') || this.auth.hasRole('ROLE_BODEGA'))
-      && idUsuarioRegistra !== this.auth.usuario.idUsuario;
+    return this.auth.hasRole('ROLE_ADMIN')
+      || (this.auth.hasRole('ROLE_BODEGA') && idUsuarioRegistra !== this.auth.usuario.idUsuario);
   }
 
   /** Un pendiente lo cancela cualquier usuario del módulo; uno aprobado solo lo puede revertir un administrador. */

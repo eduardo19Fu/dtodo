@@ -39,6 +39,7 @@ import xyz.pangosoft.dtodo.service.IMovimientoProductoService;
 import xyz.pangosoft.dtodo.service.IProductoService;
 import xyz.pangosoft.dtodo.service.ISucursalService;
 import xyz.pangosoft.dtodo.service.IUsuarioService;
+import xyz.pangosoft.dtodo.util.Utils;
 
 /**
  * Despachos de bodega hacia una sucursal o hacia otra bodega (traslado).
@@ -164,7 +165,8 @@ public class DespachoBodegaServiceImpl implements IDespachoBodegaService {
 	public DespachoBodega aprobar(Long idDespacho, Integer idUsuario) {
 		DespachoBodega despacho = obtenerPendiente(idDespacho);
 		Usuario usuario = usuarioService.findById(idUsuario);
-		if (despacho.getUsuarioDespacha() != null
+		// El administrador es la excepción: puede aprobar lo que él mismo registró.
+		if (!Utils.esAdministrador() && despacho.getUsuarioDespacha() != null
 				&& idUsuario.equals(despacho.getUsuarioDespacha().getIdUsuario())) {
 			throw new ReglaNegocioException(
 					"El despacho debe ser aprobado por un usuario distinto al que lo registró.");
