@@ -75,6 +75,10 @@ import java.util.Map;
 @Slf4j
 public class ProformaServiceImpl implements IProformaService {
 
+    /** Rango que abarca todo el historial de proformas al buscar sin fechas. */
+    static final String INICIO_HISTORIAL = "2000-01-01";
+    static final String FIN_HISTORIAL = "2100-12-31";
+
     private final IProformaRepository proformaRepository;
     /** Días de vigencia de una proforma mayorista, contados desde su emisión. */
     static final int VIGENCIA_DIAS_MAYORISTA = 15;
@@ -168,14 +172,14 @@ public class ProformaServiceImpl implements IProformaService {
     @Transactional(readOnly = true)
     @Override
     public Page<ProformaDto> findUltimasListadoDto(String filtro, Integer idUsuario, Pageable pageable) {
+        String filtroNormalizado = filtro == null ? "" : filtro.trim().toLowerCase();
+        if (!filtroNormalizado.isEmpty()) {
+            // Al buscar por cliente, NIT, vendedor, usuario o número se consulta TODO el historial: filtrar solo entre las últimas 500
+            // dejaba sin resultados a los clientes cuyas proformas ya no estaban entre ellas.
+            return searchListadoDto(INICIO_HISTORIAL, FIN_HISTORIAL, filtro, idUsuario, pageable);
+        }
         try {
             List<ProformaDto> proformas = proformaRepository.findUltimasListadoDto(idUsuario, PageRequest.of(0, 500));
-            String filtroNormalizado = filtro == null ? "" : filtro.trim().toLowerCase();
-            if (!filtroNormalizado.isEmpty()) {
-                proformas = proformas.stream()
-                        .filter(proforma -> coincideFiltro(proforma, filtroNormalizado))
-                        .collect(java.util.stream.Collectors.toList());
-            }
             ordenarProformas(proformas, pageable.getSort());
             int inicio = Math.min((int) pageable.getOffset(), proformas.size());
             int fin = Math.min(inicio + pageable.getPageSize(), proformas.size());
