@@ -6,6 +6,11 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## [Unreleased]
 
+### Cambiado — Nuevo diseño del PDF de la nota de crédito
+- `rpt_nota_credito.jrxml` usa el mismo diseño que la proforma mayorista y el recibo de caja: tarjeta azul con el número, la fecha y la página, estado de la nota, tarjeta con los datos del cliente y del documento origen (factura o proforma), tabla con filas alternas y total destacado con la cantidad en letras.
+- Nuevo: observaciones en un recuadro, descuento solo cuando existe, precio unitario con hasta tres decimales y firmas de quien autoriza y del cliente. Se conserva la consulta y la lógica del precio unitario; solo se agrega el número de proforma y la cantidad en letras.
+- Pruebas nuevas: llenado de una nota corta (una página) y de una larga (varias páginas) en `RptNotaCreditoTemplateTest`.
+
 ### Corregido — La búsqueda del listado de Proformas no encontraba por nombre ni NIT
 - El listado abre con las «últimas 500» proformas y la búsqueda solo filtraba entre esas 500: un cliente cuyas proformas ya no estaban entre ellas no aparecía por nombre ni por NIT (el número de proforma «funcionaba» porque se probaba con proformas recientes). Ahora, al escribir un texto en la búsqueda, se consulta **todo el historial** (cliente, NIT, vendedor, usuario o número). Sin texto el listado sigue mostrando las últimas 500. Una prueba contra H2 lo reproduce y confirma el arreglo. Facturas y Notas de crédito tienen el mismo límite de 500 (pendiente de revisar).
 
