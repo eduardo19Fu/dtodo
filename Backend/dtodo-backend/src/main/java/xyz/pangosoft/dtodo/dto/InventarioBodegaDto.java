@@ -21,5 +21,6 @@ public class InventarioBodegaDto {
 	private Integer stockMinimo;
 	@JsonSerialize(using = SoloAdministradorSerializer.class)
 	private BigDecimal precioCompra;
+	private BigDecimal precioVenta;
 	private LocalDateTime fechaActualizacion;
 }

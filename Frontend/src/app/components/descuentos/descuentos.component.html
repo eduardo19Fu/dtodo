@@ -1,0 +1,64 @@
+<header class="management-header">
+  <div class="management-heading">
+    <h1>{{title}}</h1>
+    <app-sucursal-subtitulo></app-sucursal-subtitulo>
+    <p>Configura los niveles de descuento de cada categoría de cliente.</p>
+  </div>
+
+</header>
+
+<div class="card listing-card">
+  <div class="card-header listing-card-header"><i class="fas fa-tags" aria-hidden="true"></i>Categorías de cliente</div>
+  <div class="card-body">
+    <div class="row">
+      <div class="col-lg-4 mb-3" *ngFor="let categoria of categorias">
+        <div class="categoria-card">
+          <h5>Categoría {{categoria.categoria}}</h5>
+          <p class="categoria-descripcion">{{descripcionCategoria(categoria.categoria)}}</p>
+
+          <div class="niveles">
+            <span class="nivel-chip" *ngFor="let porcentaje of categoria.porcentajes">
+              {{porcentaje}} %
+              <button type="button" (click)="quitarNivel(categoria, porcentaje)"
+                [attr.aria-label]="'Quitar el nivel de ' + porcentaje + ' %'" title="Quitar nivel">
+                <i class="fas fa-times" aria-hidden="true"></i>
+              </button>
+            </span>
+            <span class="text-muted" *ngIf="categoria.porcentajes.length === 0">Sin niveles: no ofrece descuento.</span>
+          </div>
+
+          <div class="nivel-nuevo">
+            <div class="listing-field">
+              <label [for]="'nuevo-' + categoria.categoria">Nuevo nivel (%)</label>
+              <input type="number" min="0.01" max="100" step="0.01" class="form-control form-control-sm"
+                [id]="'nuevo-' + categoria.categoria" [name]="'nuevo-' + categoria.categoria"
+                [(ngModel)]="nuevoPorcentaje[categoria.categoria]" (keyup.enter)="agregarNivel(categoria)" placeholder="0.00">
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="agregarNivel(categoria)">
+              <i class="fas fa-plus"></i> Agregar
+            </button>
+          </div>
+
+          <button type="button" class="btn btn-sm btn-descuentos mt-3"
+            [disabled]="guardandoCategoria === categoria.categoria" (click)="guardarCategoria(categoria)">
+            <i class="fas fa-save" aria-hidden="true"></i>
+            {{guardandoCategoria === categoria.categoria ? 'Guardando...' : 'Guardar categoría'}}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card listing-card mt-3 descuentos-aviso">
+  <div class="card-body descuentos-aviso-cuerpo">
+    <span class="descuentos-aviso-icono" aria-hidden="true"><i class="fas fa-box-open"></i></span>
+    <div class="descuentos-aviso-texto">
+      <strong>¿Y el precio mayorista y los descuentos por producto?</strong>
+      <span>Se configuran en cada producto (formulario de producto) y se consultan en Productos con el filtro «Mayorista».</span>
+    </div>
+    <a class="btn descuentos-aviso-enlace" routerLink="/productos/index" [queryParams]="{mayorista: 'ALGUNO'}">
+      <i class="fas fa-tags" aria-hidden="true"></i> Ver productos con descuento mayorista
+    </a>
+  </div>
+</div>

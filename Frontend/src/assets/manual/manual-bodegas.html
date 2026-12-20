@@ -436,7 +436,7 @@
             <tr><td>Imprimir el comprobante de un despacho</td><td class="c ok-mark">Sí</td><td class="c ok-mark">Sí</td></tr>
             <tr><td>Cancelar un despacho <strong>pendiente</strong></td><td class="c ok-mark">Sí</td><td class="c ok-mark">Sí</td></tr>
             <tr><td>Consultar los reportes de bodega</td><td class="c ok-mark">Sí</td><td class="c ok-mark">Sí</td></tr>
-            <tr><td>Ver <strong>costos</strong>: costo unitario, subtotales, total al costo y valor de los despachos y devoluciones</td><td class="c ok-mark">Sí</td><td class="c no-mark">No</td></tr>
+            <tr><td>Ver <strong>costos</strong>: costo unitario, subtotales al costo y total al costo de los despachos y devoluciones (el precio de venta lo ven todos)</td><td class="c ok-mark">Sí</td><td class="c no-mark">No</td></tr>
             <tr><td><strong>Aprobar</strong> un despacho</td><td class="c ok-mark">Sí</td><td class="c no-mark">No</td></tr>
             <tr><td><strong>Revertir</strong> un despacho ya aprobado</td><td class="c ok-mark">Sí</td><td class="c no-mark">No</td></tr>
             <tr><td>Registrar una <strong>devolución de tienda a bodega</strong> y cancelarla o rechazarla mientras esté pendiente</td><td class="c ok-mark">Sí</td><td class="c ok-mark">Sí</td></tr>
@@ -450,8 +450,8 @@
         <p>Los usuarios con rol <strong>Bodega</strong> pueden trabajar con <strong>todas</strong> las bodegas, no solo con una. Si necesitas que alguien vea únicamente una bodega, avisa al equipo de sistemas antes de asignarle el rol.</p>
       </div>
       <div class="callout note">
-        <span class="callout-title">El costo es solo del administrador</span>
-        <p>Todo lo que revela el precio de compra (costo unitario, subtotales, total al costo, valor de los despachos y el margen de ganancia) lo ve únicamente el <strong>Administrador</strong>. Para el rol Bodega esos datos no aparecen en pantalla, en los reportes ni en el comprobante: puede trabajar con productos, cantidades y existencias sin conocer cuánto cuestan.</p>
+        <span class="callout-title">El costo es solo del administrador; el precio de venta lo ven todos</span>
+        <p>Todo lo que revela el precio de compra (costo unitario, subtotales al costo, total al costo y el margen de ganancia) lo ve únicamente el <strong>Administrador</strong>. Los demás roles, incluido Bodega, ven en su lugar el <strong>precio de venta</strong>: precio unitario, subtotales y total a precio de venta, en pantalla, en los reportes y en el comprobante. El precio de venta de cada despacho o devolución queda guardado al registrarlo.</p>
       </div>
       <div class="callout note">
         <span class="callout-title">¿Por qué Bodega no puede reducir ni eliminar?</span>
@@ -555,12 +555,12 @@
       <p>Desde el listado pulsa el botón <strong>Inventario y movimientos</strong> de la bodega. La pantalla tiene tres tarjetas de resumen (productos en bodega, sucursal destino y estado) y dos pestañas: <strong>Existencias</strong> y <strong>Movimientos</strong>.</p>
 
       <h3>5.1 Pestaña Existencias</h3>
-      <p>Lista cada producto de la bodega con su código, nombre, <strong>existencia</strong>, <strong>stock mínimo</strong>, el <strong>costo unitario</strong> (solo si eres administrador) y la fecha de la última actualización. Puedes buscar por código o por nombre.</p>
+      <p>Lista cada producto de la bodega con su código, nombre, <strong>existencia</strong>, <strong>stock mínimo</strong>, el <strong>precio de venta</strong>, el <strong>costo unitario</strong> (solo si eres administrador) y la fecha de la última actualización. Puedes buscar por código o por nombre.</p>
       <ul>
         <li>El rol <strong>Bodega</strong> no ve la columna <em>Opciones</em>: reducir y eliminar son exclusivos del administrador (ver <a href="#roles">Roles y permisos</a>).</li>
         <li>La existencia aparece con un indicador de color. Si llega al <strong>stock mínimo</strong> o por debajo, se resalta como alerta; si es <strong>cero</strong>, se marca como agotado.</li>
         <li>Los productos con existencia cero <strong>siguen apareciendo</strong>: así sabes qué productos maneja la bodega aunque hoy no tenga unidades.</li>
-        <li>El <strong>costo unitario</strong> es el precio de compra del producto en el catálogo y <strong>solo lo ve el administrador</strong>. Lo asigna el sistema; no se escribe a mano.</li>
+        <li>El <strong>precio de venta</strong> lo ven todos los roles. El <strong>costo unitario</strong> es el precio de compra del producto en el catálogo y <strong>solo lo ve el administrador</strong>. Ambos los asigna el sistema; no se escriben a mano.</li>
       </ul>
 
       <h3>5.2 Agregar un producto</h3>
@@ -767,10 +767,10 @@
         <li>En <strong>Enviar a</strong> elige <em>Una sucursal</em> y confirma o cambia la <strong>Sucursal destino</strong> (solo aparecen sucursales activas). Para mover mercadería a otra bodega elige <em>Otra bodega (traslado)</em>: ver <a href="#traslado">8.3</a>.</li>
         <li>Escribe quién <strong>Recibe</strong> la mercadería (obligatorio). Lo anota la persona que despacha. Las <strong>Observaciones</strong> son opcionales.</li>
         <li>En <strong>Detalle de productos</strong>, escanea o escribe el <strong>código</strong> y presiona <kbd>Enter</kbd>, o pulsa la lupa para ver los productos de esa bodega.</li>
-        <li>Debajo del producto verás <em>Disponible en bodega</em> (y su costo, si eres administrador). Escribe la <strong>cantidad</strong> y pulsa <span class="btn">+ Agregar</span>.</li>
+        <li>Debajo del producto verás <em>Disponible en bodega</em> (y su precio de venta; el costo, solo si eres administrador). Escribe la <strong>cantidad</strong> y pulsa <span class="btn">+ Agregar</span>.</li>
         <li>Repite para cada producto. Si agregas dos veces el mismo, las cantidades se acumulan en una sola línea.</li>
         <li>Revisa la tabla: para cada línea ves la existencia actual y <em>cuántas quedarán</em>. Con el lápiz cambias la cantidad; con el bote de basura quitas la línea.</li>
-        <li>La barra superior muestra el <strong>total de productos y unidades</strong> y, solo para el administrador, el <strong>total al costo</strong>. Cuando todo esté bien pulsa <span class="btn">Registrar despacho</span>.</li>
+        <li>La barra superior muestra el <strong>total de productos y unidades</strong>, el <strong>total a precio de venta</strong> y, solo para el administrador, el <strong>total al costo</strong>. Cuando todo esté bien pulsa <span class="btn">Registrar despacho</span>.</li>
       </ol>
 
       <div class="callout note">
@@ -778,7 +778,7 @@
         <ul>
           <li>Solo puedes despachar productos que la bodega tiene, y <strong>hasta su existencia actual</strong>.</li>
           <li>La bodega de origen se bloquea mientras haya productos en el detalle. Para cambiarla, quita primero las líneas.</li>
-          <li>El <strong>costo</strong> lo toma el sistema del catálogo; nadie lo escribe, y solo lo ve el administrador. Así el total al costo es confiable.</li>
+          <li>El <strong>precio de venta</strong> y el <strong>costo</strong> los toma el sistema del catálogo al registrar el despacho; nadie los escribe. El costo solo lo ve el administrador.</li>
           <li>Tú no eliges &laquo;quién despacha&raquo;: se registra automáticamente con tu usuario.</li>
         </ul>
       </div>
@@ -830,7 +830,7 @@
         <li>Una <strong>etiqueta de envío</strong> con el total de unidades, el <strong>destino en grande</strong> (sucursal o, en un traslado, la bodega destino) y la bodega de la que sale.</li>
         <li>El <strong>avance en tres pasos</strong>: registrado, resolución (en espera, aprobado o cancelado) e ingreso al destino. El color cambia con el estado: ámbar mientras espera, verde si ingresó y rojo si fue cancelado.</li>
         <li>Una ficha con quién despachó, quién recibe, la fecha de registro, quién aprobó o canceló y las observaciones (y el motivo si fue cancelado).</li>
-        <li>El detalle con la existencia de la bodega, la cantidad, cuántas unidades <strong>quedan</strong> en la bodega después del despacho y una <strong>casilla de conforme</strong> para que quien recibe marque cada línea. El costo, los subtotales y el total solo los imprime un administrador.</li>
+        <li>El detalle con la existencia de la bodega, la cantidad, cuántas unidades <strong>quedan</strong> en la bodega después del despacho y una <strong>casilla de conforme</strong> para que quien recibe marque cada línea. El precio de venta, los subtotales y el total a precio de venta los imprimen todos; el costo y el total al costo, solo un administrador.</li>
         <li>Un bloque de <strong>recepción en el destino</strong> (recibido conforme o con diferencias, fecha y hora, observaciones) y tres firmas: quien despachó, quien recibió y quien autorizó.</li>
       </ul>
 
@@ -893,7 +893,7 @@
         <li>El <strong>recorrido tienda &rarr; bodega</strong> con las unidades y productos devueltos. El trayecto es discontinuo mientras espera la aprobación, continuo si ingresó y rojo si fue rechazada.</li>
         <li>Una <strong>línea de tiempo</strong> (registrada, resolución, ingreso a la bodega) con sus fechas.</li>
         <li>Quién entregó, quién registró, quién aprobó o rechazó, y el motivo de la devolución.</li>
-        <li>El detalle con la existencia de la tienda y una <strong>barra que muestra qué parte de esa existencia se devuelve</strong>. El costo, los subtotales y el total solo los imprime un administrador.</li>
+        <li>El detalle con la existencia de la tienda y una <strong>barra que muestra qué parte de esa existencia se devuelve</strong>. El precio de venta, los subtotales y el total a precio de venta los imprimen todos; el costo y el total al costo, solo un administrador.</li>
         <li>Tres líneas de firma (quien entrega, quien recibe en la bodega y quien autoriza), con espacio arriba para firmar y sellar.</li>
       </ul>
       <div class="callout note">
@@ -943,7 +943,7 @@
           <tbody>
             <tr>
               <td><strong>Existencias de bodega</strong></td>
-              <td>Productos y existencias del inventario de una bodega. El costo unitario y el valor total solo aparecen para el administrador.</td>
+              <td>Productos y existencias del inventario de una bodega. El precio de venta y el valor a precio de venta los ven todos; el costo unitario y el valor total al costo, solo el administrador.</td>
               <td>Bodega (obligatorio)</td>
             </tr>
             <tr>
@@ -953,7 +953,7 @@
             </tr>
             <tr>
               <td><strong>Despachos de bodega</strong></td>
-              <td>Despachos a sucursales y traslados entre bodegas por período. El valor al costo solo aparece para el administrador.</td>
+              <td>Despachos a sucursales y traslados entre bodegas por período. El total a precio de venta lo ven todos; el valor al costo, solo el administrador.</td>
               <td>Rango de fechas; bodega y estado (opcionales)</td>
             </tr>
           </tbody>

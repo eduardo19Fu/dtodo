@@ -126,6 +126,7 @@ public class DevolucionBodegaServiceImpl implements IDevolucionBodegaService {
 				.build();
 
 		BigDecimal total = BigDecimal.ZERO;
+		BigDecimal totalVenta = BigDecimal.ZERO;
 		// Orden por id de producto: los bloqueos de fila se toman siempre en la misma secuencia entre transacciones
 		for (Map.Entry<Integer, Integer> linea : consolidarLineas(request).entrySet()) {
 			Producto producto = productoService.findById(linea.getKey());
@@ -139,16 +140,23 @@ public class DevolucionBodegaServiceImpl implements IDevolucionBodegaService {
 			BigDecimal precio = (producto.getPrecioCompra() == null ? BigDecimal.ZERO : producto.getPrecioCompra())
 					.setScale(2, RoundingMode.HALF_UP);
 			BigDecimal subTotal = precio.multiply(BigDecimal.valueOf(cantidad));
+			BigDecimal precioVenta = (producto.getPrecioVenta() == null ? BigDecimal.ZERO : producto.getPrecioVenta())
+					.setScale(2, RoundingMode.HALF_UP);
+			BigDecimal subTotalVenta = precioVenta.multiply(BigDecimal.valueOf(cantidad));
 			devolucion.getItems().add(DevolucionBodegaDetalle.builder()
 					.producto(producto)
 					.cantidad(cantidad)
 					.precioUnitario(precio)
 					.subTotal(subTotal)
+					.precioVenta(precioVenta)
+					.subTotalVenta(subTotalVenta)
 					.existenciaSucursal(existencia)
 					.build());
 			total = total.add(subTotal);
+			totalVenta = totalVenta.add(subTotalVenta);
 		}
 		devolucion.setTotal(total);
+		devolucion.setTotalVenta(totalVenta);
 
 		DevolucionBodega guardada;
 		try {

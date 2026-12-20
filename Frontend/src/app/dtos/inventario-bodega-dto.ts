@@ -6,5 +6,6 @@ export class InventarioBodegaDto {
   stock: number;
   stockMinimo: number;
   precioCompra: number;
+  precioVenta: number;
   fechaActualizacion: Date;
 }

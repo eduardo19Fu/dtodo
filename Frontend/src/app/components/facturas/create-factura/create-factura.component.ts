@@ -21,6 +21,7 @@ import { Proforma } from '../../../models/proforma';
 import { DetalleProforma } from '../../../models/detalle-proforma';
 
 import swal from 'sweetalert2';
+import { mostrarAlertaExistencias } from '../../../utils/alerta-existencias';
 
 type CampoDetalleEditable = 'cantidad' | 'descuento';
 
@@ -59,6 +60,8 @@ export class CreateFacturaComponent implements OnInit {
   usuario: UsuarioAuxiliar;
   factura: Factura;
   proforma: Proforma;
+  /** Cliente que registra la proforma de origen; sirve para avisar cuando la factura va a otro cliente. */
+  clienteDeProforma: Cliente = null;
   correlativo: Correlativo;
 
   efectivo: number;
@@ -82,6 +85,7 @@ export class CreateFacturaComponent implements OnInit {
     this.correlativo = new Correlativo();
     this.producto = new Producto();
     this.proforma = null;
+    this.clienteDeProforma = null;
   }
 
   ngOnInit(): void {
@@ -96,27 +100,42 @@ export class CreateFacturaComponent implements OnInit {
   }
 
   buscarCliente(): void {
-    const nit = (this.nitBusqueda || '').trim();
+    const valor = (this.nitBusqueda || '').trim();
 
-    if (nit) {
-      this.clienteService.getClienteByNit(nit).subscribe(
-        cliente => {
-          this.cliente = cliente;
-          (document.getElementById('codigo')).focus();
-        },
+    if (valor) {
+      this.clienteService.getClienteByNit(valor).subscribe(
+        cliente => this.seleccionarCliente(cliente),
         error => {
           if (error.status === 400) {
-            swal.fire(`Error: ${error.status}`, 'Petición Equivocada', 'error');
+            swal.fire(`Error: ${error.error.status}`, 'Petición Equivocada', 'error');
           }
           if (error.status === 404) {
-            this.nitIngresado = nit;
-            this.clienteCreateService.abrirModal();
+            this.buscarClientePorCodigo(valor);
           }
         }
       );
     } else {
       swal.fire('NIT Vacío', 'Ingrese un valor valido para realizar la búsqueda.', 'warning');
     }
+  }
+
+  /** Si el valor no es un NIT registrado se prueba como código de cliente; si tampoco existe, se ofrece registrarlo. */
+  private buscarClientePorCodigo(valor: string): void {
+    this.clienteService.getClienteByCodigo(valor).subscribe(
+      cliente => this.seleccionarCliente(cliente),
+      error => {
+        if (error.status === 404) {
+          this.nitIngresado = valor;
+          this.clienteCreateService.abrirModal();
+        }
+      }
+    );
+  }
+
+  private seleccionarCliente(cliente: Cliente): void {
+    this.cliente = cliente;
+    this.nitBusqueda = cliente.nit || cliente.codigoCliente || '';
+    (document.getElementById('codigo') as HTMLInputElement)?.focus();
   }
 
   cargarCliente(cliente: Cliente): void {
@@ -500,6 +519,12 @@ export class CreateFacturaComponent implements OnInit {
         window.open(url, '_blank').focus();
       }, error => {
         this.isSaving = false;
+        if (error.status === 422) {
+          // Regla de negocio (proforma ya facturada, NIT inválido...): no se registró nada y no hace falta
+          // recargar; el usuario puede cambiar de cliente y reintentar.
+          swal.fire('No se pudo facturar', error.error?.message ?? 'La venta no cumple una regla del sistema.', 'warning');
+          return;
+        }
         // El backend revierte la venta completa (factura, existencias y correlativo) cuando falla;
         // se recarga la pantalla para no seguir trabajando con correlativo y stock desactualizados.
         swal.fire(
@@ -530,6 +555,7 @@ export class CreateFacturaComponent implements OnInit {
         this.proforma = proforma;
         this.factura.idProformaOrigen = proforma.idProforma;
         this.cliente = proforma.cliente;
+        this.clienteDeProforma = proforma.cliente;
         this.nitBusqueda = this.cliente.nit || '';
         this.cargarStockActualDeProforma();
       }, error => {
@@ -630,45 +656,14 @@ export class CreateFacturaComponent implements OnInit {
       return;
     }
 
-    const listado = productos.map(item => {
-      const codigo = this.escaparHtml(item.producto.codProducto);
-      const solicitadas = this.cantidadSolicitada(item);
-      return `<article class="stock-alert-product">
-        <div class="stock-alert-product-code">
-          <span>Código de producto</span>
-          <strong>${codigo}</strong>
-        </div>
-        <div class="stock-alert-quantities">
-          <span><small>Solicitadas</small><strong>${solicitadas}</strong></span>
-          <i class="fas fa-long-arrow-alt-right" aria-hidden="true"></i>
-          <span><small>Disponibles</small><strong>${item.producto.stock}</strong></span>
-        </div>
-      </article>`;
-    }).join('');
-
-    swal.fire({
-      title: 'Revisa las existencias',
-      html: `<p class="stock-alert-intro">
-          Esta proforma solicita más unidades de las disponibles en tu sucursal.
-        </p>
-        <div class="stock-alert-products">${listado}</div>
-        <p class="stock-alert-note">
-          <i class="fas fa-info-circle" aria-hidden="true"></i>
-          Los renglones afectados están resaltados en rojo dentro del detalle.
-        </p>`,
-      icon: 'warning',
-      confirmButtonText: 'Revisar productos',
-      width: 560,
-      buttonsStyling: false,
-      customClass: {
-        popup: 'stock-alert-popup',
-        icon: 'stock-alert-icon',
-        title: 'stock-alert-title',
-        htmlContainer: 'stock-alert-content',
-        actions: 'stock-alert-actions',
-        confirmButton: 'stock-alert-confirm'
-      }
-    });
+    mostrarAlertaExistencias(productos.map(item => ({
+      codigo: item.producto.codProducto,
+      nombre: item.producto.nombre,
+      solicitadas: this.cantidadSolicitada(item),
+      disponibles: Number(item.producto.stock)
+    })),
+    'Esta proforma solicita más unidades de las disponibles en tu sucursal.',
+    'Los renglones afectados están resaltados en rojo dentro del detalle.');
   }
 
   private escaparHtml(valor: string): string {
@@ -693,6 +688,18 @@ export class CreateFacturaComponent implements OnInit {
     this.modalClienteVisible = true;
   }
 
+  /** Vuelve a abrir el directorio para elegir otro cliente (por ejemplo, si el de la proforma no tiene un NIT válido). */
+  cambiarCliente(): void {
+    this.nitIngresado = null;
+    this.abrirModalCliente();
+  }
+
+  /** Verdadero cuando se factura una proforma a un cliente distinto del que ella registra. */
+  get clienteDifiereDeLaProforma(): boolean {
+    return !!this.proforma && !!this.clienteDeProforma && !!this.cliente
+      && this.cliente.idCliente !== this.clienteDeProforma.idCliente;
+  }
+
   cerrarModalCliente(): void {
     this.modalClienteVisible = false;
   }
@@ -708,9 +715,12 @@ export class CreateFacturaComponent implements OnInit {
   }
 
   loadCliente(cliente: Cliente): void {
-    this.nitBusqueda = cliente.nit;
     this.cerrarModalCliente();
-    this.buscarCliente();
+    // El directorio entrega una fila del listado; se pide el cliente completo por su id. Buscar de nuevo por NIT
+    // fallaría con un cliente sin NIT, que es válido hasta que se factura.
+    this.clienteService.getCliente(cliente.idCliente).subscribe(
+      completo => this.seleccionarCliente(completo)
+    );
   }
 
 }

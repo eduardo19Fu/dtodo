@@ -52,7 +52,7 @@
         [disabled]="!cliente.idCliente || (proforma.itemsProforma.length <= 0) || !cantidadesValidas() || isSaving"
         (click)="createProforma()">
         <i class="fas" [ngClass]="isSaving ? 'fa-spinner fa-spin' : 'fa-save'" aria-hidden="true"></i>
-        {{ isSaving ? 'Guardando...' : 'Guardar proforma' }}
+        {{ isSaving ? 'Guardando...' : (proforma.esCotizacion ? 'Guardar cotización' : 'Guardar proforma') }}
       </button>
 
       <ng-template #elseBlock>
@@ -122,7 +122,7 @@
             </span>
           </div>
 
-          <div class="client-data-grid">
+          <div class="client-data-grid" [class.con-ruta]="esProformaMayorista">
             <div>
               <span>NIT</span>
               <strong>{{ cliente ? cliente.nit : '' }}</strong>
@@ -134,6 +134,52 @@
             <div class="address-data">
               <span>Dirección</span>
               <strong>{{ cliente ? cliente.direccion : '' }}</strong>
+            </div>
+            <div *ngIf="esProformaMayorista">
+              <span>Ruta</span>
+              <strong>{{ cliente.ruta?.nombre || '' }}</strong>
+            </div>
+          </div>
+
+          <div class="mayorista-extra" *ngIf="esProformaMayorista">
+            <div class="extra-field extra-fecha">
+              <app-date-range-picker apariencia="campo" modo="fecha" [(fecha)]="proforma.fechaEntregaEstimada"
+                etiquetaFecha="Fecha de entrega estimada" tema="proformas"></app-date-range-picker>
+              <small>Vigencia: {{ vigenciaDiasMayorista }} días desde la emisión.</small>
+            </div>
+            <div class="extra-field extra-modalidad">
+              <label class="extra-label" for="modalidad-entrega">Cómo recibe el cliente el pedido</label>
+              <select id="modalidad-entrega" name="modalidadEntrega" class="form-control" [(ngModel)]="proforma.modalidadEntrega">
+                <option *ngFor="let modalidad of modalidades" [ngValue]="modalidad.valor">{{ modalidad.texto }}</option>
+              </select>
+              <input *ngIf="proforma.modalidadEntrega === 'TRANSPORTE'" type="text" class="form-control mt-2" name="transporte"
+                maxlength="120" [(ngModel)]="proforma.transporte" placeholder="Transporte y guía (opcional)"
+                aria-label="Nombre del transporte">
+              <small *ngIf="proforma.modalidadEntrega === 'TIENDA'">El cliente lo recoge: no sale con un piloto ni va en la nota de envío.</small>
+              <small *ngIf="proforma.modalidadEntrega === 'TRANSPORTE'">Va con un transporte ajeno a la empresa: no sale con un piloto ni va en la nota de envío.</small>
+            </div>
+            <div class="extra-field extra-cotizacion" *ngIf="!proforma.idProforma || proforma.esCotizacion">
+              <label class="extra-label" for="es-cotizacion">Tipo de documento</label>
+              <label class="cotizacion-toggle" for="es-cotizacion" [class.is-on]="proforma.esCotizacion">
+                <span><strong>Es una cotización</strong><small>Solo precios: no genera pedido ni pasa por bodega.</small></span>
+                <input type="checkbox" role="switch" id="es-cotizacion" name="esCotizacion" [(ngModel)]="proforma.esCotizacion"
+                  [disabled]="!!proforma.idProforma">
+              </label>
+            </div>
+            <div class="extra-field extra-pago">
+              <label class="extra-label" for="condicion-pago">Condición de pago</label>
+              <select id="condicion-pago" name="condicionPago" class="form-control" [(ngModel)]="proforma.condicionPago">
+                <option value="CONTADO">Contado (se cobra antes de entregar)</option>
+                <option value="CREDITO" [disabled]="!clienteConCredito">Crédito ({{ cliente.diasCredito || 0 }} días desde la entrega)</option>
+              </select>
+              <small *ngIf="!clienteConCredito">El cliente no tiene límite ni días de crédito: el pedido es de contado.</small>
+            </div>
+            <div class="extra-field extra-observaciones">
+              <label class="extra-label" for="observaciones-generales">Observaciones del pedido</label>
+              <textarea id="observaciones-generales" name="observaciones" class="form-control" rows="2"
+                [maxlength]="maxObservacionGeneral" [(ngModel)]="proforma.observaciones"
+                placeholder="Solo se imprime en la copia de la tienda"></textarea>
+              <small class="extra-contador">{{ (proforma.observaciones || '').length }}/{{ maxObservacionGeneral }}</small>
             </div>
           </div>
         </div>
@@ -176,22 +222,73 @@
           </div>
 
           <div class="field-group quantity-field">
-            <div class="quantity-add-control">
+            <div class="quantity-add-control" [class.con-tipo]="esClienteMayorista && opciones">
               <div class="line-entry-field">
                 <label for="cantidad">Cantidad</label>
                 <div class="control-with-icon">
                   <i class="fas fa-sort-numeric-up" aria-hidden="true"></i>
                   <input type="number" name="cantidad" id="cantidad" class="form-control"
                     min="1" step="1" [(ngModel)]="cantidadProducto" autocomplete="off"
-                    (keyup.enter)="agregarLinea()" placeholder="0">
+                    (ngModelChange)="alCambiarCantidad()" (keyup.enter)="agregarLinea()" placeholder="0">
                 </div>
               </div>
-              <div class="line-entry-field">
-                <label for="descuento-producto">Descuento</label>
+              <div class="line-entry-field descuento-selector" *ngIf="esClienteMayorista && opciones">
+                <span class="descuento-selector-label" id="descuento-selector-label">Descuento</span>
+                <button type="button" class="descuento-trigger" [class.is-open]="selectorDescuentoAbierto"
+                  id="descuento-trigger" aria-haspopup="listbox" aria-labelledby="descuento-selector-label descuento-trigger"
+                  [attr.aria-expanded]="selectorDescuentoAbierto" (click)="alternarSelectorDescuento($event)">
+                  <i class="fas" [ngClass]="iconoTipo(tipoDescuento)" aria-hidden="true"></i>
+                  <span class="descuento-trigger-copy">
+                    <strong>{{ textoDescuentoElegido }}</strong>
+                    <small>{{ etiquetaTipo(tipoDescuento) }}{{ nivelSeleccionado !== null ? ' · nivel ' + nivelSeleccionado + ' %' : '' }}{{ precioUnitarioElegido ? ' · ' + precioUnitarioElegido : '' }}</small>
+                  </span>
+                  <i class="fas fa-chevron-down descuento-trigger-chevron" aria-hidden="true"></i>
+                </button>
+
+                <div class="descuento-popover" *ngIf="selectorDescuentoAbierto" role="listbox" aria-label="Tipo de descuento"
+                  (click)="$event.stopPropagation()">
+                  <header class="descuento-popover-head">
+                    <strong>Tipo de descuento</strong>
+                    <small>Elige cómo se calcula para este producto</small>
+                  </header>
+                  <div class="descuento-option" *ngFor="let opcion of opciones.opciones"
+                    [class.is-selected]="opcion.tipo === tipoDescuento" [class.is-unreached]="opcion.cantidadMinima && !opcion.alcanzaMinimo">
+                    <button type="button" class="descuento-option-main" role="option" [attr.aria-selected]="opcion.tipo === tipoDescuento"
+                      (click)="elegirOpcionDescuento(opcion)">
+                      <span class="descuento-option-icon"><i class="fas" [ngClass]="iconoTipo(opcion.tipo)" aria-hidden="true"></i></span>
+                      <span class="descuento-option-copy">
+                        <strong>{{ etiquetaTipo(opcion.tipo) }}
+                          <em class="descuento-badge" *ngIf="opciones.sugerida && opciones.sugerida.tipo === opcion.tipo">Sugerido</em>
+                        </strong>
+                        <small>{{ detalleOpcion(opcion) }}</small>
+                      </span>
+                      <span class="descuento-option-value" *ngIf="opcion.tipo !== 'MANUAL' && opcion.porcentaje !== null">
+                        {{ textoValorOpcion(opcion) }}
+                        <small class="descuento-option-precio" *ngIf="opcion.tipo !== 'PRECIO_MAYORISTA' && precioDeOpcion(opcion) !== null">{{ textoPrecioUnidad(precioDeOpcion(opcion)) }}</small>
+                      </span>
+                      <i class="fas fa-check descuento-option-check" aria-hidden="true"></i>
+                    </button>
+                    <div class="descuento-niveles" *ngIf="opcion.tipo === 'CATEGORIA' && opcion.tipo === tipoDescuento && nivelesDisponibles.length > 0">
+                      <button type="button" *ngFor="let nivel of nivelesDisponibles" class="descuento-chip"
+                        [class.is-active]="nivelSeleccionado === nivel" (click)="elegirNivelDescuento(nivel)">{{ nivel }} % · {{ textoPrecioUnidad(precioConPorcentaje(nivel)) }}</button>
+                    </div>
+                    <div class="descuento-manual" *ngIf="opcion.tipo === 'MANUAL' && opcion.tipo === tipoDescuento">
+                      <div class="control-with-icon">
+                        <i class="fas fa-percent" aria-hidden="true"></i>
+                        <input type="number" name="descuento-producto" id="descuento-producto" class="form-control"
+                          min="0" max="100" step="0.0001" [(ngModel)]="descuentoProducto" autocomplete="off"
+                          aria-label="Porcentaje de descuento manual" (keyup.enter)="cerrarSelectorDescuento()" placeholder="0">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="line-entry-field" *ngIf="!(esClienteMayorista && opciones)">
+                <label for="descuento-producto-simple">Descuento</label>
                 <div class="control-with-icon discount-entry-control">
                   <i class="fas fa-percent" aria-hidden="true"></i>
-                  <input type="number" name="descuento-producto" id="descuento-producto" class="form-control"
-                    min="0" max="100" step="0.01" [(ngModel)]="descuentoProducto" autocomplete="off"
+                  <input type="number" name="descuento-producto-simple" id="descuento-producto-simple" class="form-control"
+                    min="0" max="100" step="0.0001" [(ngModel)]="descuentoProducto" autocomplete="off"
                     (keyup.enter)="agregarLinea()" placeholder="0">
                 </div>
               </div>
@@ -201,6 +298,21 @@
                 <span>Agregar</span>
               </button>
             </div>
+            <p class="discount-hint discount-hint-warning" *ngIf="avisoMinimo">
+              <i class="fas fa-exclamation-triangle" aria-hidden="true"></i> {{ avisoMinimo }}
+            </p>
+            <p class="discount-hint discount-hint-warning" *ngIf="propuestaTramos as tramos">
+              <i class="fas fa-layer-group" aria-hidden="true"></i>
+              Los {{ tramos.resto }} que sobran de los fardos cerrados no llevan el descuento de fardo.
+              <button type="button" class="btn-link" (click)="agregarPorTramos()">
+                Dividir: {{ tramos.fardos }} a {{ tramos.porcentajeFardo }} % y {{ tramos.resto }} a {{ tramos.porcentajeResto }} % (por ciento)
+              </button>
+            </p>
+            <p class="discount-hint" *ngIf="opciones && opciones.precioMayorista">
+              <i class="fas fa-info-circle" aria-hidden="true"></i>
+              Precio de venta Q{{ opciones.precioVenta | number: '1.2-2' }} · precio mayorista
+              Q{{ opciones.precioMayorista | number: '1.2-2' }}
+            </p>
           </div>
         </div>
       </section>
@@ -216,6 +328,37 @@
             {{ proforma.itemsProforma.length }}
             {{ proforma.itemsProforma.length === 1 ? 'producto' : 'productos' }}
           </span>
+        </div>
+
+        <div class="autorizacion-aviso" *ngIf="proforma.esCotizacion" role="status">
+          <i class="fas fa-file-alt" aria-hidden="true"></i>
+          <span>Esto es una <strong>cotización</strong>: solo lleva precios. No es un pedido, no pasa por bodega ni se factura;
+            cuando el cliente confirme, se convierte en pedido desde la lista de proformas.</span>
+        </div>
+        <div class="autorizacion-aviso aviso-entregado" *ngIf="pedidoEntregado" role="alert">
+          <i class="fas fa-lock" aria-hidden="true"></i>
+          <span>Este pedido <strong>ya se entregó</strong>: la proforma no se puede modificar. Para corregir algo, usa una
+            devolución o una nota de crédito.</span>
+        </div>
+        <div class="autorizacion-aviso aviso-entregado" *ngIf="pedidoEmpacado" role="alert">
+          <i class="fas fa-lock" aria-hidden="true"></i>
+          <span>Este pedido <strong>ya está empacado</strong>: la proforma no se puede modificar. Si hay que corregirlo, pide a
+            bodega que lo regrese a una etapa anterior.</span>
+        </div>
+        <div class="autorizacion-aviso" *ngIf="pedidoEnPreparacion" role="status">
+          <i class="fas fa-dolly" aria-hidden="true"></i>
+          <span>Bodega ya empezó a preparar este pedido. Si guardas los cambios volverá a <strong>Confirmado</strong> y
+            habrá que imprimir de nuevo la hoja de picking.</span>
+        </div>
+        <div class="autorizacion-aviso" *ngIf="requiereAutorizacion" role="status">
+          <i class="fas fa-user-shield" aria-hidden="true"></i>
+          <span>Una línea tiene un descuento mayor a {{topeDescuento}} %: la proforma quedará <strong>pendiente de
+            autorización</strong> y no se podrá facturar hasta que un administrador la apruebe.</span>
+        </div>
+        <div class="autorizacion-aviso rechazada" *ngIf="!requiereAutorizacion && proforma.estadoAutorizacion === 'RECHAZADA'"
+          role="status">
+          <i class="fas fa-ban" aria-hidden="true"></i>
+          <span>Un administrador rechazó el descuento de esta proforma. Ajusta los descuentos para volver a facturarla.</span>
         </div>
 
         <div class="empty-detail" *ngIf="proforma.itemsProforma.length === 0">
@@ -239,12 +382,24 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let item of proforma.itemsProforma; let i = index">
+              <tr *ngFor="let item of proforma.itemsProforma; let i = index" [class.insufficient-stock-row]="sinExistencias(item)">
                 <td data-label="Código"><span class="listing-id-pill">#{{ item.producto.codProducto }}</span></td>
                 <td data-label="Producto">
                   <div class="table-product-name">
                     <span aria-hidden="true"><i class="fas fa-box"></i></span>
                     <strong>{{ item.producto.nombre }}</strong>
+                  </div>
+                  <div class="linea-nota" *ngIf="esProformaMayorista">
+                    <input *ngIf="notaAbierta(item)" type="text" class="form-control linea-nota-input"
+                      [id]="'nota-' + i" [name]="'observacion-' + i" [maxlength]="maxObservacionLinea"
+                      [(ngModel)]="item.observacion" placeholder="Ej.: 10 rojos, 6 azules"
+                      (keydown.enter)="$event.preventDefault(); cerrarNota(item)" (keydown.escape)="cerrarNota(item)" (blur)="cerrarNota(item)"
+                      [attr.aria-label]="'Nota de ' + item.producto.nombre">
+                    <button type="button" class="linea-nota-boton" *ngIf="!notaAbierta(item)" (click)="abrirNota(item, i)"
+                      [class.tiene-nota]="item.observacion" [attr.aria-label]="(item.observacion ? 'Editar nota de ' : 'Agregar nota a ') + item.producto.nombre">
+                      <i class="far fa-comment-dots" aria-hidden="true"></i>
+                      <span>{{ item.observacion ? item.observacion : 'Agregar nota' }}</span>
+                    </button>
                   </div>
                 </td>
                 <td data-label="Precio"><span class="price-value">{{ item.producto.precioVenta | currency: "Q" : "symbol" }}</span></td>
@@ -257,10 +412,14 @@
                       <i class="fas fa-pencil-alt" aria-hidden="true"></i>
                     </button>
                   </div>
+                  <small class="detail-stock-warning" *ngIf="sinExistencias(item)">
+                    Disponibles en sucursal: {{ item.producto.stock }}. Asegure existencias antes de despachar o facturar.
+                  </small>
                 </td>
                 <td data-label="Descuento">
                   <div class="detail-value-with-action">
                     <span class="detail-readonly-value">{{ item.descuento || 0 }} <small>%</small></span>
+                    <small class="tipo-descuento-linea" *ngIf="item.tipoDescuento && item.tipoDescuento !== 'MANUAL'">{{ etiquetaTipo(item.tipoDescuento) }}</small>
                     <button type="button" class="edit-detail-button"
                       (click)="abrirEdicionDetalle(i, 'descuento', $event.currentTarget)"
                       [attr.aria-label]="'Editar descuento de ' + item.producto.nombre" title="Editar descuento">
@@ -268,7 +427,7 @@
                     </button>
                   </div>
                 </td>
-                <td data-label="Nuevo precio"><span class="new-price">{{ item.calcularNuevoPrecioVenta() | currency: "Q" : "symbol" }}</span></td>
+                <td data-label="Nuevo precio"><span class="new-price">{{ item.calcularNuevoPrecioVenta() | currency: "Q" : "symbol" : "1.2-3" }}</span></td>
                 <td data-label="Total"><strong class="line-total">{{ item.subTotalDescuento | currency: "Q" : "symbol" }}</strong></td>
                 <td data-label="Acciones" class="detail-action-cell">
                   <button type="button" class="remove-line-button" (click)="eliminarItem(i)"
@@ -323,7 +482,7 @@
           <div class="detail-edit-input-wrap">
             <input id="nuevo-valor-detalle" name="nuevo-valor-detalle" type="number" class="form-control"
               [(ngModel)]="valorDetalleNuevo" [min]="campoDetalleEdicion === 'cantidad' ? 1 : 0"
-              [max]="campoDetalleEdicion === 'cantidad' ? stockDetalleEdicion : 100"
+              [max]="campoDetalleEdicion === 'cantidad' ? null : 100"
               [step]="campoDetalleEdicion === 'cantidad' ? 1 : 0.01" autocomplete="off"
               (wheel)="evitarCambioConRueda($event)" (keyup.enter)="confirmarEdicionDetalle()">
             <span *ngIf="campoDetalleEdicion === 'descuento'">%</span>

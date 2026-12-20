@@ -51,6 +51,21 @@ import { ExportarProductosComponent } from './components/productos/exportar-prod
 import { SucursalesComponent } from './components/sucursales/sucursales.component';
 import { CreateSucursalComponent } from './components/sucursales/create-sucursal/create-sucursal.component';
 import { DetailSucursalComponent } from './components/sucursales/detail-sucursal/detail-sucursal.component';
+import { RutasComponent } from './components/rutas/rutas.component';
+import { PedidosComponent } from './components/pedidos/pedidos.component';
+import { AutorizacionesComponent } from './components/autorizaciones/autorizaciones.component';
+import { ComisionesComponent } from './components/comisiones/comisiones.component';
+import { ComisionesTiendaComponent } from './components/comisiones-tienda/comisiones-tienda.component';
+import { EmpaquePedidoComponent } from './components/empaque-pedido/empaque-pedido.component';
+import { NoDespachadosComponent } from './components/no-despachados/no-despachados.component';
+import { BultosComponent } from './components/bultos/bultos.component';
+import { RecibosComponent } from './components/recibos/recibos.component';
+import { ChequesComponent } from './components/cheques/cheques.component';
+import { CobranzaComponent } from './components/cobranza/cobranza.component';
+import { DevolucionesClienteComponent } from './components/devoluciones-cliente/devoluciones-cliente.component';
+import { IndicadoresComponent } from './components/indicadores/indicadores.component';
+import { DescuentosComponent } from './components/descuentos/descuentos.component';
+import { CreateRutaComponent } from './components/rutas/create-ruta/create-ruta.component';
 import { ProveedoresComponent } from './components/proveedores/proveedores.component';
 import { CreateProveedorComponent } from './components/proveedores/create-proveedor/create-proveedor.component';
 import { DetailProveedorComponent } from './components/proveedores/detail-proveedor/detail-proveedor.component';
@@ -72,9 +87,12 @@ import { ModalBuscarProductoBodegaComponent } from './components/despachos-bodeg
 import { DevolucionesBodegaComponent } from './components/devoluciones-bodega/devoluciones-bodega.component';
 import { CreateDevolucionBodegaComponent } from './components/devoluciones-bodega/create-devolucion-bodega/create-devolucion-bodega.component';
 import { DetailDevolucionBodegaComponent } from './components/devoluciones-bodega/detail-devolucion-bodega/detail-devolucion-bodega.component';
+import { DetailClienteComponent } from './components/clientes/detail-cliente/detail-cliente.component';
 import { ModalBuscarProductoSucursalComponent } from './components/devoluciones-bodega/modal-buscar-producto-sucursal/modal-buscar-producto-sucursal.component';
 import { TooltipDirective } from './directives/tooltip.directive';
+import { SinRuedaDirective } from './directives/sin-rueda.directive';
 import { DateRangePickerComponent } from './components/shared/date-range-picker/date-range-picker.component';
+import { SucursalSubtituloComponent } from './components/shared/sucursal-subtitulo/sucursal-subtitulo.component';
 import { ReportesComponent } from './components/reportes/reportes.component';
 import { ReporteSelectorComponent } from './components/reportes/reporte-selector/reporte-selector.component';
 
@@ -124,6 +142,21 @@ import { ReporteSelectorComponent } from './components/reportes/reporte-selector
     SucursalesComponent,
     CreateSucursalComponent,
     DetailSucursalComponent,
+    RutasComponent,
+    PedidosComponent,
+    AutorizacionesComponent,
+    ComisionesComponent,
+    ComisionesTiendaComponent,
+    EmpaquePedidoComponent,
+    NoDespachadosComponent,
+    BultosComponent,
+    RecibosComponent,
+    ChequesComponent,
+    CobranzaComponent,
+    DevolucionesClienteComponent,
+    IndicadoresComponent,
+    DescuentosComponent,
+    CreateRutaComponent,
     ProveedoresComponent,
     CreateProveedorComponent,
     DetailProveedorComponent,
@@ -145,9 +178,12 @@ import { ReporteSelectorComponent } from './components/reportes/reporte-selector
     DevolucionesBodegaComponent,
     CreateDevolucionBodegaComponent,
     DetailDevolucionBodegaComponent,
+    DetailClienteComponent,
     ModalBuscarProductoSucursalComponent,
     TooltipDirective,
+    SinRuedaDirective,
     DateRangePickerComponent,
+    SucursalSubtituloComponent,
     ReportesComponent,
     ReporteSelectorComponent
   ],

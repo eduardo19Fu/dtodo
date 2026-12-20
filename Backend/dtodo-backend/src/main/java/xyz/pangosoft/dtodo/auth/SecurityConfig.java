@@ -37,13 +37,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/productos", "/api/productos/page/**",
                                 "/api/uploads/img/**", "/images/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/clientes", "/api/clientes/{id}",
-                                "/api/clientes/page/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/marcas", "/api/marcas/page/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/tipos-producto",
                                 "/api/tipos-producto/page/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/roles", "/api/roles/page/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/facturas/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/correlativos",
                                 "/api/correlativos/page/**").permitAll()
                         .requestMatchers("/error").permitAll()

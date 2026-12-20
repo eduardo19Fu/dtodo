@@ -1,0 +1,72 @@
+/* Registro de recibos: misma estructura de creación que Productos y Rutas. */
+:host .receipt-form-page {
+  --blue-950: var(--app-blue-950);
+  --blue-900: var(--app-blue-900);
+  --blue-800: var(--app-blue-800);
+  --blue-700: var(--app-blue-700);
+  --blue-600: var(--app-blue-600);
+  --blue-500: var(--app-blue-500);
+  --blue-100: var(--app-blue-100);
+  --blue-50: var(--app-blue-50);
+  --border: var(--app-border);
+  margin: 0 auto;
+  max-width: 1120px;
+}
+:host .receipt-form-page .heading-icon { background: var(--app-blue-100); border-color: var(--app-border); color: var(--app-blue-900); }
+:host .receipt-form-page .product-card { border-color: #dce4ec; }
+:host .receipt-fields-grid { align-items: start; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:host .receipt-span-all { grid-column: 1 / -1; }
+:host .receipt-form-page .field-group { min-width: 0; }
+:host .receipt-form-page .field-group > label { font-weight: 600; line-height: 1.5; margin-bottom: 6px; }
+:host .receipt-form-page .field-group .form-control { background-color: #fff; box-sizing: border-box; height: 50px; padding: 10px 12px 10px 40px; width: 100%; }
+:host .receipt-form-page .field-group select.form-control { padding-right: 42px; }
+:host .receipt-form-page .control-with-icon > i { color: var(--app-blue-500); top: 16px; }
+:host .receipt-form-page .field-group small { color: #607087; font-size: 12px; line-height: 1.6; margin-top: 8px; }
+:host .receipt-seller-search-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 24px; }
+:host .receipt-client-section .section-number { background: var(--app-blue-50); border-color: var(--app-blue-100); color: var(--app-blue-700); }
+:host .receipt-client-section .control-with-icon > i { color: #648ba0; }
+:host .receipt-client-section .form-control:disabled { background-color: #f2f6fb; color: #40506b; opacity: 1; }
+:host .receipt-client-picker { align-items: center; display: grid; gap: 9px; grid-template-columns: minmax(0, 1fr) 50px; }
+:host .receipt-client-picker.has-client { grid-template-columns: minmax(0, 1fr) 50px 50px; }
+:host .receipt-client-value { flex: 1 1 280px; min-width: 0; }
+:host .receipt-form-page .receipt-client-value input { cursor: pointer; padding-right: 12px; }
+:host .receipt-client-picker.is-elegido .form-control { border-color: var(--app-hover-border); color: var(--app-accent-dark); font-weight: 600; }
+:host .receipt-search-client,
+:host .receipt-cancel-action,
+:host .receipt-remove-client { align-items: center; background: #fff; border: 1px solid #cbd6e2; border-radius: 7px; color: var(--app-accent-dark); cursor: pointer; display: inline-flex; font-size: 14px; font-weight: 600; gap: 8px; justify-content: center; min-height: 50px; padding: 10px 16px; }
+:host .receipt-search-client:hover,
+:host .receipt-cancel-action:hover,
+:host .receipt-remove-client:hover { background: var(--app-blue-50); border-color: var(--app-hover-border); }
+:host .receipt-remove-client { color: #607087; min-width: 50px; padding: 10px; }
+:host .receipt-client-picker .receipt-search-client { background: linear-gradient(135deg, var(--app-blue-700), var(--app-blue-500)); border: 0; border-radius: 9px; box-shadow: 0 2px 8px rgba(var(--app-accent-rgb), 0.2); color: #fff; height: 50px; min-width: 50px; padding: 0; width: 50px; }
+:host .receipt-client-picker .receipt-search-client:hover { background: var(--app-blue-800); }
+:host .receipt-search-client:disabled,
+:host .receipt-cancel-action:disabled,
+:host .receipt-remove-client:disabled { cursor: not-allowed; opacity: 0.55; }
+:host .receipt-client-field { margin-bottom: 0; }
+:host .receipt-balance { margin-bottom: 24px; }
+:host .receipt-form-page .listing-stat > strong { font-size: 21px; }
+:host .receipt-date-field { align-self: start; padding: 0; }
+:host .receipt-form-actions { flex-wrap: wrap; gap: 16px; }
+:host .receipt-form-actions > p { color: #607087; font-size: 13px; }
+:host .receipt-action-buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-left: auto; }
+:host .receipt-action-buttons > .primary-action { width: auto; }
+:host .receipt-form-page .primary-action { background: linear-gradient(135deg, var(--app-blue-700), var(--app-blue-600)); min-height: 50px; }
+:host .receipt-form-page .primary-action:hover { background: var(--app-blue-900); }
+
+@media (max-width: 767.98px) {
+  :host .receipt-form-page .form-content { padding: 0 20px; }
+  :host .receipt-fields-grid { grid-template-columns: minmax(0, 1fr); }
+  :host .receipt-seller-search-grid { grid-template-columns: minmax(0, 1fr); }
+  :host .receipt-span-all { grid-column: auto; }
+  :host .receipt-form-page .card-hero { flex-wrap: wrap; padding: 20px; }
+  :host .receipt-form-page .card-hero .status-pill { margin-left: 0; }
+  :host .receipt-form-page .form-actions { padding: 20px; }
+}
+
+@media (max-width: 575.98px) {
+  :host .receipt-client-value { flex-basis: 100%; }
+  :host .receipt-search-client { flex: 1 1 auto; }
+  :host .receipt-action-buttons { width: 100%; }
+  :host .receipt-action-buttons > button { flex: 1 1 auto; }
+}

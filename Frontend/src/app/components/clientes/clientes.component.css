@@ -1,16 +1,16 @@
 :host {
-  --client-accent: #3b8c68;
-  --client-dark: #2d7153;
-  --client-tint: #e8f4ed;
+  --client-accent: var(--app-accent);
+  --client-dark: var(--app-accent-dark);
+  --client-tint: var(--app-tint);
 }
 
 .info-paginacion { color: #6c757d; font-size: 0.9rem; }
 
 :host ::ng-deep .table-bordered { border-top: 2px solid #dee2e6; }
 
-.clientes-table { min-width: 1180px; table-layout: fixed; width: 100%; }
-.listing-empty-state { min-width: 1180px; }
-.table-controls-row { margin-left: 0; margin-right: 0; min-width: 1180px; width: 100%; }
+.clientes-table { min-width: 1330px; table-layout: fixed; width: 100%; }
+.listing-empty-state { min-width: 1330px; }
+.table-controls-row { margin-left: 0; margin-right: 0; min-width: 1330px; width: 100%; }
 .table-controls-row > [class*='col-']:first-child { padding-left: 0; }
 .table-controls-row > [class*='col-']:last-child { padding-right: 0; }
 .table-controls-row > [class*='col-']:last-child > div { width: 100%; }
@@ -36,6 +36,7 @@
 
 .clientes-table .col-id { text-align: center; width: 70px; }
 .clientes-table .col-nombre { width: 245px; }
+.clientes-table .col-tipo { text-align: center; width: 150px; }
 .clientes-table .col-nit { width: 145px; }
 .clientes-table .col-telefono { width: 145px; }
 .clientes-table .col-direccion { width: 270px; }
@@ -94,20 +95,20 @@
 .btn.listing-primary-action {
   background: linear-gradient(135deg, var(--client-accent), var(--client-dark));
   border-color: var(--client-accent);
-  box-shadow: 0 6px 15px rgba(45, 113, 83, 0.23);
+  box-shadow: 0 6px 15px rgba(var(--app-accent-rgb), 0.23);
 }
 
 .btn.listing-primary-action:hover,
 .btn.listing-primary-action:focus {
-  background: linear-gradient(135deg, #469b76, var(--client-dark));
+  background: linear-gradient(135deg, var(--app-blue-500), var(--client-dark));
   border-color: var(--client-accent);
-  box-shadow: 0 9px 19px rgba(45, 113, 83, 0.33);
+  box-shadow: 0 9px 19px rgba(var(--app-accent-rgb), 0.33);
 }
 
 .listing-search-control .form-control:focus,
 select.page-size-select:focus {
   border-color: var(--client-accent);
-  box-shadow: 0 0 0 3px rgba(59, 140, 104, 0.15);
+  box-shadow: 0 0 0 3px rgba(var(--app-accent-rgb), 0.15);
 }
 
 .listing-id-pill,
@@ -116,31 +117,140 @@ select.page-size-select:focus {
   color: var(--client-dark);
 }
 
-.btn.listing-action-edit {
-  color: var(--client-dark);
-}
 
-.btn.listing-action-edit:not(:disabled):hover,
-.btn.listing-action-edit:not(:disabled):focus {
-  background: var(--client-dark);
-  border-color: var(--client-dark);
-  color: #fff;
-}
 
 .listing-pagination .page-item:not(.active):not(.disabled) .page-link:hover,
 .listing-pagination .page-item:not(.active):not(.disabled) .page-link:focus {
   background: var(--client-tint);
-  border-color: #a5cbb7;
-  box-shadow: 0 4px 10px rgba(45, 113, 83, 0.13);
+  border-color: var(--app-hover-border);
+  box-shadow: 0 4px 10px rgba(var(--app-accent-rgb), 0.13);
   color: var(--client-dark);
 }
 
 .listing-pagination .page-item.active .page-link {
   background: linear-gradient(135deg, var(--client-accent), var(--client-dark));
   border-color: var(--client-accent);
-  box-shadow: 0 6px 13px rgba(45, 113, 83, 0.27);
+  box-shadow: 0 6px 13px rgba(var(--app-accent-rgb), 0.27);
 }
 
 @media (max-width: 767.98px) {
   .table-controls-row > div { margin-bottom: 0.75rem; text-align: left !important; }
 }
+
+.cliente-codigo { color: #6c757d; display: block; font-size: 0.78rem; margin-top: 0.2rem; }
+.filtros-clientes { margin-bottom: 0; margin-left: 0; margin-right: 0; }
+.filtros-clientes > [class*='col-']:first-child { padding-left: 0; }
+
+/* Selectores de filtro: sin la flecha del navegador, con la flecha propia del sistema. */
+.filtros-clientes select.form-control {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23607087' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position: right 14px center;
+  background-repeat: no-repeat;
+  background-size: 16px 16px;
+  cursor: pointer;
+  padding-right: 42px;
+}
+/* Bootstrap fija la altura de los select con :not([size]); se iguala a la del interruptor vecino. */
+.filtros-clientes select.form-control:not([size]):not([multiple]) { height: 40px; }
+.filtros-clientes select.form-control:hover { border-color: var(--app-hover-border); }
+.filtros-clientes select.form-control:focus { border-color: var(--app-blue-700); box-shadow: 0 0 0 3px rgba(var(--app-accent-rgb), 0.14); }
+
+@media (forced-colors: active) {
+  .filtros-clientes select.form-control { appearance: auto; background-image: none; }
+}
+
+/* Interruptor con la misma altura y borde que los selectores vecinos. */
+.filtro-nit {
+  --tile-accent: var(--app-accent);
+  --tile-accent-rgb: var(--app-accent-rgb);
+  align-items: center;
+  background: #fff;
+  border: 1px solid #cbd6e4;
+  border-radius: 8px;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  font-size: 0.85rem;
+  gap: 0.6rem;
+  height: 40px;
+  padding: 0 0.6rem;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+  width: 100%;
+}
+.filtro-nit:hover { border-color: var(--app-hover-border); }
+.filtro-nit:focus-within { border-color: var(--app-blue-700); box-shadow: 0 0 0 3px rgba(var(--app-accent-rgb), 0.14); }
+.filtro-nit.is-on { background: var(--app-blue-50); border-color: var(--app-hover-border); }
+.filtro-nit-texto { flex: 1 1 auto; font-weight: 500; min-width: 0; white-space: nowrap; }
+.filtro-nit .listing-status-pill { padding: 0.1rem 0.5rem; }
+.filtro-nit .listing-switch { flex: 0 0 40px; margin: 0; }
+/* El aro de foco lo da la ficha completa; el del interruptor se duplicaba. */
+.filtro-nit .listing-switch:focus-visible { outline: 0; }
+
+/* Quitar filtros: acción secundaria con el estilo de los listados verdes y la cuenta de filtros puestos. */
+.filtros-limpiar {
+  align-items: center;
+  background: #fff;
+  border: 1px solid #cbd6e4;
+  border-radius: 8px;
+  color: #3e526b;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 14px;
+  font-weight: 600;
+  gap: 0.55rem;
+  height: 40px;
+  line-height: 1;
+  padding: 0 0.8rem 0 0.9rem;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  white-space: nowrap;
+}
+.filtros-limpiar > .fas { color: var(--app-blue-700); font-size: 13px; }
+.filtros-limpiar:hover { background: var(--app-blue-50); border-color: var(--app-hover-border); color: var(--app-blue-900); }
+.filtros-limpiar:active { background: var(--app-blue-100); }
+.filtros-limpiar:focus-visible { border-color: var(--app-blue-700); box-shadow: 0 0 0 3px rgba(var(--app-accent-rgb), 0.18); outline: 0; }
+.filtros-limpiar-cuenta {
+  align-items: center;
+  background: var(--app-blue-100);
+  border-radius: 999px;
+  color: var(--app-blue-900);
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 700;
+  height: 20px;
+  justify-content: center;
+  min-width: 20px;
+  padding: 0 6px;
+}
+.filtros-limpiar:hover .filtros-limpiar-cuenta { background: var(--app-blue-700); color: #fff; }
+
+@media (forced-colors: active) {
+  .filtro-nit .listing-switch { appearance: auto; }
+  .filtro-nit .listing-switch::after { display: none; }
+}
+
+/* Tabla con el estilo de gestión (encabezado gris claro, sin rejilla, filas separadas por una línea fina y resaltado al pasar el cursor): el mismo de Pedidos,
+   Recibos y Cobranza. Va al final para ganarle a los estilos anteriores. */
+.clientes-table th {
+  background: #f1f5f8;
+  border: 0;
+  border-bottom: 1px solid #d4dfe9;
+  color: #3a4d64;
+  font-weight: 600;
+}
+
+.clientes-table td {
+  border: 0;
+  border-bottom: 1px solid #e7edf2;
+  color: #344459;
+}
+
+.clientes-table tbody tr:nth-of-type(odd) { background: transparent; }
+.clientes-table tbody tr:hover { background: #f6f9fb; }
+.clientes-table tbody tr:last-child td { border-bottom: 0; }
+
+.sort-header i { color: #9aa8ba; }
+.sort-header .fa-sort-up,
+.sort-header .fa-sort-down { color: var(--app-blue-700); }
+.sort-header:focus { outline: 2px solid rgba(var(--app-accent-rgb), 0.45); outline-offset: 2px; }

@@ -19,6 +19,7 @@ export class DevolucionBodega {
     fechaResolucion: Date;
     estado: EstadoDevolucionBodega;
     total: number;
+    totalVenta: number;
     entregadoPor: string;
     motivo: string;
     observaciones: string;

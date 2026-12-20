@@ -23,7 +23,7 @@ public interface IDespachoBodegaRepository extends JpaRepository<DespachoBodega,
 	Optional<DespachoBodega> findParaResolver(@Param("idDespacho") Long idDespacho);
 
 	@Query(value = "SELECT new xyz.pangosoft.dtodo.dto.DespachoBodegaDto(" +
-			"d.idDespacho, d.fechaRegistro, d.fechaResolucion, d.estado, d.total, d.recibidoPor, d.observaciones, " +
+			"d.idDespacho, d.fechaRegistro, d.fechaResolucion, d.estado, d.total, d.totalVenta, d.recibidoPor, d.observaciones, " +
 			"b.idBodega, b.nombre, s.idSucursal, s.nombre, bd.idBodega, bd.nombre, " +
 			"concat(coalesce(ud.primerNombre, ''), ' ', coalesce(ud.apellido, '')), " +
 			"concat(coalesce(ur.primerNombre, ''), ' ', coalesce(ur.apellido, '')), " +

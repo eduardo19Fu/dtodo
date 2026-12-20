@@ -1,0 +1,80 @@
+:host {
+  --desc-accent: var(--app-accent);
+  --desc-dark: var(--app-accent-dark);
+  --desc-tint: var(--app-tint);
+}
+
+.descuentos-subtitle { color: #6c757d; margin: 0.25rem 0 0; max-width: 760px; }
+
+.categoria-card {
+  background: var(--desc-tint);
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+  height: 100%;
+  padding: 1rem 1.1rem;
+}
+
+.categoria-card h5 { color: var(--desc-dark); font-weight: 700; margin: 0; }
+.categoria-descripcion { color: var(--app-blue-900); font-size: 0.85rem; margin: 0.2rem 0 0.8rem; min-height: 2.4em; }
+
+.niveles { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.8rem; min-height: 2rem; }
+
+.nivel-chip {
+  align-items: center;
+  background: #fff;
+  border: 1px solid var(--app-border);
+  border-radius: 999px;
+  color: var(--desc-dark);
+  display: inline-flex;
+  font-weight: 600;
+  gap: 0.35rem;
+  padding: 0.15rem 0.35rem 0.15rem 0.7rem;
+}
+
+.nivel-chip button {
+  background: transparent;
+  border: 0;
+  color: var(--app-blue-500);
+  cursor: pointer;
+  padding: 0 0.3rem;
+}
+
+.nivel-chip button:hover { color: #b02a1c; }
+
+.nivel-nuevo { display: flex; gap: 0.5rem; }
+.nivel-nuevo input { max-width: 140px; }
+
+.btn-descuentos {
+  background: linear-gradient(135deg, var(--desc-accent), var(--desc-dark));
+  border: 0;
+  color: #fff;
+}
+
+.btn-descuentos:hover:not(:disabled) { color: #fff; filter: brightness(1.08); }
+
+/* Aviso que lleva a Productos, donde ahora se consultan el precio mayorista y los descuentos por producto. */
+.descuentos-aviso-cuerpo { align-items: center; display: flex; flex-wrap: wrap; gap: 14px 18px; }
+.descuentos-aviso-icono {
+  align-items: center;
+  background: var(--desc-tint);
+  border-radius: 12px;
+  color: var(--desc-accent);
+  display: flex;
+  flex: 0 0 50px;
+  font-size: 1.15rem;
+  height: 50px;
+  justify-content: center;
+}
+.descuentos-aviso-texto { display: flex; flex: 1 1 280px; flex-direction: column; gap: 2px; min-width: 0; }
+.descuentos-aviso-texto strong { color: #24344d; }
+.descuentos-aviso-texto span { color: #607087; font-size: 0.88rem; }
+.descuentos-aviso-enlace {
+  background: #fff;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  color: var(--desc-dark);
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 0.55rem 1rem;
+}
+.descuentos-aviso-enlace:hover, .descuentos-aviso-enlace:focus { background: var(--desc-accent); border-color: var(--desc-accent); color: #fff; text-decoration: none; }

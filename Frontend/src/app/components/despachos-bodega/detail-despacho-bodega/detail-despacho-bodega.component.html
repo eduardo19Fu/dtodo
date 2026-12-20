@@ -26,6 +26,13 @@
           </div>
 
           <div class="summary-grid">
+            <article class="summary-card total-card">
+              <span class="card-icon"><i class="fas fa-tags" aria-hidden="true"></i></span>
+              <div>
+                <span class="summary-label">Total a precio de venta</span>
+                <strong>{{despacho.totalVenta | currency: "Q" : "symbol"}}</strong>
+              </div>
+            </article>
             <article class="summary-card total-card" *ngIf="verCostos">
               <span class="card-icon"><i class="fas fa-coins" aria-hidden="true"></i></span>
               <div>
@@ -130,7 +137,9 @@
                   <th class="quantity-column">Existencia en bodega</th>
                   <th class="quantity-column">Cantidad</th>
                   <th class="money-column" *ngIf="verCostos">Costo unitario</th>
-                  <th class="money-column" *ngIf="verCostos">Subtotal</th>
+                  <th class="money-column">Precio de venta</th>
+                  <th class="money-column" *ngIf="verCostos">Subtotal costo</th>
+                  <th class="money-column">Subtotal venta</th>
                 </tr>
               </thead>
               <tbody>
@@ -140,7 +149,9 @@
                   <td class="quantity-cell" data-label="Existencia en bodega">{{item.existenciaBodega | number}}</td>
                   <td class="quantity-cell" data-label="Cantidad"><strong>{{item.cantidad | number}}</strong></td>
                   <td class="money-cell" data-label="Costo unitario" *ngIf="verCostos">{{item.precioUnitario | currency: "Q" : "symbol"}}</td>
-                  <td class="money-cell final-amount" data-label="Subtotal" *ngIf="verCostos">{{item.subTotal | currency: "Q" : "symbol"}}</td>
+                  <td class="money-cell" data-label="Precio de venta">{{item.precioVenta | currency: "Q" : "symbol"}}</td>
+                  <td class="money-cell" data-label="Subtotal costo" *ngIf="verCostos">{{item.subTotal | currency: "Q" : "symbol"}}</td>
+                  <td class="money-cell final-amount" data-label="Subtotal venta">{{item.subTotalVenta | currency: "Q" : "symbol"}}</td>
                 </tr>
               </tbody>
             </table>

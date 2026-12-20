@@ -31,6 +31,8 @@ import xyz.pangosoft.dtodo.dto.DocumentoOrigenNotaDto;
 import xyz.pangosoft.dtodo.dto.DocumentoRecienteNotaDto;
 import xyz.pangosoft.dtodo.error.exceptions.NotFoundException;
 import xyz.pangosoft.dtodo.error.exceptions.ReglaNegocioException;
+import xyz.pangosoft.dtodo.util.PrecioConDescuento;
+import xyz.pangosoft.dtodo.util.NitValidator;
 import xyz.pangosoft.dtodo.error.exceptions.ReportGenerationException;
 import xyz.pangosoft.dtodo.model.Certificador;
 import xyz.pangosoft.dtodo.model.Cliente;
@@ -49,6 +51,7 @@ import xyz.pangosoft.dtodo.service.ICertificadorService;
 import xyz.pangosoft.dtodo.service.ICorrelativoService;
 import xyz.pangosoft.dtodo.service.IEmisorService;
 import xyz.pangosoft.dtodo.service.IEstadoService;
+import xyz.pangosoft.dtodo.service.IInventarioFacturaPedidoService;
 import xyz.pangosoft.dtodo.service.IMovimientoProductoService;
 import xyz.pangosoft.dtodo.service.ITipoFacturaService;
 import xyz.pangosoft.dtodo.service.IUsuarioService;
@@ -113,6 +116,7 @@ public class FacturaServiceImpl implements IFacturaService {
 	private final IMovimientoProductoService movimientoProductoService;
 	private final IUsuarioService usuarioService;
 	private final IFelService felService;
+	private final IInventarioFacturaPedidoService inventarioPedidoService;
 	protected final DataSource localDataSource;
 
 	@Override
@@ -413,11 +417,20 @@ public class FacturaServiceImpl implements IFacturaService {
 			DocumentoFel documentoFel = new DocumentoFel();
 
 			if(factura.getIdFactura() == null) {
-				validarProformaSinFacturaVigente(factura.getIdProformaOrigen());
+				validarProformaSinFactura(factura.getIdProformaOrigen());
+				validarNitDelCliente(factura.getCliente());
 				log.info("********** Registrando nueva venta **********");
 				List<String> lineasSolicitadas = resumirLineasSolicitadas(factura.getItemsFactura());
 				log.info("Detalle recibido para factura {}-{}: {}", factura.getSerie(), factura.getNoFactura(), lineasSolicitadas);
-				movimientoProductoService.validarStockDisponible(factura.getItemsFactura(), sucursal);
+				// El control de existencias no cambia, salvo en la factura de un pedido mayorista: solo se exige lo que
+				// el pedido todavía no había descontado (la entrega ya lo sacó del inventario).
+				factura.getItemsFactura().forEach(item -> item.setCantidadDescontada(null));
+				Map<Integer, Integer> descuentoDelPedido = inventarioPedidoService.planearVenta(factura);
+				if (descuentoDelPedido == null) {
+					movimientoProductoService.validarStockDisponible(factura.getItemsFactura(), sucursal);
+				} else {
+					inventarioPedidoService.validarExistencias(descuentoDelPedido, sucursal, factura);
+				}
 
 				log.info("-----------> Iniciando Proceso de Certificación FEL");
 				documentoFel.setDatos_emisor(configurarDatosEmisor(emisor, sucursal));
@@ -440,7 +453,8 @@ public class FacturaServiceImpl implements IFacturaService {
 				// posterior falla, la excepción revierte la transacción completa y la BD queda como si la venta
 				// no hubiera ocurrido.
 				log.info("---------> Inserción de Factura en Base de Datos de Sistema");
-				newFactura = registrarFactura(factura, estado, totalImpuestos, tipoFactura, correlativo, estadoCorrFinalizado);
+				newFactura = registrarFactura(factura, estado, totalImpuestos, tipoFactura, correlativo, estadoCorrFinalizado,
+						descuentoDelPedido);
 				verificarLineasGuardadas(newFactura.getIdFactura(), lineasSolicitadas);
 
 				RespuestaFirma respuestaFirmaEmisor = procesoFirma(documentoFel, certificador);
@@ -479,21 +493,54 @@ public class FacturaServiceImpl implements IFacturaService {
 	}
 
 	/**
-	 * Rechaza la venta si la proforma de origen ya tiene una factura vigente. Una factura anulada no cuenta: la
-	 * proforma se puede volver a facturar (por ejemplo, con el NIT correcto). Se bloquea la proforma antes de leer
-	 * las vigentes para que dos facturas simultáneas de la misma proforma no pasen la validación a la vez.
+	 * Rechaza la venta si la proforma de origen ya tiene una factura. Hoy una proforma admite una sola
+	 * factura (índice único {@code uq_facturas_proforma_origen}), de modo que se avisa con un mensaje claro
+	 * en lugar de dejar que la base de datos falle al grabar.
 	 */
-	private void validarProformaSinFacturaVigente(Long idProformaOrigen) {
+	private void validarProformaSinFactura(Long idProformaOrigen) {
 		if (idProformaOrigen == null) {
 			return;
 		}
 
-		repoFactura.bloquearProforma(idProformaOrigen);
+		// Una factura anulada no cuenta: la proforma se puede volver a facturar (por ejemplo, con el NIT correcto).
+		// Se bloquea la proforma y se leen las vigentes con lectura bloqueante para que dos facturas simultáneas
+		// de la misma proforma no pasen la validación a la vez.
+		repoFactura.bloquearProforma(idProformaOrigen).filter(proforma -> proforma.isEsCotizacion()).ifPresent(proforma -> {
+			throw new ReglaNegocioException("La proforma " + proforma.getNoProforma()
+					+ " es una cotización: conviértala en pedido antes de facturarla.");
+		});
 		repoFactura.bloquearVigentesDeProforma(idProformaOrigen).stream().findFirst().ifPresent(existente -> {
 			String referencia = (existente.getSerie() == null ? "" : existente.getSerie() + "-") + existente.getNoFactura();
+			String emitidaPor = existente.getUsuario() == null ? "" : (
+					(existente.getUsuario().getPrimerNombre() == null ? "" : existente.getUsuario().getPrimerNombre().trim()) + " "
+							+ (existente.getUsuario().getApellido() == null ? "" : existente.getUsuario().getApellido().trim())).trim();
+
 			throw new ReglaNegocioException("Esta proforma ya fue facturada con la factura " + referencia
+					+ (emitidaPor.isEmpty() ? "" : " (emitida por " + emitidaPor + ")")
 					+ ". Para facturarla de nuevo anule primero esa factura.");
 		});
+	}
+
+	/**
+	 * Valida el NIT del cliente antes de iniciar la certificación. Un valor que no es NIT (por ejemplo un
+	 * teléfono guardado en ese campo) lo rechaza la certificadora y revierte toda la venta.
+	 */
+	private void validarNitDelCliente(Cliente cliente) {
+		if (cliente == null) {
+			throw new ReglaNegocioException("Seleccione un cliente antes de facturar.");
+		}
+
+		String nit = cliente.getNit();
+		String nombre = cliente.getNombre() == null ? "" : cliente.getNombre().trim();
+		if (nit == null || nit.trim().isEmpty()) {
+			throw new ReglaNegocioException("El cliente " + nombre + " no tiene NIT. Cambie el cliente de la factura "
+					+ "o pida a un administrador registrar su NIT. Para consumidor final use C/F.");
+		}
+		if (!NitValidator.esValido(nit)) {
+			throw new ReglaNegocioException("El NIT \"" + nit.trim() + "\" del cliente " + nombre + " no es válido "
+					+ "(podría ser un teléfono). Cambie el cliente de la factura o pida a un administrador corregir su NIT. "
+					+ "Para consumidor final use C/F.");
+		}
 	}
 
 	private List<String> resumirLineasSolicitadas(List<DetalleFactura> items) {
@@ -573,7 +620,10 @@ public class FacturaServiceImpl implements IFacturaService {
 
 							// RECORRER ITEMS DE FACTURA ANULADA PARA DEVOLVER LAS EXISTENCIAS AL STOCK
 							// Se devuelve el stock a la sucursal donde se realizó la venta original, no a la del usuario que anula
-							actualizarExistenciasDeItems(voidFactura, usuario, TipoMovimientoEnum.ANULACION_FACTURA);
+							// La factura de un pedido mayorista devuelve solo lo que descontó, sin sacar de nuevo lo que ya se entregó.
+							if (!inventarioPedidoService.devolverVenta(voidFactura, usuario)) {
+								actualizarExistenciasDeItems(voidFactura, usuario, TipoMovimientoEnum.ANULACION_FACTURA);
+							}
 
 						} else {
 							log.error("No se pudo llevar acabo la anulación de la factura en la base de datos");
@@ -730,13 +780,11 @@ public class FacturaServiceImpl implements IFacturaService {
 			// Descuento siempre debe ir a cero para reflejarlo despues en el precio unitario
 			items.setDescuento(0.0);
 
-			if (factura.getItemsFactura().get(i).getDescuento().compareTo(new BigDecimal("0.0")) == 1) {
-				items.setPrecioUnitario(factura.redondearPrecio(producto.getPrecioVenta().subtract((producto.getPrecioVenta().multiply((factura.getItemsFactura().get(i).getDescuento().divide(new BigDecimal(100)))))).doubleValue()));
-			} else {
-				items.setPrecioUnitario(producto.getPrecioVenta().doubleValue());
-			}
-
-			items.setPrecio(items.getPrecioUnitario() * items.getCantidad());
+			// Precio unitario con el descuento a tres decimales (Q0.335); el importe de la línea se redondea una sola vez, a centavos.
+			BigDecimal descuentoLinea = factura.getItemsFactura().get(i).getDescuento();
+			int cantidadLinea = factura.getItemsFactura().get(i).getCantidad();
+			items.setPrecioUnitario(PrecioConDescuento.unitario(producto.getPrecioVenta(), descuentoLinea).doubleValue());
+			items.setPrecio(PrecioConDescuento.importe(producto.getPrecioVenta(), descuentoLinea, cantidadLinea).doubleValue());
 			items.setUnidadMedida("UND");
 			items.setTotal(items.getPrecio() - items.getDescuento());
 
@@ -855,7 +903,7 @@ public class FacturaServiceImpl implements IFacturaService {
 	 * provisional que nunca llega a confirmarse: o se reemplaza con la certificación o se revierte.
 	 * */
 	private Factura registrarFactura(Factura factura, Estado estado, double totalImpuestos, TipoFactura tipoFactura,
-									 Correlativo correlativo, Estado estadoCorrFinalizado)
+									 Correlativo correlativo, Estado estadoCorrFinalizado, Map<Integer, Integer> descuentoDelPedido)
 	{
 		factura.setEstado(estado);
 		factura.setIva(new BigDecimal(totalImpuestos));
@@ -869,7 +917,11 @@ public class FacturaServiceImpl implements IFacturaService {
 		log.info("-----------> Actualizando correlativo");
 		cambiarCorrelativo(correlativo, estadoCorrFinalizado);
 
-		actualizarExistenciasDeItems(newFactura, newFactura.getUsuario(), TipoMovimientoEnum.VENTA);
+		if (descuentoDelPedido == null) {
+			actualizarExistenciasDeItems(newFactura, newFactura.getUsuario(), TipoMovimientoEnum.VENTA);
+		} else {
+			inventarioPedidoService.descontarVenta(newFactura, newFactura.getUsuario(), descuentoDelPedido);
+		}
 		repoFactura.flush();
 
 		log.info("******************** Factura Registrada en la Base de Datos (pendiente de certificar) ************************");

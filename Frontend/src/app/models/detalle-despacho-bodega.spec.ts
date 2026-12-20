@@ -23,4 +23,14 @@ describe('DetalleDespachoBodega', () => {
 
     expect(detalle.calcularSubTotal()).toBe(0);
   });
+
+  it('el subtotal de venta es cantidad por precio de venta, aparte del costo', () => {
+    const detalle = new DetalleDespachoBodega();
+    detalle.cantidad = 4;
+    detalle.precioUnitario = 12.5;
+    detalle.precioVenta = 20;
+
+    expect(detalle.calcularSubTotal()).toBe(50);
+    expect(detalle.calcularSubTotalVenta()).toBe(80);
+  });
 });

@@ -60,7 +60,8 @@
                       WHERE x.id_despacho = d.id_despacho) AS SIGNED) AS lineas,
                CAST((SELECT COALESCE(SUM(x.cantidad), 0) FROM despachos_bodega_detalle x
                       WHERE x.id_despacho = d.id_despacho) AS SIGNED) AS unidades,
-               d.total AS total
+               d.total AS total,
+               d.total_venta AS total_venta
           FROM despachos_bodega d
           INNER JOIN bodegas b ON b.id_bodega = d.id_bodega
           LEFT JOIN sucursales s ON s.id_sucursal = d.id_sucursal_destino
@@ -83,6 +84,7 @@
     <field name="estado_codigo" class="java.lang.String"/>
     <field name="lineas" class="java.lang.Long"/>
     <field name="unidades" class="java.lang.Long"/>
+    <field name="total_venta" class="java.math.BigDecimal"/>
     <field name="total" class="java.math.BigDecimal"/>
 
     <variable name="CANTIDAD_DESPACHOS" class="java.lang.Integer" calculation="Count">

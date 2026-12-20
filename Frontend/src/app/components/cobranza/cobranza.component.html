@@ -1,0 +1,194 @@
+<header class="management-header">
+  <div class="management-heading">
+    <h1>{{title}}</h1>
+    <app-sucursal-subtitulo></app-sucursal-subtitulo>
+    <p>Consulta saldos por cliente, ruta y antigüedad de la deuda.</p>
+  </div>
+
+</header>
+
+<details class="management-help">
+  <summary>¿Cómo se calcula el vencimiento?</summary>
+  <p>Un pedido vence cuando transcurren sus días de crédito desde la primera entrega.
+    Los saldos se agrupan según los días de atraso de cada pedido.</p>
+</details>
+
+<div *ngIf="errorCarga" class="listing-alert listing-alert-warning" role="alert">
+  <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+  <span class="listing-alert-text">No fue posible cargar la cobranza.</span>
+  <button type="button" class="btn listing-page-action listing-secondary-action listing-compact" (click)="cargar()">
+    <i class="fas fa-redo" aria-hidden="true"></i> Reintentar
+  </button>
+</div>
+
+<div *ngIf="hayVencidos" class="listing-alert listing-alert-danger" role="alert">
+  <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+  <span class="listing-alert-text">
+    <strong>{{cobranza.clientesConVencido}}</strong>
+    {{cobranza.clientesConVencido === 1 ? 'cliente tiene' : 'clientes tienen'}} saldo vencido por
+    <strong>{{cobranza.vencido | currency: 'Q' : 'symbol'}}</strong>.
+  </span>
+  <button type="button" class="btn listing-page-action listing-danger-action listing-compact" (click)="soloVencidos = true" *ngIf="!soloVencidos">
+    <i class="fas fa-filter" aria-hidden="true"></i> Ver solo vencidos
+  </button>
+</div>
+
+<div class="cobranza-summary" *ngIf="cobranza" role="region" aria-label="Resumen de saldos">
+  <div class="balance-total">
+    <span><i class="fas fa-wallet" aria-hidden="true"></i> Total por cobrar</span>
+    <strong>{{totales.total | currency: 'Q' : 'symbol'}}</strong>
+    <small>{{clientes.length}} {{clientes.length === 1 ? 'cliente con saldo' : 'clientes con saldo'}}</small>
+  </div>
+  <div class="balance-aging">
+    <div class="balance-period balance-current">
+      <span><i class="far fa-calendar-check" aria-hidden="true"></i> Por vencer</span>
+      <strong>{{totales.porVencer | currency: 'Q' : 'symbol'}}</strong>
+      <small>Dentro del plazo de pago</small>
+    </div>
+    <div class="balance-period balance-recent">
+      <span><i class="far fa-clock" aria-hidden="true"></i> Vencido 1–30 días</span>
+      <strong>{{totales.vencido1a30 | currency: 'Q' : 'symbol'}}</strong>
+    </div>
+    <div class="balance-period balance-overdue">
+      <span><i class="fas fa-history" aria-hidden="true"></i> Vencido 31–60 días</span>
+      <strong>{{totales.vencido31a60 | currency: 'Q' : 'symbol'}}</strong>
+    </div>
+    <div class="balance-period balance-critical" [class.has-balance]="totales.vencidoMasDe60 > 0">
+      <span><i class="fas fa-exclamation-circle" aria-hidden="true"></i> Vencido +60 días</span>
+      <strong>{{totales.vencidoMasDe60 | currency: 'Q' : 'symbol'}}</strong>
+      <small *ngIf="totales.vencidoMasDe60 > 0">Prioridad de cobro</small>
+    </div>
+  </div>
+</div>
+
+<div class="card filter-card">
+  <div class="card-header filter-card-header">
+    <div class="filter-heading">
+      <span class="filter-icon"><i class="fas fa-filter" aria-hidden="true"></i></span>
+      <div>
+        <h3 class="card-title">Filtrar cuentas por cobrar</h3>
+        <small>Busca por cliente, ruta o saldo vencido</small>
+      </div>
+    </div>
+    <span class="filter-status" *ngIf="idRuta || busqueda || soloVencidos"><i class="fas fa-sliders-h" aria-hidden="true"></i> Filtros activos</span>
+  </div>
+  <div class="card-body filter-card-body">
+  <div class="cobranza-filters">
+        <div class="cobranza-fields">
+          <div class="listing-field">
+            <label for="busquedaCobranza">Cliente</label>
+            <input type="search" id="busquedaCobranza" class="form-control" [(ngModel)]="busqueda" name="busqueda"
+              placeholder="Nombre o negocio" autocomplete="off">
+          </div>
+          <div class="listing-field">
+            <label for="rutaCobranza">Ruta</label>
+            <select id="rutaCobranza" class="form-control" [(ngModel)]="idRuta" name="ruta">
+              <option [ngValue]="''">Todas las rutas</option>
+              <option *ngFor="let ruta of rutas" [ngValue]="ruta.idRuta">{{ruta.nombre}}</option>
+            </select>
+          </div>
+          <div class="listing-field">
+            <span class="listing-field-label" id="saldoCobranzaLabel">Saldo</span>
+            <label class="cobranza-balance-toggle" for="vencidosCobranza">
+              <span>Solo vencidos</span>
+              <input type="checkbox" role="switch" class="listing-switch" id="vencidosCobranza"
+                [(ngModel)]="soloVencidos" name="vencidos" aria-describedby="saldoCobranzaLabel">
+            </label>
+          </div>
+        </div>
+        <div class="cobranza-exports">
+          <span>Exportar resultados</span>
+          <div class="listing-actions">
+            <button type="button" class="btn listing-page-action listing-export-pdf" (click)="descargarReporte('PDF')"
+              [disabled]="generando || !cobranza" aria-label="Exportar cobranza a PDF">
+              <i class="fas fa-file-pdf" aria-hidden="true"></i> PDF
+            </button>
+            <button type="button" class="btn listing-page-action listing-export-excel" (click)="descargarReporte('XLSX')"
+              [disabled]="generando || !cobranza" aria-label="Exportar cobranza a Excel">
+              <i class="fas fa-file-excel" aria-hidden="true"></i> Excel
+            </button>
+          </div>
+        </div>
+      </div>
+  </div>
+</div>
+
+<div class="card listing-card">
+  <div class="card-header listing-card-header"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i>Cuentas por cobrar</div>
+  <div class="card-body">
+    
+    <div *ngIf="cargando" class="text-center p-4">
+      <div class="spinner-border text-primary" role="status"><span class="sr-only">Cargando...</span></div>
+    </div>
+
+    <div *ngIf="!cargando && !errorCarga && clientes.length === 0" class="listing-empty-state">
+      <span class="listing-empty-icon" aria-hidden="true"><i class="fas fa-file-invoice-dollar"></i></span>
+      <div class="listing-empty-state-body">
+        <h5>No hay clientes con saldo pendiente</h5>
+        <p>Ningún cliente debe nada con los filtros indicados.</p>
+      </div>
+    </div>
+
+    <div class="table-responsive" *ngIf="clientes.length > 0">
+      <table class="table table-hover table-striped table-bordered table-sm listing-data-table">
+        <thead>
+          <tr>
+            <th scope="col">Cliente</th>
+            <th scope="col">Ruta</th>
+            <th scope="col" class="text-right">Por vencer</th>
+            <th scope="col" class="text-right">Vencido 1-30</th>
+            <th scope="col" class="text-right">Vencido 31-60</th>
+            <th scope="col" class="text-right">Vencido +60</th>
+            <th scope="col" class="text-right">Total vencido</th>
+            <th scope="col" class="text-right">Total</th>
+            <th scope="col" class="text-center">Atraso</th>
+            <th scope="col" class="text-center">Estado de cuenta</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let cliente of clientes; trackBy: trackCliente" [ngClass]="claseAtraso(cliente)">
+            <td data-label="Cliente">
+              <strong>{{cliente.cliente}}</strong>
+              <small *ngIf="cliente.negocio" class="d-block text-muted">{{cliente.negocio}}</small>
+            </td>
+            <td data-label="Ruta">{{cliente.ruta || '—'}}</td>
+            <td data-label="Por vencer" class="text-money">{{cliente.porVencer | currency: 'Q' : 'symbol'}}</td>
+            <td data-label="Vencido 1-30" class="text-money">{{cliente.vencido1a30 | currency: 'Q' : 'symbol'}}</td>
+            <td data-label="Vencido 31-60" class="text-money">{{cliente.vencido31a60 | currency: 'Q' : 'symbol'}}</td>
+            <td data-label="Vencido +60" class="text-money">{{cliente.vencidoMasDe60 | currency: 'Q' : 'symbol'}}</td>
+            <td data-label="Total vencido" class="text-money"><strong class="text-danger">{{cliente.vencido | currency: 'Q' : 'symbol'}}</strong></td>
+            <td data-label="Total" class="text-money"><strong>{{cliente.total | currency: 'Q' : 'symbol'}}</strong></td>
+            <td data-label="Atraso" class="text-center">
+              <span *ngIf="cliente.diasMaxAtraso > 0" class="listing-status-pill"
+                [ngClass]="cliente.diasMaxAtraso > 60 ? 'listing-status-danger' : cliente.diasMaxAtraso > 30 ? 'listing-status-warning' : 'listing-status-info'">
+                {{cliente.diasMaxAtraso}} días
+              </span>
+              <span *ngIf="cliente.diasMaxAtraso === 0" class="listing-status-pill listing-status-success">Al día</span>
+            </td>
+            <td data-label="Estado de cuenta" class="text-center">
+              <div class="action-buttons justify-content-center d-flex">
+                <button type="button" class="btn btn-sm listing-table-action listing-action-view" (click)="estadoDeCuenta(cliente)"
+                  [disabled]="generando" appTooltip="Imprimir el estado de cuenta"
+                  [attr.aria-label]="'Imprimir el estado de cuenta de ' + cliente.cliente">
+                  <i class="fas fa-print"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="2">Totales</td>
+            <td data-label="Por vencer" class="text-money">{{totales.porVencer | currency: 'Q' : 'symbol'}}</td>
+            <td data-label="Vencido 1–30" class="text-money">{{totales.vencido1a30 | currency: 'Q' : 'symbol'}}</td>
+            <td data-label="Vencido 31–60" class="text-money">{{totales.vencido31a60 | currency: 'Q' : 'symbol'}}</td>
+            <td data-label="Vencido +60" class="text-money">{{totales.vencidoMasDe60 | currency: 'Q' : 'symbol'}}</td>
+            <td data-label="Total vencido" class="text-money text-danger">{{totales.vencido | currency: 'Q' : 'symbol'}}</td>
+            <td data-label="Total" class="text-money">{{totales.total | currency: 'Q' : 'symbol'}}</td>
+            <td colspan="2"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>

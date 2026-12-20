@@ -10,6 +10,7 @@ import { UsuarioDto } from '../../dtos/usuario-dto';
 import { DocumentoOrigenNotaDto } from '../../dtos/documento-origen-nota-dto';
 import { DocumentoRecienteNotaDto } from '../../dtos/documento-reciente-nota-dto';
 import { AuthService } from '../auth.service';
+import { ProformaAuditoriaDto } from '../../dtos/autorizacion-dto';
 
 @Injectable({
   providedIn: 'root'
@@ -161,8 +162,10 @@ export class ProformaService {
     );
   }
 
-  update(profroma: Proforma): Observable<any> {
-    return this.httpClient.put<any>(`${this.url}/proformas/${profroma.idProforma}`, profroma).pipe(
+  /** {@code motivo}: obligatorio en una proforma mayorista (el servidor responde 422 si falta). */
+  update(profroma: Proforma, motivo?: string): Observable<any> {
+    const params = motivo ? new HttpParams().set('motivo', motivo) : new HttpParams();
+    return this.httpClient.put<any>(`${this.url}/proformas/${profroma.idProforma}`, profroma, { params }).pipe(
       catchError(e => {
         Swal.fire(e.error.mensaje, e.error.error, 'error');
         return throwError(e);
@@ -170,8 +173,15 @@ export class ProformaService {
     );
   }
 
-  delete(id: number): Observable<any> {
-    return this.httpClient.delete<any>(`${this.url}/proformas/${id}`).pipe(
+  /** Convierte una cotización en pedido: el cliente confirmó. */
+  convertirEnPedido(id: number): Observable<any> {
+    return this.httpClient.post<any>(`${this.url}/proformas/${id}/convertir-pedido`, {});
+  }
+
+  /** {@code motivo}: obligatorio al anular una proforma mayorista. */
+  delete(id: number, motivo?: string): Observable<any> {
+    const params = motivo ? new HttpParams().set('motivo', motivo) : new HttpParams();
+    return this.httpClient.delete<any>(`${this.url}/proformas/${id}`, { params }).pipe(
       catchError(e => {
         Swal.fire(e.error.mensaje, e.error.error, 'error');
         return throwError(e);
@@ -179,10 +189,11 @@ export class ProformaService {
     );
   }
 
-  getProformaPdf(id: number): Observable<any> {
+  /** {@code copia}: CLIENTE (la que se entrega) o TIENDA (agrega la observación general); solo cambia la proforma mayorista. */
+  getProformaPdf(id: number, copia: 'CLIENTE' | 'TIENDA' = 'CLIENTE'): Observable<any> {
     const headers = new HttpHeaders();
     headers.append('Accept', 'application/pdf');
-    const requestOptions: any = { headers, responseType: 'blob' };
+    const requestOptions: any = { headers, responseType: 'blob', params: new HttpParams().set('copia', copia) };
 
     return this.httpClient.get<any>(`${this.url}/proformas/generate/${id}`, requestOptions).pipe(
       map((response: any) => {
@@ -192,6 +203,12 @@ export class ProformaService {
         };
       })
     );
+  }
+
+  /** Historial de la proforma, del más reciente al más antiguo. */
+  getAuditoria(id: number): Observable<ProformaAuditoriaDto[]> {
+    return this.httpClient.get<ProformaAuditoriaDto[]>(`${this.url}/proformas/${id}/auditoria`)
+      .pipe(catchError(e => throwError(e)));
   }
 
   getUsuariosExportacion(): Observable<UsuarioDto[]> {

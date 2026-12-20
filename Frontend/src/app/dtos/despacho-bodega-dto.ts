@@ -6,6 +6,7 @@ export class DespachoBodegaDto {
   fechaResolucion: Date;
   estado: EstadoDespachoBodega;
   total: number;
+  totalVenta: number;
   recibidoPor: string;
   observaciones: string;
   idBodega: number;

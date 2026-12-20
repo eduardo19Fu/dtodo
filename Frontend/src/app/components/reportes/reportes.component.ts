@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { HttpResponse } from '@angular/common/http';
 import Swal from 'sweetalert2';
 
@@ -19,14 +19,15 @@ interface CategoriaDefinicion {
   templateUrl: './reportes.component.html',
   styleUrls: ['./reportes.component.css']
 })
-export class ReportesComponent implements OnInit, OnDestroy {
+export class ReportesComponent implements OnInit {
   readonly categorias: CategoriaDefinicion[] = [
     { codigo: 'VENTAS', titulo: 'Ventas', icono: 'fa-chart-line' },
     { codigo: 'INVENTARIO', titulo: 'Inventario', icono: 'fa-boxes' },
     { codigo: 'PROFORMAS', titulo: 'Proformas', icono: 'fa-file-alt' },
     { codigo: 'NOTAS_CREDITO', titulo: 'Notas de crédito', icono: 'fa-credit-card' },
     { codigo: 'COMPRAS', titulo: 'Compras', icono: 'fa-shopping-basket' },
-    { codigo: 'BODEGAS', titulo: 'Bodegas', icono: 'fa-warehouse' }
+    { codigo: 'BODEGAS', titulo: 'Bodegas', icono: 'fa-warehouse' },
+    { codigo: 'MAYORISTAS', titulo: 'Mayoristas', icono: 'fa-route' }
   ];
 
   readonly reportes: ReporteDefinicion[] = [
@@ -88,10 +89,32 @@ export class ReportesComponent implements OnInit, OnDestroy {
     this.reporte('BODEGA_DESPACHOS', 'BODEGAS', 'Despachos de bodega',
       'Despachos a sucursales y traslados por período, bodega y estado. El valor al costo solo lo incluye para administradores.',
       'fa-truck-loading', ['PDF', 'XLSX'],
-      ['FECHAS', 'BODEGA_OPCIONAL', 'ESTADO'], ['ROLE_ADMIN', 'ROLE_BODEGA'], true)
+      ['FECHAS', 'BODEGA_OPCIONAL', 'ESTADO'], ['ROLE_ADMIN', 'ROLE_BODEGA'], true),
+    this.reporte('MAYORISTAS_CLIENTES_RUTA', 'MAYORISTAS', 'Clientes por ruta',
+      'Clientes mayoristas agrupados por ruta, con su vendedor, contacto y condiciones.', 'fa-route', ['PDF', 'XLSX'],
+      ['RUTA'], ['ROLE_ADMIN'], true),
+    this.reporte('MAYORISTAS_SIN_COMPRAS', 'MAYORISTAS', 'Clientes sin compras',
+      'Clientes mayoristas sin proformas ni facturas en el período, con su última compra.', 'fa-user-clock', ['PDF', 'XLSX'],
+      ['FECHAS', 'RUTA'], ['ROLE_ADMIN'], true),
+    this.reporte('MAYORISTAS_PROFORMAS_VENDEDOR', 'MAYORISTAS', 'Proformas por vendedor',
+      'Proformas mayoristas generadas frente a las facturadas por cada vendedor.', 'fa-people-carry', ['PDF', 'XLSX'],
+      ['FECHAS', 'RUTA'], ['ROLE_ADMIN'], true),
+    this.reporte('MAYORISTAS_ENTREGADO', 'MAYORISTAS', 'Ventas entregadas',
+      'Lo entregado a los clientes por ruta y vendedor, a precio de línea; una entrega parcial suma solo lo entregado.', 'fa-truck', ['PDF', 'XLSX'],
+      ['FECHAS', 'RUTA', 'VENDEDOR_OPCIONAL'], ['ROLE_ADMIN'], true),
+    this.reporte('MAYORISTAS_CHEQUES', 'MAYORISTAS', 'Control de cheques',
+      'Cheques recibidos de los clientes por fecha de pago, con banco, número, fecha del cheque y su estado.', 'fa-money-check-alt', ['PDF', 'XLSX'],
+      ['FECHAS', 'ESTADO'], ['ROLE_ADMIN'], true),
+    this.reporte('MAYORISTAS_DESPACHADOS_CREDITO', 'MAYORISTAS', 'Despachados al crédito',
+      'Clientes con pedidos a crédito entregados: monto, tres abonos, saldo pendiente, tipo de pago y espacio para la firma de recibido.', 'fa-file-signature', ['PDF', 'XLSX'],
+      ['FECHAS', 'RUTA'], ['ROLE_ADMIN'], true),
+    this.reporte('MAYORISTAS_LISTADO_PROFORMAS', 'MAYORISTAS', 'Listado de proformas',
+      'Pedidos mayoristas del período con columnas en blanco para anotar cajas, paquetes o rollos y la hora de empaque.', 'fa-clipboard-list', ['PDF', 'XLSX'],
+      ['FECHAS', 'RUTA'], ['ROLE_ADMIN'], true)
   ];
 
   busquedaReportes = '';
+  categoriaActiva: CategoriaReporte;
   reporteSeleccionado: ReporteDefinicion;
   sucursales: ReporteSelectorOpcionDto[] = [];
   usuarios: ReporteSelectorOpcionDto[] = [];
@@ -100,6 +123,7 @@ export class ReportesComponent implements OnInit, OnDestroy {
   clientes: ReporteSelectorOpcionDto[] = [];
   productos: ReporteSelectorOpcionDto[] = [];
   bodegas: ReporteSelectorOpcionDto[] = [];
+  rutas: ReporteSelectorOpcionDto[] = [];
   fechaInicio: string;
   fechaFin: string;
   fechaCorte: string;
@@ -116,6 +140,7 @@ export class ReportesComponent implements OnInit, OnDestroy {
   idCategoria: number;
   idCliente: number;
   idProducto: number;
+  idRuta: number;
   estado: string;
   formatoSeleccionado: 'PDF' | 'XLSX' = 'PDF';
   generando = false;
@@ -131,21 +156,23 @@ export class ReportesComponent implements OnInit, OnDestroy {
     { codigo: 'ACTIVA', nombre: 'Activas' },
     { codigo: 'ANULADA', nombre: 'Anuladas' }
   ];
+  readonly estadosCheque = [
+    { codigo: '', nombre: 'Todos los estados' },
+    { codigo: 'RECIBIDO', nombre: 'Recibidos' },
+    { codigo: 'DEPOSITADO', nombre: 'Depositados' },
+    { codigo: 'COBRADO', nombre: 'Cobrados' },
+    { codigo: 'RECHAZADO', nombre: 'Rechazados' }
+  ];
   readonly estadosDespachoBodega = [
     { codigo: '', nombre: 'Todos los estados' },
     { codigo: 'PENDIENTE', nombre: 'Pendientes de aprobación' },
     { codigo: 'REALIZADO', nombre: 'Realizados' },
     { codigo: 'CANCELADO', nombre: 'Cancelados' }
   ];
-  guiaLado: 'top' | 'right' | 'bottom' | 'left' = 'top';
-  estilosGuia: { [propiedad: string]: string } = { '--guide-offset': '50%' };
-
-  private cardOrigen: HTMLElement;
-  private guiaPendiente = false;
-  private readonly escucharScroll = () => this.programarGuia();
   private sucursalesCargadas = false;
   private proveedoresCargados = false;
   private bodegasCargadas = false;
+  private rutasCargadas = false;
   private categoriasCargadas = false;
   private clientesCargados = false;
   private readonly productosCache = new Map<number, ReporteSelectorOpcionDto[]>();
@@ -159,22 +186,33 @@ export class ReportesComponent implements OnInit, OnDestroy {
     private reporteService: ReporteService
   ) {
     this.seleccionarMesActual();
-    window.addEventListener('scroll', this.escucharScroll, true);
   }
 
   ngOnInit(): void {
     this.idSucursal = this.auth.usuario && this.auth.usuario.sucursal
       ? this.auth.usuario.sucursal.idSucursal : null;
     this.cargarSucursales();
+    this.categoriaActiva = this.categoriasVisibles.length ? this.categoriasVisibles[0].codigo : null;
   }
 
-  ngOnDestroy(): void {
-    window.removeEventListener('scroll', this.escucharScroll, true);
+  get categoriasVisibles(): CategoriaDefinicion[] {
+    return this.categorias.filter(categoria => this.reportes.some(reporte =>
+      reporte.categoria === categoria.codigo && this.puedeVer(reporte)));
   }
 
-  @HostListener('window:resize')
-  reposicionarGuia(): void {
-    this.programarGuia();
+  get buscando(): boolean {
+    return !!this.busquedaReportes.trim();
+  }
+
+  get categoriasMostradas(): CategoriaDefinicion[] {
+    return this.categoriasVisibles.filter(categoria =>
+      (this.buscando || categoria.codigo === this.categoriaActiva) && this.reportesPorCategoria(categoria.codigo).length > 0);
+  }
+
+  seleccionarCategoria(categoria: CategoriaReporte): void {
+    this.categoriaActiva = categoria;
+    this.busquedaReportes = '';
+    this.cerrarConfiguracion();
   }
 
   reportesPorCategoria(categoria: CategoriaReporte): ReporteDefinicion[] {
@@ -197,17 +235,18 @@ export class ReportesComponent implements OnInit, OnDestroy {
     this.actualizarBusqueda('');
   }
 
-  seleccionarReporte(reporte: ReporteDefinicion, evento?: MouseEvent): void {
+  seleccionarReporte(reporte: ReporteDefinicion): void {
     if (!reporte.disponible) {
       return;
     }
-    this.cardOrigen = evento ? evento.currentTarget as HTMLElement : null;
+    this.categoriaActiva = reporte.categoria;
     this.reporteSeleccionado = reporte;
     this.idUsuario = null;
     this.idProveedor = null;
     this.idCategoria = null;
     this.idCliente = null;
     this.idProducto = null;
+    this.idRuta = null;
     this.idBodega = null;
     this.tipoLugarEntrada = 'SUCURSAL';
     this.estado = '';
@@ -216,7 +255,7 @@ export class ReportesComponent implements OnInit, OnDestroy {
       || reporte.filtros.includes('LUGAR_ENTRADA')) {
       this.cargarBodegas();
     }
-    if (reporte.filtros.includes('USUARIO')) {
+    if (reporte.filtros.includes('USUARIO') || reporte.filtros.includes('VENDEDOR_OPCIONAL')) {
       this.cargarUsuarios(reporte.codigo);
     }
     if (reporte.filtros.includes('PROVEEDOR')) {
@@ -231,12 +270,21 @@ export class ReportesComponent implements OnInit, OnDestroy {
     if (reporte.filtros.includes('PRODUCTO')) {
       this.cargarProductos();
     }
-    this.programarGuia();
+    if (reporte.filtros.includes('RUTA')) {
+      this.cargarRutas();
+    }
+    if (window.innerWidth < 1200) {
+      window.requestAnimationFrame(() => {
+        const titulo = document.getElementById('report-config-title');
+        if (titulo) {
+          titulo.focus();
+        }
+      });
+    }
   }
 
   cerrarConfiguracion(): void {
     this.reporteSeleccionado = null;
-    this.cardOrigen = null;
   }
 
   limpiarFiltros(): void {
@@ -249,6 +297,7 @@ export class ReportesComponent implements OnInit, OnDestroy {
     this.idCategoria = null;
     this.idCliente = null;
     this.idProducto = null;
+    this.idRuta = null;
     this.idBodega = null;
     this.estado = '';
     this.formatoSeleccionado = this.reporteSeleccionado.formatos[0];
@@ -278,6 +327,10 @@ export class ReportesComponent implements OnInit, OnDestroy {
     return this.productos;
   }
 
+  get opcionesRuta(): ReporteSelectorOpcionDto[] {
+    return this.rutas;
+  }
+
   get opcionesBodega(): ReporteSelectorOpcionDto[] {
     return this.bodegas;
   }
@@ -291,10 +344,6 @@ export class ReportesComponent implements OnInit, OnDestroy {
   seleccionarSucursal(valor: number): void {
     this.idSucursal = valor;
     this.onSucursalChange();
-  }
-
-  alCambiarDespliegueSelector(): void {
-    this.programarGuia();
   }
 
   get categoriaSeleccionada(): string {
@@ -331,6 +380,9 @@ export class ReportesComponent implements OnInit, OnDestroy {
   get estadosDisponibles(): Array<{ codigo: string; nombre: string }> {
     if (this.reporteSeleccionado && this.reporteSeleccionado.codigo === 'BODEGA_DESPACHOS') {
       return this.estadosDespachoBodega;
+    }
+    if (this.reporteSeleccionado && this.reporteSeleccionado.codigo === 'MAYORISTAS_CHEQUES') {
+      return this.estadosCheque;
     }
     return this.reporteSeleccionado && this.reporteSeleccionado.codigo === 'COMPRAS_PERIODO'
       ? this.estadosCompra : this.estadosNotaCredito;
@@ -374,6 +426,7 @@ export class ReportesComponent implements OnInit, OnDestroy {
       idCategoria: this.idCategoria,
       idCliente: this.idCliente,
       idProducto: this.idProducto,
+      idRuta: this.idRuta,
       estado: this.estado,
       formato: this.formatoSeleccionado
     };
@@ -459,7 +512,7 @@ export class ReportesComponent implements OnInit, OnDestroy {
   }
 
   private cargarUsuarios(codigo: string): void {
-    const esProformas = codigo === 'PROFORMAS_EMITIDAS' || codigo === 'CONVERSION_PROFORMAS';
+    const esProformas = codigo === 'PROFORMAS_EMITIDAS' || codigo === 'CONVERSION_PROFORMAS' || codigo === 'MAYORISTAS_ENTREGADO';
     const clave = codigo === 'CONVERSION_PROFORMAS'
       ? `proformas-${this.idSucursal || 'todas'}`
       : esProformas ? 'proformas' : `cajeros-${this.idSucursal || 'todas'}`;
@@ -497,6 +550,17 @@ export class ReportesComponent implements OnInit, OnDestroy {
     this.reporteService.listarProveedoresSelector().subscribe(
       opciones => this.proveedores = opciones,
       () => this.proveedoresCargados = false
+    );
+  }
+
+  private cargarRutas(): void {
+    if (this.rutasCargadas) {
+      return;
+    }
+    this.rutasCargadas = true;
+    this.reporteService.listarRutasSelector().subscribe(
+      opciones => this.rutas = opciones,
+      () => this.rutasCargadas = false
     );
   }
 
@@ -591,109 +655,6 @@ export class ReportesComponent implements OnInit, OnDestroy {
     const mes = String(fecha.getMonth() + 1).padStart(2, '0');
     const dia = String(fecha.getDate()).padStart(2, '0');
     return `${anio}-${mes}-${dia}`;
-  }
-
-  private programarGuia(): void {
-    if (!this.reporteSeleccionado || !this.cardOrigen || this.guiaPendiente) {
-      return;
-    }
-    this.guiaPendiente = true;
-    window.requestAnimationFrame(() => {
-      this.guiaPendiente = false;
-      this.actualizarGuia();
-    });
-  }
-
-  private actualizarGuia(): void {
-    if (!this.cardOrigen) {
-      return;
-    }
-    const panel = document.getElementById('report-config-panel');
-    if (!panel) {
-      return;
-    }
-
-    if (window.innerWidth <= 767) {
-      this.estilosGuia = { '--guide-offset': '50%' };
-      return;
-    }
-
-    const card = this.cardOrigen.getBoundingClientRect();
-    const modal = panel.getBoundingClientRect();
-    const margen = 16;
-    const separacion = 26;
-    const anchoDeseado = 650;
-    const anchoMinimoLateral = 360;
-    const altoMinimoVertical = 260;
-    const espacioIzquierda = card.left - separacion - margen;
-    const espacioDerecha = window.innerWidth - card.right - separacion - margen;
-    const espacioArriba = card.top - separacion - margen;
-    const espacioAbajo = window.innerHeight - card.bottom - separacion - margen;
-    const centroCardX = card.left + card.width / 2;
-    const centroCardY = card.top + card.height / 2;
-    const ladosHorizontales: Array<'left' | 'right'> = centroCardX <= window.innerWidth / 2
-      ? ['right', 'left'] : ['left', 'right'];
-    const ladoHorizontal = ladosHorizontales.find(lado =>
-      (lado === 'left' ? espacioIzquierda : espacioDerecha) >= anchoMinimoLateral);
-
-    let izquierda: number;
-    let arriba: number;
-    let ancho = Math.min(anchoDeseado, window.innerWidth - margen * 2);
-    let altoMaximo = window.innerHeight - margen * 2;
-
-    if (ladoHorizontal) {
-      const espacio = ladoHorizontal === 'left' ? espacioIzquierda : espacioDerecha;
-      ancho = Math.min(anchoDeseado, espacio);
-      izquierda = ladoHorizontal === 'left' ? card.left - separacion - ancho : card.right + separacion;
-      arriba = this.limitar(centroCardY - modal.height / 2, margen,
-        Math.max(margen, window.innerHeight - modal.height - margen));
-      this.guiaLado = ladoHorizontal === 'left' ? 'right' : 'left';
-    } else {
-      const colocarAbajo = espacioAbajo >= altoMinimoVertical || espacioAbajo >= espacioArriba;
-      izquierda = this.limitar(centroCardX - ancho / 2, margen, window.innerWidth - ancho - margen);
-
-      if (colocarAbajo) {
-        arriba = card.bottom + separacion;
-        altoMaximo = Math.max(1, espacioAbajo);
-        this.guiaLado = 'top';
-      } else {
-        altoMaximo = Math.max(1, espacioArriba);
-        arriba = Math.max(margen, card.top - separacion - Math.min(modal.height, altoMaximo));
-        this.guiaLado = 'bottom';
-      }
-    }
-
-    this.estilosGuia = {
-      '--guide-offset': '50%',
-      'bottom': 'auto',
-      'left': `${Math.round(izquierda)}px`,
-      'max-height': `${Math.round(altoMaximo)}px`,
-      'right': 'auto',
-      'top': `${Math.round(arriba)}px`,
-      'width': `${Math.round(ancho)}px`
-    };
-
-    window.requestAnimationFrame(() => this.actualizarPuntero(panel));
-  }
-
-  private actualizarPuntero(panel: HTMLElement): void {
-    if (!this.cardOrigen || window.innerWidth <= 767) {
-      return;
-    }
-
-    const card = this.cardOrigen.getBoundingClientRect();
-    const modal = panel.getBoundingClientRect();
-    const centroX = card.left + card.width / 2;
-    const centroY = card.top + card.height / 2;
-    const desplazamiento = this.guiaLado === 'top' || this.guiaLado === 'bottom'
-      ? this.limitar(centroX - modal.left, 54, modal.width - 54)
-      : this.limitar(centroY - modal.top, 54, modal.height - 54);
-    this.estilosGuia = Object.assign({}, this.estilosGuia,
-      { '--guide-offset': `${Math.round(desplazamiento)}px` });
-  }
-
-  private limitar(valor: number, minimo: number, maximo: number): number {
-    return Math.max(minimo, Math.min(valor, maximo));
   }
 
   private reporte(

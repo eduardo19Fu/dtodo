@@ -44,6 +44,9 @@ public class DevolucionBodegaDetalle implements Serializable {
 	private BigDecimal precioUnitario;
 	@JsonSerialize(using = SoloAdministradorSerializer.class)
 	private BigDecimal subTotal;
+	/** Precio de venta del producto al momento del movimiento; lo ven todos los roles. */
+	private BigDecimal precioVenta;
+	private BigDecimal subTotalVenta;
 
 	/** Existencia que tenía la sucursal justo antes de descontar esta línea. */
 	private Integer existenciaSucursal;

@@ -1,12 +1,12 @@
 .proforma-page {
-  --blue-950: #2a3566;
-  --blue-900: #35447e;
-  --blue-800: #43559b;
-  --blue-700: #4d61ad;
-  --blue-600: #5b6fc0;
-  --blue-500: #7183cc;
-  --blue-100: #e3e7f7;
-  --blue-50: #f7f8fd;
+  --blue-950: var(--app-blue-950);
+  --blue-900: var(--app-blue-900);
+  --blue-800: var(--app-blue-800);
+  --blue-700: var(--app-blue-700);
+  --blue-600: var(--app-blue-600);
+  --blue-500: var(--app-blue-500);
+  --blue-100: var(--app-blue-100);
+  --blue-50: var(--app-blue-50);
   max-width: 1500px;
 }
 
@@ -188,6 +188,16 @@
   display: grid;
   gap: 9px;
   grid-template-columns: repeat(2, minmax(95px, 1fr)) auto;
+}
+
+/* Con un cliente mayorista aparecen el tipo de descuento (y su nivel): dos columnas y el botón a todo el ancho. */
+.quantity-add-control.con-tipo {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.quantity-add-control.con-tipo .add-line-button {
+  grid-column: 1 / -1;
+  width: 100%;
 }
 
 .line-entry-field {
@@ -385,7 +395,7 @@
 .table-control:focus {
   background: #fff;
   border-color: var(--blue-500);
-  box-shadow: 0 0 0 2px rgba(91, 111, 192, 0.14);
+  box-shadow: 0 0 0 2px rgba(var(--app-accent-rgb), 0.14);
   outline: 0;
 }
 
@@ -1049,4 +1059,341 @@
     font-size: 9px;
     font-weight: 700;
   }
+}
+
+
+.discount-hint {
+  color: #5a6b7d;
+  font-size: 0.85rem;
+  grid-column: 1 / -1;
+  margin: 0.55rem 0 0;
+}
+
+.discount-hint-warning {
+  background: #fff3d6;
+  border-radius: 6px;
+  color: #7a5200;
+  padding: 0.45rem 0.7rem;
+}
+
+.tipo-descuento-linea {
+  background: #e6f0f7;
+  border-radius: 999px;
+  color: var(--app-blue-800);
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-left: 0.4rem;
+  padding: 0.1rem 0.5rem;
+}
+
+/* Proforma mayorista: entrega estimada, condición de pago y observaciones en un panel propio. */
+.client-data-grid.con-ruta { grid-template-columns: 0.8fr 1.3fr 1.5fr 1fr; }
+
+.mayorista-extra {
+  background: #fff;
+  border-top: 1px solid #e8eef6;
+  display: grid;
+  gap: 18px 20px;
+  grid-template-columns: minmax(240px, 1fr) minmax(0, 1.4fr);
+  padding: 18px 16px 16px;
+}
+
+.extra-field { min-width: 0; }
+.mayorista-extra { align-items: start; }
+.extra-observaciones { grid-column: 1 / -1; }
+
+/* Misma tipografía que la etiqueta interna del selector de fecha, para que las tres cuadren. */
+.mayorista-extra { --management-control-height: 50px; }
+
+.mayorista-extra .extra-label {
+  color: #344459;
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  margin: 0 0 6px;
+}
+
+.extra-field small { color: #7a889c; display: block; font-size: 11px; margin-top: 6px; }
+.extra-field .extra-contador { text-align: right; }
+
+.extra-field .form-control {
+  border: 1px solid #d8e3f0;
+  border-radius: 7px;
+  color: #263a55;
+  font-size: 15px;
+  font-weight: 400;
+  padding: 9px 12px;
+}
+
+.extra-field .form-control:focus {
+  border-color: var(--blue-500);
+  box-shadow: 0 0 0 3px rgba(42, 116, 193, 0.14);
+  outline: 0;
+}
+
+.extra-field select.form-control:not([size]):not([multiple]) {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23607087' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position: right 14px center;
+  background-repeat: no-repeat;
+  background-size: 16px 16px;
+  height: var(--management-control-height);
+  padding-right: 42px;
+}
+
+.extra-field textarea.form-control { min-height: 68px; resize: vertical; }
+
+/* Nota por línea: un botón discreto; el campo solo aparece al editarla. */
+.linea-nota { margin-top: 6px; max-width: 420px; }
+
+.linea-nota-boton {
+  align-items: center;
+  background: transparent;
+  border: 1px dashed #cbd6e2;
+  border-radius: 999px;
+  color: #6b7a90;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 11.5px;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 11px;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.linea-nota-boton span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.linea-nota-boton:hover,
+.linea-nota-boton:focus-visible { background: var(--blue-50); border-color: var(--blue-500); color: var(--blue-800); outline: 0; }
+
+.linea-nota-boton.tiene-nota {
+  background: #fff8e5;
+  border: 1px solid #f0d9a0;
+  color: #7a5200;
+}
+
+.linea-nota-input.form-control {
+  border: 1px solid var(--blue-500);
+  border-radius: 7px;
+  box-shadow: 0 0 0 3px rgba(var(--app-accent-rgb), 0.18);
+  font-size: 13px;
+  height: 36px;
+  padding: 6px 10px;
+}
+
+@media (max-width: 760px) {
+  .client-data-grid.con-ruta { grid-template-columns: 1fr; }
+  .mayorista-extra { grid-template-columns: 1fr; }
+}
+
+/* Aviso de autorización por descuento mayor al tope */
+.autorizacion-aviso {
+  align-items: flex-start;
+  background: #fff7e6;
+  border: 1px solid #f0c36d;
+  border-radius: 8px;
+  color: #6b4a00;
+  display: flex;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+  padding: 0.7rem 0.9rem;
+}
+
+.autorizacion-aviso.rechazada {
+  background: #fdecee;
+  border-color: #f1aeb5;
+  color: #842029;
+}
+
+/* Selector flotante del tipo de descuento (cliente mayorista): un solo campo que abre un panel con las opciones. */
+.descuento-selector { position: relative; }
+
+.descuento-selector-label {
+  color: #344459;
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  margin: 0 0 6px;
+}
+
+.descuento-trigger {
+  align-items: center;
+  background: #fff;
+  border: 1px solid #cbd6e2;
+  border-radius: 7px;
+  color: #263a55;
+  cursor: pointer;
+  display: flex;
+  gap: 10px;
+  height: 46px;
+  padding: 0 12px;
+  text-align: left;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  width: 100%;
+}
+
+.descuento-trigger:hover { border-color: var(--blue-500); }
+.descuento-trigger.is-open,
+.descuento-trigger:focus-visible {
+  border-color: var(--blue-500);
+  box-shadow: 0 0 0 3px rgba(var(--app-accent-rgb), 0.2);
+  outline: 0;
+}
+
+.descuento-trigger > .fas:first-child { color: var(--blue-600); flex: 0 0 18px; font-size: 15px; text-align: center; }
+.descuento-trigger-copy { display: flex; flex: 1 1 0; flex-direction: column; line-height: 1.15; min-width: 0; }
+.descuento-trigger-copy strong { font-size: 15px; font-weight: 700; }
+.descuento-trigger-copy small {
+  color: #6b7a90;
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.descuento-trigger-chevron { color: #607087; font-size: 12px; transition: transform 0.2s ease; }
+.descuento-trigger.is-open .descuento-trigger-chevron { transform: rotate(180deg); }
+
+.descuento-popover {
+  animation: descuentoReveal 0.16s ease-out;
+  background: #fff;
+  border: 1px solid #dce3f0;
+  border-radius: 12px;
+  box-shadow: 0 18px 38px rgba(var(--app-accent-dark-rgb), 0.2);
+  max-height: min(420px, 60vh);
+  overflow-y: auto;
+  padding: 6px;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  width: min(360px, calc(100vw - 32px));
+  z-index: 30;
+}
+
+@keyframes descuentoReveal {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.descuento-popover-head { padding: 8px 10px 10px; }
+.descuento-popover-head strong { color: #263a55; display: block; font-size: 13px; }
+.descuento-popover-head small { color: #7a889c; font-size: 11px; }
+
+.descuento-option { border-radius: 9px; }
+.descuento-option.is-selected { background: var(--blue-50); box-shadow: inset 0 0 0 1px var(--blue-100); }
+
+.descuento-option-main {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+  display: flex;
+  gap: 11px;
+  padding: 9px 10px;
+  text-align: left;
+  width: 100%;
+}
+
+.descuento-option-main:hover { background: #f1f4fb; }
+.descuento-option-main:focus-visible { box-shadow: inset 0 0 0 2px var(--blue-500); outline: 0; }
+.descuento-option.is-selected .descuento-option-main:hover { background: transparent; }
+
+.descuento-option-icon {
+  align-items: center;
+  background: var(--blue-100);
+  border-radius: 9px;
+  color: var(--blue-800);
+  display: flex;
+  flex: 0 0 34px;
+  font-size: 14px;
+  height: 34px;
+  justify-content: center;
+}
+
+.descuento-option.is-selected .descuento-option-icon { background: var(--blue-600); color: #fff; }
+.descuento-option.is-unreached .descuento-option-copy strong { color: #6b7a90; }
+
+.descuento-option-copy { display: flex; flex: 1 1 0; flex-direction: column; min-width: 0; }
+.descuento-option-copy strong { align-items: center; color: #263a55; display: flex; font-size: 14px; gap: 7px; }
+.descuento-option-copy small { color: #7a889c; font-size: 11.5px; }
+
+.descuento-badge {
+  background: #e4f4ec;
+  border-radius: 999px;
+  color: #1f7a54;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 800;
+  padding: 2px 8px;
+  text-transform: uppercase;
+}
+
+.descuento-option-value { color: var(--blue-800); font-size: 14px; font-weight: 800; text-align: right; }
+.descuento-option-precio { color: #52647c; display: block; font-size: 12px; font-weight: 600; }
+
+.descuento-option-check { color: var(--blue-600); font-size: 12px; opacity: 0; width: 12px; }
+.descuento-option.is-selected .descuento-option-check { opacity: 1; }
+
+.descuento-niveles { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 10px 10px 55px; }
+
+.descuento-chip {
+  background: #fff;
+  border: 1px solid #cbd6e2;
+  border-radius: 999px;
+  color: #344459;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 12px;
+}
+
+.descuento-chip:hover { border-color: var(--blue-500); }
+.descuento-chip.is-active { background: var(--blue-600); border-color: var(--blue-600); color: #fff; }
+
+.descuento-manual { padding: 0 10px 10px 55px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .descuento-popover { animation: none; }
+  .descuento-trigger-chevron { transition: none; }
+}
+
+/* Modalidad de entrega y tipo de documento (cotización) de la proforma mayorista. */
+.cotizacion-toggle {
+  align-items: center;
+  background: #fff;
+  border: 1px solid #cbd6e2;
+  border-radius: 7px;
+  cursor: pointer;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  margin: 0;
+  min-height: 50px;
+  padding: 6px 12px;
+}
+.cotizacion-toggle strong { display: block; font-size: 14px; }
+.cotizacion-toggle small { color: #607087; display: block; font-size: 12px; line-height: 1.3; }
+.cotizacion-toggle.is-on { background: #f3f6ff; border-color: var(--app-blue-700); }
+.cotizacion-toggle input { flex: 0 0 auto; margin: 0; }
+
+.detail-stock-warning {
+  display: block;
+  margin-top: 0.35rem;
+  color: #b42318;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.detail-table tbody tr.insufficient-stock-row,
+.detail-table tbody tr.insufficient-stock-row:hover {
+  background: #fff1f2;
+  box-shadow: inset 4px 0 #e57373;
+}
+
+.detail-table tbody tr.insufficient-stock-row td {
+  border-bottom-color: #f5c2c7;
 }

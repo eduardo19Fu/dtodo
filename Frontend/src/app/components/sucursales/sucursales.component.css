@@ -1,7 +1,7 @@
 :host {
-  --branch-accent: #52728a;
-  --branch-dark: #3d576b;
-  --branch-tint: #eaf0f4;
+  --branch-accent: var(--app-accent);
+  --branch-dark: var(--app-accent-dark);
+  --branch-tint: var(--app-tint);
 }
 
 .info-paginacion { color: #6c757d; font-size: 0.9rem; }
@@ -81,20 +81,20 @@
 .btn.listing-primary-action {
   background: linear-gradient(135deg, var(--branch-accent), var(--branch-dark));
   border-color: var(--branch-accent);
-  box-shadow: 0 6px 15px rgba(61, 87, 107, 0.23);
+  box-shadow: 0 6px 15px rgba(var(--app-accent-dark-rgb), 0.23);
 }
 
 .btn.listing-primary-action:hover,
 .btn.listing-primary-action:focus {
-  background: linear-gradient(135deg, #5e7e96, var(--branch-dark));
+  background: linear-gradient(135deg, var(--app-blue-500), var(--branch-dark));
   border-color: var(--branch-accent);
-  box-shadow: 0 9px 19px rgba(61, 87, 107, 0.33);
+  box-shadow: 0 9px 19px rgba(var(--app-accent-dark-rgb), 0.33);
 }
 
 .listing-search-control .form-control:focus,
 select.page-size-select:focus {
   border-color: var(--branch-accent);
-  box-shadow: 0 0 0 3px rgba(82, 114, 138, 0.15);
+  box-shadow: 0 0 0 3px rgba(var(--app-accent-rgb), 0.15);
 }
 
 .listing-id-pill,
@@ -108,32 +108,20 @@ select.page-size-select:focus {
   color: var(--branch-dark);
 }
 
-.btn.listing-action-view,
-.btn.listing-action-edit {
-  color: var(--branch-dark);
-}
 
-.btn.listing-action-view:not(:disabled):hover,
-.btn.listing-action-view:not(:disabled):focus,
-.btn.listing-action-edit:not(:disabled):hover,
-.btn.listing-action-edit:not(:disabled):focus {
-  background: var(--branch-dark);
-  border-color: var(--branch-dark);
-  color: #fff;
-}
 
 .listing-pagination .page-item:not(.active):not(.disabled) .page-link:hover,
 .listing-pagination .page-item:not(.active):not(.disabled) .page-link:focus {
   background: var(--branch-tint);
   border-color: #a8bbc8;
-  box-shadow: 0 4px 10px rgba(61, 87, 107, 0.13);
+  box-shadow: 0 4px 10px rgba(var(--app-accent-dark-rgb), 0.13);
   color: var(--branch-dark);
 }
 
 .listing-pagination .page-item.active .page-link {
   background: linear-gradient(135deg, var(--branch-accent), var(--branch-dark));
   border-color: var(--branch-accent);
-  box-shadow: 0 6px 13px rgba(61, 87, 107, 0.27);
+  box-shadow: 0 6px 13px rgba(var(--app-accent-dark-rgb), 0.27);
 }
 
 @media (max-width: 767.98px) {
@@ -141,3 +129,28 @@ select.page-size-select:focus {
   .search-control { float: none !important; width: 100%; }
   .search-control .form-control { min-width: 0; width: 100%; }
 }
+
+/* Tabla con el estilo de gestión (encabezado gris claro, sin rejilla, filas separadas por una línea fina y resaltado al pasar el cursor): el mismo de Pedidos,
+   Recibos y Cobranza. Va al final para ganarle a los estilos anteriores. */
+.catalog-table th {
+  background: #f1f5f8;
+  border: 0;
+  border-bottom: 1px solid #d4dfe9;
+  color: #3a4d64;
+  font-weight: 600;
+}
+
+.catalog-table td {
+  border: 0;
+  border-bottom: 1px solid #e7edf2;
+  color: #344459;
+}
+
+.catalog-table tbody tr:nth-of-type(odd) { background: transparent; }
+.catalog-table tbody tr:hover { background: #f6f9fb; }
+.catalog-table tbody tr:last-child td { border-bottom: 0; }
+
+.sort-header i { color: #9aa8ba; }
+.sort-header .fa-sort-up,
+.sort-header .fa-sort-down { color: var(--app-blue-700); }
+.sort-header:focus { outline: 2px solid rgba(var(--app-accent-rgb), 0.45); outline-offset: 2px; }

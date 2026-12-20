@@ -225,6 +225,7 @@ class BodegaTemplatesTest {
         fila.put("lineas", 2L);
         fila.put("unidades", 24L);
         fila.put("total", new BigDecimal(total));
+        fila.put("total_venta", new BigDecimal(total).multiply(new BigDecimal("2")));
         return fila;
     }
 
@@ -290,6 +291,7 @@ class BodegaTemplatesTest {
         fila.put("fecha_resolucion", "REALIZADO".equals(estado) ? Timestamp.valueOf(LocalDateTime.of(2026, 10, 2, 11, 0)) : null);
         fila.put("estado", estado);
         fila.put("total", new BigDecimal("75.00"));
+        fila.put("total_venta", new BigDecimal("150.00"));
         fila.put("recibido_por", "María López");
         fila.put("observaciones", "Reposición semanal");
         fila.put("motivo_cancelacion", "CANCELADO".equals(estado) ? "Error de captura" : null);
@@ -304,6 +306,8 @@ class BodegaTemplatesTest {
         fila.put("cantidad", cantidad);
         fila.put("precio_unitario", new BigDecimal(precio));
         fila.put("sub_total", new BigDecimal(precio).multiply(BigDecimal.valueOf(cantidad)));
+        fila.put("precio_venta", new BigDecimal(precio).add(new BigDecimal("5.00")));
+        fila.put("sub_total_venta", new BigDecimal(precio).add(new BigDecimal("5.00")).multiply(BigDecimal.valueOf(cantidad)));
         fila.put("existencia_bodega", existencia);
         return fila;
     }
@@ -449,14 +453,19 @@ class BodegaTemplatesTest {
 
         assertTrue(sinCostos.contiene("Cuaderno universitario"));
         assertTrue(sinCostos.contiene("Cantidad"));
+        // El precio de venta lo ven todos los roles; el costo solo el administrador
+        assertTrue(sinCostos.contiene("Precio venta"));
+        assertTrue(sinCostos.contiene("Subtotal"));
+        assertTrue(sinCostos.contiene("17.50"));
+        assertTrue(sinCostos.contiene("150.00"));
         assertFalse(sinCostos.contiene("Costo unit."));
-        assertFalse(sinCostos.contiene("Subtotal"));
-        assertFalse(sinCostos.contiene("Total:"));
+        assertFalse(sinCostos.contiene("AL COSTO"));
         assertFalse(sinCostos.contiene("12.50"));
         assertFalse(sinCostos.contiene("75.00"));
-        assertTrue(conCostos.contiene("Costo unit."));
-        assertTrue(conCostos.contiene("Subtotal"));
-        assertTrue(conCostos.contiene("12.50"));
+        assertTrue(conCostos.contiene("Precio venta"));
+        assertTrue(conCostos.contiene("17.50"));
+        assertTrue(conCostos.contiene("150.00"));
+        assertTrue(conCostos.contiene("AL COSTO"));
         assertTrue(conCostos.contiene("75.00"));
     }
 
@@ -470,6 +479,7 @@ class BodegaTemplatesTest {
         fila.put("fecha_resolucion", "PENDIENTE".equals(estado) ? null : Timestamp.valueOf(LocalDateTime.of(2026, 10, 16, 11, 20)));
         fila.put("estado", estado);
         fila.put("total", new BigDecimal("312.50"));
+        fila.put("total_venta", new BigDecimal("612.50"));
         fila.put("entregado_por", "María López");
         fila.put("motivo", "Producto con sobrestock en la tienda");
         fila.put("observaciones", "Se entrega en cajas selladas.");
@@ -485,6 +495,8 @@ class BodegaTemplatesTest {
         fila.put("cantidad", cantidad);
         fila.put("precio_unitario", new BigDecimal(precio));
         fila.put("sub_total", new BigDecimal(precio).multiply(BigDecimal.valueOf(cantidad)));
+        fila.put("precio_venta", new BigDecimal(precio).add(new BigDecimal("12.00")));
+        fila.put("sub_total_venta", new BigDecimal(precio).add(new BigDecimal("12.00")).multiply(BigDecimal.valueOf(cantidad)));
         fila.put("existencia_sucursal", existencia);
         return fila;
     }
@@ -580,15 +592,17 @@ class BodegaTemplatesTest {
 
         assertTrue(sinCostos.contiene("Cuaderno profesional"));
         assertTrue(sinCostos.contiene("Cantidad"));
+        // El precio de venta lo ven todos los roles; el costo solo el administrador
+        assertTrue(sinCostos.contiene("Precio venta"));
+        assertTrue(sinCostos.contiene("Subtotal"));
+        assertTrue(sinCostos.contiene("TOTAL DE VENTA"));
+        assertTrue(sinCostos.contiene("612.50"));
         assertFalse(sinCostos.contiene("Costo unit."));
-        assertFalse(sinCostos.contiene("Subtotal"));
-        assertFalse(sinCostos.contiene("TOTAL AL COSTO"));
-        assertFalse(sinCostos.contiene("12.50"));
+        assertFalse(sinCostos.contiene("Total al costo"));
         assertFalse(sinCostos.contiene("312.50"));
-        assertTrue(conCostos.contiene("Costo unit."));
-        assertTrue(conCostos.contiene("Subtotal"));
-        assertTrue(conCostos.contiene("TOTAL AL COSTO"));
-        assertTrue(conCostos.contiene("12.50"));
+        assertTrue(conCostos.contiene("TOTAL DE VENTA"));
+        assertTrue(conCostos.contiene("612.50"));
+        assertTrue(conCostos.contiene("Total al costo"));
         assertTrue(conCostos.contiene("312.50"));
     }
 }

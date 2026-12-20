@@ -1,4 +1,4 @@
-.sucursal-subtitle i { color: #5b6fc0; }
+.sucursal-subtitle i { color: var(--app-blue-700); }
 
 .info-paginacion {
   color: #6c757d;
@@ -42,18 +42,18 @@
 
 .document-pagination .page-item:not(.active):not(.disabled) .page-link:hover,
 .document-pagination .page-item:not(.active):not(.disabled) .page-link:focus {
-  background: #edf0fb;
-  border-color: #afb8df;
-  box-shadow: 0 4px 10px rgba(67, 85, 155, 0.13);
-  color: #43559b;
+  background: var(--app-tint);
+  border-color: var(--app-hover-border);
+  box-shadow: 0 4px 10px rgba(var(--app-accent-dark-rgb), 0.13);
+  color: var(--app-blue-800);
   outline: 0;
   transform: translateY(-1px);
 }
 
 .document-pagination .page-item.active .page-link {
-  background: linear-gradient(135deg, #5b6fc0, #43559b);
-  border-color: #5b6fc0;
-  box-shadow: 0 6px 13px rgba(91, 111, 192, 0.27);
+  background: linear-gradient(135deg, var(--app-blue-700), var(--app-blue-800));
+  border-color: var(--app-blue-700);
+  box-shadow: 0 6px 13px rgba(var(--app-accent-rgb), 0.27);
   color: #fff;
 }
 
@@ -77,31 +77,31 @@
 }
 
 .primary-action {
-  background: linear-gradient(135deg, #5b6fc0, #43559b);
-  border: 1px solid #5b6fc0;
-  box-shadow: 0 6px 15px rgba(91, 111, 192, 0.23);
+  background: linear-gradient(135deg, var(--app-blue-700), var(--app-blue-800));
+  border: 1px solid var(--app-blue-700);
+  box-shadow: 0 6px 15px rgba(var(--app-accent-rgb), 0.23);
   color: #fff;
 }
 
 .primary-action:hover,
 .primary-action:focus {
-  box-shadow: 0 9px 19px rgba(91, 111, 192, 0.33);
+  box-shadow: 0 9px 19px rgba(var(--app-accent-rgb), 0.33);
   color: #fff;
   transform: translateY(-1px);
 }
 
 .export-action {
   background: #fff;
-  border: 1px solid #b9c1e3;
-  color: #43559b;
+  border: 1px solid var(--app-hover-border);
+  color: var(--app-blue-800);
 }
 
 .export-action:hover,
 .export-action:focus {
-  background: #edf0fb;
-  border-color: #8e9bd0;
-  box-shadow: 0 6px 14px rgba(67, 85, 155, 0.15);
-  color: #35447e;
+  background: var(--app-tint);
+  border-color: var(--app-hover-border);
+  box-shadow: 0 6px 14px rgba(var(--app-accent-dark-rgb), 0.15);
+  color: var(--app-blue-900);
   transform: translateY(-1px);
 }
 
@@ -117,13 +117,13 @@
 }
 
 .document-table {
-  min-width: 1260px;
+  min-width: 1360px;
   table-layout: fixed;
   width: 100%;
 }
 
 .listing-empty-state {
-  min-width: 1260px;
+  min-width: 1360px;
 }
 
 .document-table th {
@@ -147,11 +147,18 @@
 
 .document-table .col-numero { width: 125px; }
 .document-table .col-fecha { width: 130px; }
-.document-table .col-cliente { width: 300px; }
-.document-table .col-vendedor { width: 180px; }
+.document-table .col-cliente { width: 250px; }
+.document-table .col-vendedor { width: 160px; }
 .document-table .col-usuario { width: 130px; }
 .document-table .col-total { text-align: right; width: 95px; }
-.document-table .col-estado { text-align: center; width: 100px; }
+.document-table .col-estado { text-align: center; width: 150px; }
+/* Los estados de una proforma (activo, cotización, etapa del pedido, autorización) forman un bloque: todas las etiquetas con el
+   mismo ancho, la misma altura y una separación fija, en lugar de apilarse cada una con su propio tamaño. */
+.estado-stack { display: inline-grid; gap: 4px; justify-items: stretch; max-width: 100%; vertical-align: middle; }
+.estado-stack .listing-status-pill { gap: 5px; margin: 0; min-width: 118px; padding: 4px 10px; }
+.estado-stack .listing-status-pill > i { flex: 0 0 auto; font-size: 11px; }
+.document-table .col-facturacion { text-align: center; width: 170px; }
+.factura-referencia { color: #6c757d; display: block; font-size: 0.75rem; margin-top: 0.25rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .document-table .col-opciones { text-align: center; width: 200px; }
 
 .cell-ellipsis { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -174,7 +181,7 @@
 .table-controls-row {
   margin-left: 0;
   margin-right: 0;
-  min-width: 1260px;
+  min-width: 1360px;
   width: 100%;
 }
 
@@ -197,9 +204,9 @@
   outline: 0;
   transform: translateY(-1px);
 }
-.action-detail { color: #43559b; }
+.action-detail { color: var(--app-blue-800); }
 .action-detail:not(:disabled):hover,
-.action-detail:not(:disabled):focus { background: #43559b; border-color: #43559b; }
+.action-detail:not(:disabled):focus { background: var(--app-blue-800); border-color: var(--app-blue-800); }
 .action-print { color: #3c638f; }
 .action-print:not(:disabled):hover,
 .action-print:not(:disabled):focus { background: #3c638f; border-color: #3c638f; }
@@ -334,15 +341,15 @@
 }
 
 .search-button {
-  background: linear-gradient(135deg, #5b6fc0, #43559b);
-  border: 1px solid #5b6fc0;
-  box-shadow: 0 5px 12px rgba(91, 111, 192, 0.24);
+  background: linear-gradient(135deg, var(--app-blue-700), var(--app-blue-800));
+  border: 1px solid var(--app-blue-700);
+  box-shadow: 0 5px 12px rgba(var(--app-accent-rgb), 0.24);
   color: #fff;
 }
 
 .search-button:hover,
 .search-button:focus {
-  box-shadow: 0 7px 16px rgba(91, 111, 192, 0.34);
+  box-shadow: 0 7px 16px rgba(var(--app-accent-rgb), 0.34);
   color: #fff;
   transform: translateY(-1px);
 }
@@ -382,3 +389,35 @@
     width: 100%;
   }
 }
+
+.autorizacion-pill {
+  margin: 0;
+}
+
+/* Tabla con el estilo de gestión (encabezado gris claro, sin rejilla, filas separadas por una línea fina y resaltado al pasar el cursor): el mismo de Pedidos,
+   Recibos y Cobranza. Va al final para ganarle a los estilos anteriores. */
+.document-table th {
+  background: #f1f5f8;
+  border: 0;
+  border-bottom: 1px solid #d4dfe9;
+  color: #3a4d64;
+  font-weight: 600;
+}
+
+.document-table td {
+  border: 0;
+  border-bottom: 1px solid #e7edf2;
+  color: #344459;
+}
+
+.document-table tbody tr:nth-of-type(odd) { background: transparent; }
+.document-table tbody tr:hover { background: #f6f9fb; }
+.document-table tbody tr:last-child td { border-bottom: 0; }
+
+.sort-header i { color: #9aa8ba; }
+.sort-header .fa-sort-up,
+.sort-header .fa-sort-down { color: var(--app-blue-700); }
+.sort-header:focus { outline: 2px solid rgba(var(--app-accent-rgb), 0.45); outline-offset: 2px; }
+
+.action-convert { background: #fff; border: 1px solid #b9cceb; color: #2b5fb4; }
+.action-convert:hover, .action-convert:focus { background: #2b5fb4; border-color: #2b5fb4; color: #fff; }

@@ -230,6 +230,7 @@ export class CreateDespachoBodegaComponent implements OnInit {
     if (existente) {
       existente.cantidad += cantidad;
       existente.subTotal = existente.calcularSubTotal();
+      existente.subTotalVenta = existente.calcularSubTotalVenta();
       this.lineas = [...this.lineas];
     } else {
       const detalle = new DetalleDespachoBodega();
@@ -237,12 +238,15 @@ export class CreateDespachoBodegaComponent implements OnInit {
         idProducto: this.itemActual.idProducto,
         codProducto: this.itemActual.codProducto,
         nombre: this.itemActual.nombreProducto,
-        precioCompra: this.itemActual.precioCompra
+        precioCompra: this.itemActual.precioCompra,
+        precioVenta: this.itemActual.precioVenta
       });
       detalle.cantidad = cantidad;
       detalle.precioUnitario = this.itemActual.precioCompra || 0;
+      detalle.precioVenta = this.itemActual.precioVenta || 0;
       detalle.existenciaBodega = this.itemActual.stock;
       detalle.subTotal = detalle.calcularSubTotal();
+      detalle.subTotalVenta = detalle.calcularSubTotalVenta();
       this.lineas.push(detalle);
     }
 
@@ -310,6 +314,7 @@ export class CreateDespachoBodegaComponent implements OnInit {
 
     item.cantidad = nuevoValor;
     item.subTotal = item.calcularSubTotal();
+    item.subTotalVenta = item.calcularSubTotalVenta();
     this.lineas = [...this.lineas];
     this.cerrarEdicionDetalle();
   }
@@ -335,6 +340,10 @@ export class CreateDespachoBodegaComponent implements OnInit {
 
   get totalUnidades(): number {
     return this.lineas.reduce((acumulado, item) => acumulado + (item.cantidad || 0), 0);
+  }
+
+  get totalDespachoVenta(): number {
+    return this.lineas.reduce((acumulado, item) => acumulado + item.calcularSubTotalVenta(), 0);
   }
 
   get totalDespacho(): number {
