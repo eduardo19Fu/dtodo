@@ -17,6 +17,7 @@ export class DespachoBodega {
     fechaResolucion: Date;
     estado: EstadoDespachoBodega;
     total: number;
+    totalVenta: number;
     recibidoPor: string;
     observaciones: string;
     motivoCancelacion: string;

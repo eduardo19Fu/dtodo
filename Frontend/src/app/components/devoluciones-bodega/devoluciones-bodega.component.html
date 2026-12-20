@@ -92,7 +92,8 @@
           <th class="col-entrega">Entrega</th>
           <th class="col-motivo">Motivo</th>
           <th class="col-lineas">Productos</th>
-          <th class="col-total" *ngIf="verCostos">Total</th>
+          <th class="col-total">Total venta</th>
+          <th class="col-total" *ngIf="verCostos">Total costo</th>
           <th class="col-estado">Estado</th>
           <th class="col-opciones">Opciones</th>
         </tr>
@@ -121,7 +122,8 @@
           <td class="col-entrega" data-label="Entrega"><span class="cell-ellipsis" [title]="devolucion.entregadoPor">{{devolucion.entregadoPor}}</span></td>
           <td class="col-motivo" data-label="Motivo"><span class="cell-ellipsis" [title]="devolucion.motivo">{{devolucion.motivo}}</span></td>
           <td class="col-lineas" data-label="Productos">{{devolucion.totalLineas}}</td>
-          <td class="col-total" data-label="Total" *ngIf="verCostos">{{devolucion.total | currency: "Q" : "symbol"}}</td>
+          <td class="col-total" data-label="Total venta">{{devolucion.totalVenta | currency: "Q" : "symbol"}}</td>
+          <td class="col-total" data-label="Total costo" *ngIf="verCostos">{{devolucion.total | currency: "Q" : "symbol"}}</td>
           <td class="col-estado" data-label="Estado">
             <span class="listing-status-pill" [ngClass]="claseEstado(devolucion.estado)">{{etiquetaEstado(devolucion.estado)}}</span>
           </td>

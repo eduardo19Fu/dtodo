@@ -33,6 +33,10 @@
         </span>
       </div>
 
+      <div class="total-summary">
+        <span>Total a precio de venta</span>
+        <strong>{{ totalDespachoVenta | currency: "Q" : "symbol" }}</strong>
+      </div>
       <div class="total-summary" *ngIf="verCostos">
         <span>Total al costo</span>
         <strong>{{ totalDespacho | currency: "Q" : "symbol" }}</strong>
@@ -170,6 +174,7 @@
             </div>
             <small class="stock-hint" *ngIf="itemActual">
               Disponible en bodega: <strong>{{ disponibleItemActual | number }}</strong> de {{ itemActual.stock | number }}
+              &middot; Precio de venta {{ itemActual.precioVenta | currency: "Q" : "symbol" }}
               <ng-container *ngIf="verCostos">&middot; Costo {{ itemActual.precioCompra | currency: "Q" : "symbol" }}</ng-container>
             </small>
           </div>
@@ -208,7 +213,9 @@
                 <th>Existencia actual</th>
                 <th>Cantidad</th>
                 <th *ngIf="verCostos">Costo unitario</th>
-                <th *ngIf="verCostos">Subtotal</th>
+                <th>Precio de venta</th>
+                <th *ngIf="verCostos">Subtotal costo</th>
+                <th>Subtotal venta</th>
                 <th><span class="sr-only">Acciones</span></th>
               </tr>
             </thead>
@@ -240,7 +247,9 @@
                   </div>
                 </td>
                 <td data-label="Costo unitario" *ngIf="verCostos"><span class="detail-readonly-value">Q{{ item.precioUnitario | number: '1.2-2' }}</span></td>
-                <td data-label="Subtotal" *ngIf="verCostos"><strong class="line-total">{{ item.calcularSubTotal() | currency: "Q" : "symbol" }}</strong></td>
+                <td data-label="Precio de venta"><span class="detail-readonly-value">Q{{ item.precioVenta | number: '1.2-2' }}</span></td>
+                <td data-label="Subtotal costo" *ngIf="verCostos"><span class="detail-readonly-value">{{ item.calcularSubTotal() | currency: "Q" : "symbol" }}</span></td>
+                <td data-label="Subtotal venta"><strong class="line-total">{{ item.calcularSubTotalVenta() | currency: "Q" : "symbol" }}</strong></td>
                 <td data-label="Acciones" class="detail-action-cell">
                   <button type="button" class="remove-line-button" (click)="eliminarLinea(item)"
                     aria-label="Quitar producto" title="Quitar producto">

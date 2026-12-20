@@ -22,6 +22,7 @@ public class DevolucionBodegaDto {
 	private EstadoDespachoBodegaEnum estado;
 	@JsonSerialize(using = SoloAdministradorSerializer.class)
 	private BigDecimal total;
+	private BigDecimal totalVenta;
 	private String entregadoPor;
 	private String motivo;
 	private Integer idSucursalOrigen;

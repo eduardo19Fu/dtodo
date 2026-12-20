@@ -82,33 +82,39 @@ class ReportesTabularesTest {
         List<Map<String, Object>> filas = Arrays.asList(
                 fila("numero", 12L, "fecha", Timestamp.valueOf(LocalDateTime.of(2026, 11, 3, 9, 30)), "bodega", "Principal",
                         "sucursal", "Central", "recibe", "Ana", "despacha", "Luis Perez", "estado_etiqueta", "Realizado",
-                        "estado_codigo", "REALIZADO", "lineas", 3L, "unidades", 40L, "total", new BigDecimal("500.00")),
+                        "estado_codigo", "REALIZADO", "lineas", 3L, "unidades", 40L, "total", new BigDecimal("500.00"), "total_venta", new BigDecimal("900.00")),
                 fila("numero", 13L, "fecha", Timestamp.valueOf(LocalDateTime.of(2026, 11, 4, 9, 30)), "bodega", "Principal",
                         "sucursal", "Norte", "recibe", "Mario", "despacha", "Luis Perez", "estado_etiqueta", "Cancelado",
-                        "estado_codigo", "CANCELADO", "lineas", 1L, "unidades", 5L, "total", new BigDecimal("99.00")));
+                        "estado_codigo", "CANCELADO", "lineas", 1L, "unidades", 5L, "total", new BigDecimal("99.00"), "total_venta", new BigDecimal("150.00")));
         Map<String, Object> p = parametros("BODEGA", "Principal", "ESTADO_ETIQUETA", "Todos los estados", "VER_COSTOS", Boolean.TRUE);
 
         verificar("despachos", (formato, v) -> ReportesTabulares.despachos(filas, p, formato),
-                "Despachos de bodega", "No.|Fecha|Bodega|Destino|Recibe|Despachó|Estado|Líneas|Unidades|Total al costo",
-                "000012", "Realizado", "Q500.00");
+                "Despachos de bodega", "No.|Fecha|Bodega|Destino|Recibe|Despachó|Estado|Líneas|Unidades|Total a precio de venta|Total al costo",
+                "000012", "Realizado", "Q500.00", "Q900.00");
         String excel = texto(ReportesTabulares.despachos(filas, p, "XLSX"));
         assertFalse(excel.contains("Q99.00"), "el cancelado no muestra importe ni suma: " + excel);
+        assertFalse(excel.contains("Q150.00"), "ni su valor a precio de venta: " + excel);
 
         Map<String, Object> sinCostos = parametros("BODEGA", "Principal", "ESTADO_ETIQUETA", "Todos los estados", "VER_COSTOS", Boolean.FALSE);
-        assertFalse(texto(ReportesTabulares.despachos(filas, sinCostos, "XLSX")).contains("Total al costo"));
+        String sinCosto = texto(ReportesTabulares.despachos(filas, sinCostos, "XLSX"));
+        assertFalse(sinCosto.contains("Total al costo"));
+        assertTrue(sinCosto.contains("Total a precio de venta") && sinCosto.contains("Q900.00"));
+        assertFalse(sinCosto.contains("Q500.00"));
     }
 
     @Test
     void existenciasMarcaLoQueEstaBajoElMinimo() throws Exception {
         List<Map<String, Object>> filas = Arrays.asList(
                 fila("codigo", "A-1", "producto", "CUADERNO", "categoria", "Papelería", "existencia", 3, "stock_minimo", 5,
+                        "precio_venta", new BigDecimal("4.00"), "valor_venta", new BigDecimal("12.00"),
                         "costo_unitario", new BigDecimal("2.50"), "valor_total", new BigDecimal("7.50")),
                 fila("codigo", "A-2", "producto", "LAPIZ", "categoria", "Papelería", "existencia", 50, "stock_minimo", 5,
+                        "precio_venta", new BigDecimal("2.00"), "valor_venta", new BigDecimal("100.00"),
                         "costo_unitario", new BigDecimal("1.00"), "valor_total", new BigDecimal("50.00")));
         Map<String, Object> p = parametros("BODEGA", "Principal · Zona 1", "VER_COSTOS", Boolean.TRUE);
 
         verificar("existencias", (formato, v) -> ReportesTabulares.existencias(filas, p, formato),
-                "Código|Producto|Categoría|Existencia|Stock mínimo|Alerta|Costo unitario|Valor total", "Bajo el mínimo", "Q57.50".replace("Q57.50", "Q7.50"));
+                "Código|Producto|Categoría|Existencia|Stock mínimo|Alerta|Precio de venta|Valor a precio de venta|Costo unitario|Valor total", "Bajo el mínimo", "Q57.50".replace("Q57.50", "Q7.50"));
     }
 
     @Test

@@ -32,6 +32,9 @@
     <field name="stock" class="java.lang.Integer"/>
     <field name="marca" class="java.lang.String"/>
     <field name="tipo" class="java.lang.String"/>
+    <variable name="total_stock" class="java.lang.Long" calculation="Sum">
+        <variableExpression><![CDATA[$F{stock} == null ? 0L : $F{stock}.longValue()]]></variableExpression>
+    </variable>
     <title>
         <band height="55">
             <staticText>
@@ -70,4 +73,16 @@
             <textField isBlankWhenNull="true"><reportElement x="920" y="0" width="120" height="24"/><box><pen lineWidth="0.5" lineColor="#DEE2E6"/></box><textElement verticalAlignment="Middle"><font size="9"/></textElement><textFieldExpression><![CDATA[$F{tipo}]]></textFieldExpression></textField>
         </band>
     </detail>
+    <summary>
+        <band height="26">
+            <textField isBlankWhenNull="true"><reportElement x="0" y="0" width="110" height="26" forecolor="#FFFFFF" backcolor="#6C757D" mode="Opaque"/><box><pen lineWidth="0.5" lineColor="#CED4DA"/></box><textElement textAlignment="Left" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement><textFieldExpression><![CDATA["Total"]]></textFieldExpression></textField>
+            <textField isBlankWhenNull="true"><reportElement x="110" y="0" width="260" height="26" forecolor="#FFFFFF" backcolor="#6C757D" mode="Opaque"/><box><pen lineWidth="0.5" lineColor="#CED4DA"/></box><textElement textAlignment="Left" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement><textFieldExpression><![CDATA[$V{REPORT_COUNT} + ($V{REPORT_COUNT}.intValue() == 1 ? " producto" : " productos")]]></textFieldExpression></textField>
+            <textField isBlankWhenNull="true"><reportElement x="370" y="0" width="120" height="26" forecolor="#FFFFFF" backcolor="#6C757D" mode="Opaque"><printWhenExpression><![CDATA[$P{VER_COSTOS}]]></printWhenExpression></reportElement><box><pen lineWidth="0.5" lineColor="#CED4DA"/></box><textElement textAlignment="Left" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement><textFieldExpression><![CDATA[""]]></textFieldExpression></textField>
+            <textField isBlankWhenNull="true"><reportElement x="490" y="0" width="120" height="26" forecolor="#FFFFFF" backcolor="#6C757D" mode="Opaque"/><box><pen lineWidth="0.5" lineColor="#CED4DA"/></box><textElement textAlignment="Left" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement><textFieldExpression><![CDATA[""]]></textFieldExpression></textField>
+            <textField isBlankWhenNull="true"><reportElement x="610" y="0" width="110" height="26" forecolor="#FFFFFF" backcolor="#6C757D" mode="Opaque"><printWhenExpression><![CDATA[$P{VER_COSTOS}]]></printWhenExpression></reportElement><box><pen lineWidth="0.5" lineColor="#CED4DA"/></box><textElement textAlignment="Left" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement><textFieldExpression><![CDATA[""]]></textFieldExpression></textField>
+            <textField isBlankWhenNull="true"><reportElement x="720" y="0" width="70" height="26" forecolor="#FFFFFF" backcolor="#6C757D" mode="Opaque"/><box><pen lineWidth="0.5" lineColor="#CED4DA"/></box><textElement textAlignment="Right" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement><textFieldExpression><![CDATA[$V{total_stock}]]></textFieldExpression></textField>
+            <textField isBlankWhenNull="true"><reportElement x="790" y="0" width="130" height="26" forecolor="#FFFFFF" backcolor="#6C757D" mode="Opaque"/><box><pen lineWidth="0.5" lineColor="#CED4DA"/></box><textElement textAlignment="Left" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement><textFieldExpression><![CDATA[""]]></textFieldExpression></textField>
+            <textField isBlankWhenNull="true"><reportElement x="920" y="0" width="120" height="26" forecolor="#FFFFFF" backcolor="#6C757D" mode="Opaque"/><box><pen lineWidth="0.5" lineColor="#CED4DA"/></box><textElement textAlignment="Left" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement><textFieldExpression><![CDATA[""]]></textFieldExpression></textField>
+        </band>
+    </summary>
 </jasperReport>

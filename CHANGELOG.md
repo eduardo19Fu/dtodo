@@ -6,6 +6,12 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## [Unreleased]
 
+### Cambiado — Precio de venta en despachos y bodega; el costo solo para el administrador
+- Despachos y devoluciones de bodega, inventario de bodega y los reportes de existencias y despachos muestran el **precio de venta** a todos los roles; el costo (precio de compra), sus subtotales y el total al costo siguen solo para el administrador.
+- El precio de venta de cada línea y el total a precio de venta se guardan al registrar el despacho o la devolución. Script nuevo `sql/bodegas/09_precio_venta_despachos_devoluciones.sql`: agrega las columnas y completa lo ya registrado con el precio de venta actual (el histórico no existía). Aplicarlo antes del jar.
+- Los comprobantes PDF imprimen precio de venta, subtotal y total de venta para todos; el administrador además ve el total al costo.
+- El Excel de inventario de sucursales (`productos_excel.jrxml`) agrega una fila de totales (productos y unidades), como el de bodega.
+
 ### Cambiado — Nuevo diseño del PDF de la nota de crédito
 - `rpt_nota_credito.jrxml` usa el mismo diseño que la proforma mayorista y el recibo de caja: tarjeta azul con el número, la fecha y la página, estado de la nota, tarjeta con los datos del cliente y del documento origen (factura o proforma), tabla con filas alternas y total destacado con la cantidad en letras.
 - Nuevo: observaciones en un recuadro, descuento solo cuando existe, precio unitario con hasta tres decimales y firmas de quien autoriza y del cliente. Se conserva la consulta y la lógica del precio unitario; solo se agrega el número de proforma y la cantidad en letras.

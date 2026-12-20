@@ -88,7 +88,8 @@
           <th class="col-sucursal">Destino</th>
           <th class="col-recibe">Recibe</th>
           <th class="col-lineas">Productos</th>
-          <th class="col-total" *ngIf="verCostos">Total</th>
+          <th class="col-total">Total venta</th>
+          <th class="col-total" *ngIf="verCostos">Total costo</th>
           <th class="col-estado">Estado</th>
           <th class="col-opciones">Opciones</th>
         </tr>
@@ -110,7 +111,8 @@
           </td>
           <td class="col-recibe" data-label="Recibe"><span class="cell-ellipsis" [title]="despacho.recibidoPor">{{despacho.recibidoPor}}</span></td>
           <td class="col-lineas" data-label="Productos">{{despacho.totalLineas}}</td>
-          <td class="col-total" data-label="Total" *ngIf="verCostos">{{despacho.total | currency: "Q" : "symbol"}}</td>
+          <td class="col-total" data-label="Total venta">{{despacho.totalVenta | currency: "Q" : "symbol"}}</td>
+          <td class="col-total" data-label="Total costo" *ngIf="verCostos">{{despacho.total | currency: "Q" : "symbol"}}</td>
           <td class="col-estado" data-label="Estado">
             <span class="listing-status-pill" [ngClass]="claseEstado(despacho.estado)">{{etiquetaEstado(despacho.estado)}}</span>
           </td>

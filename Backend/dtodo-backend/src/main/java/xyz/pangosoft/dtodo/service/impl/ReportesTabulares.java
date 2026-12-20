@@ -43,8 +43,9 @@ final class ReportesTabulares {
                 Columna.texto("Estado", 11, f -> f.get("estado_etiqueta")),
                 Columna.entero("Líneas", f -> f.get("lineas"), false),
                 Columna.entero("Unidades", f -> f.get("unidades"), true)));
+        // Un despacho cancelado no mueve inventario: no suma al total valorizado.
+        columnas.add(Columna.dinero("Total a precio de venta", f -> "CANCELADO".equals(f.get("estado_codigo")) ? null : f.get("total_venta"), true));
         if (costos) {
-            // Un despacho cancelado no mueve inventario: no suma al total valorizado.
             columnas.add(Columna.dinero("Total al costo", f -> "CANCELADO".equals(f.get("estado_codigo")) ? null : f.get("total"), true));
         }
         long realizados = contar(filas, "estado_codigo", "REALIZADO");
@@ -53,13 +54,16 @@ final class ReportesTabulares {
                 new Resumen("Despachos", entero(filas.size()), Tono.FUERTE),
                 new Resumen("Realizados", entero(realizados), Tono.NORMAL),
                 new Resumen("Pendientes de aprobación", entero(pendientes), Tono.NORMAL)));
-        if (costos) {
-            BigDecimal total = BigDecimal.ZERO;
-            for (Map<String, Object> fila : filas) {
-                if (!"CANCELADO".equals(fila.get("estado_codigo"))) {
-                    total = total.add(numero(fila.get("total")));
-                }
+        BigDecimal totalVenta = BigDecimal.ZERO;
+        BigDecimal total = BigDecimal.ZERO;
+        for (Map<String, Object> fila : filas) {
+            if (!"CANCELADO".equals(fila.get("estado_codigo"))) {
+                totalVenta = totalVenta.add(numero(fila.get("total_venta")));
+                total = total.add(numero(fila.get("total")));
             }
+        }
+        resumen.add(new Resumen("Total a precio de venta", dinero(totalVenta), Tono.NORMAL));
+        if (costos) {
             resumen.add(new Resumen("Total valorizado al costo", dinero(total), Tono.NORMAL));
         } else {
             resumen.add(new Resumen("Unidades despachadas", entero(suma(filas, "unidades").longValue()), Tono.NORMAL));
@@ -81,7 +85,9 @@ final class ReportesTabulares {
                 Columna.texto("Categoría", 18, f -> f.get("categoria")),
                 Columna.entero("Existencia", f -> f.get("existencia"), true),
                 Columna.entero("Stock mínimo", f -> f.get("stock_minimo"), false),
-                Columna.texto("Alerta", 12, f -> bajoMinimo(f) ? "Bajo el mínimo" : "")));
+                Columna.texto("Alerta", 12, f -> bajoMinimo(f) ? "Bajo el mínimo" : ""),
+                Columna.dinero("Precio de venta", f -> f.get("precio_venta"), false),
+                Columna.dinero("Valor a precio de venta", f -> f.get("valor_venta"), true)));
         if (costos) {
             columnas.add(Columna.dinero("Costo unitario", f -> f.get("costo_unitario"), false));
             columnas.add(Columna.dinero("Valor total", f -> f.get("valor_total"), true));
@@ -90,7 +96,8 @@ final class ReportesTabulares {
         List<Resumen> resumen = new ArrayList<>(Arrays.asList(
                 new Resumen("Productos", entero(filas.size()), Tono.FUERTE),
                 new Resumen("Unidades en existencia", entero(suma(filas, "existencia").longValue()), Tono.NORMAL),
-                new Resumen("Bajo el stock mínimo", entero(bajo), bajo > 0 ? Tono.ALERTA : Tono.NORMAL)));
+                new Resumen("Bajo el stock mínimo", entero(bajo), bajo > 0 ? Tono.ALERTA : Tono.NORMAL),
+                new Resumen("Valor a precio de venta", dinero(suma(filas, "valor_venta")), Tono.NORMAL)));
         if (costos) {
             resumen.add(new Resumen("Valor al costo", dinero(suma(filas, "valor_total")), Tono.NORMAL));
         }
@@ -99,7 +106,7 @@ final class ReportesTabulares {
                 .subtitulo(texto(parametros.get("BODEGA")))
                 .derecha("AL DÍA", hoy)
                 .nota("Los productos en o por debajo del stock mínimo configurado se marcan como «Bajo el mínimo»."
-                        + (costos ? " El valor se calcula al costo de compra actual." : ""))
+                        + " El valor a precio de venta usa el precio de venta actual." + (costos ? " El valor al costo usa el costo de compra actual." : ""))
                 .resumen(resumen);
         return salida(formato, "Existencias de bodega", cabecera, columnas, filas, ALTO,
                 Arrays.asList(texto(parametros.get("BODEGA")), "Al " + hoy));

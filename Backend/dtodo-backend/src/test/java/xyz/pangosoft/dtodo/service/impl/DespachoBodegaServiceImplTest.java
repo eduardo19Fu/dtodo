@@ -74,9 +74,9 @@ class DespachoBodegaServiceImplTest {
     private final Usuario bodeguero = Usuario.builder().idUsuario(9).usuario("bodeguero").build();
     private final Usuario admin = Usuario.builder().idUsuario(1).usuario("admin").build();
     private final Producto cuaderno = Producto.builder().idProducto(10).codProducto("C-10").nombre("Cuaderno")
-            .precioCompra(new BigDecimal("12.50")).build();
+            .precioCompra(new BigDecimal("12.50")).precioVenta(new BigDecimal("20.00")).build();
     private final Producto lapiz = Producto.builder().idProducto(11).codProducto("L-11").nombre("Lápiz")
-            .precioCompra(new BigDecimal("1.25")).build();
+            .precioCompra(new BigDecimal("1.25")).precioVenta(new BigDecimal("2.00")).build();
 
     private void prepararEntorno() {
         when(bodegaService.findActivaById(1)).thenReturn(bodega);
@@ -126,11 +126,15 @@ class DespachoBodegaServiceImplTest {
         assertEquals(norte, despacho.getSucursalDestino());
         // 4 x 12.50 + 20 x 1.25 = 50.00 + 25.00
         assertEquals(new BigDecimal("75.00"), despacho.getTotal());
+        // A precio de venta: 4 x 20.00 + 20 x 2.00 = 80.00 + 40.00
+        assertEquals(new BigDecimal("120.00"), despacho.getTotalVenta());
 
         DespachoBodegaDetalle primero = despacho.getItems().get(0);
         assertEquals(cuaderno, primero.getProducto());
         assertEquals(new BigDecimal("12.50"), primero.getPrecioUnitario());
         assertEquals(new BigDecimal("50.00"), primero.getSubTotal());
+        assertEquals(new BigDecimal("20.00"), primero.getPrecioVenta());
+        assertEquals(new BigDecimal("80.00"), primero.getSubTotalVenta());
         assertEquals(50, primero.getExistenciaBodega());
 
         verify(inventarioBodegaService).registrarMovimiento(eq(bodega), eq(cuaderno),

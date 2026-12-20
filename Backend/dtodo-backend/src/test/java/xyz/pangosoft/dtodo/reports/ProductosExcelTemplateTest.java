@@ -70,4 +70,52 @@ class ProductosExcelTemplateTest {
             assertTrue(conCostos.contiene("8.50"));
         }
     }
+
+    @Test
+    void agregaUnaFilaDeTotalesConLasUnidadesYElNumeroDeProductos() throws Exception {
+        try (InputStream template = getClass().getResourceAsStream("/reports/productos_excel.jrxml")) {
+            JasperReport report = JasperCompileManager.compileReport(template);
+            Map<String, Object> parametros = new HashMap<>();
+            parametros.put(JRParameter.IS_IGNORE_PAGINATION, true);
+            parametros.put("idSucursal", 1);
+            List<Map<String, ?>> varias = filas();
+            Map<String, Object> otra = new HashMap<>(filas().get(0).entrySet().stream()
+                    .collect(java.util.stream.Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)));
+            otra.put("stock", 6);
+            varias.add(otra);
+
+            TextosImpresos impresos = new TextosImpresos(JasperFillManager.fillReport(
+                    report, parametros, new JRMapCollectionDataSource(varias)));
+
+            assertTrue(impresos.contiene("Total"));
+            assertTrue(impresos.contiene("2 productos"));
+            assertTrue(impresos.contiene("10"), "Debe sumar las existencias: 4 + 6");
+
+            net.sf.jasperreports.engine.JasperPrint print = JasperFillManager.fillReport(
+                    report, parametros, new JRMapCollectionDataSource(varias));
+            java.io.ByteArrayOutputStream salida = new java.io.ByteArrayOutputStream();
+            net.sf.jasperreports.engine.export.ooxml.JRXlsxExporter exporter =
+                    new net.sf.jasperreports.engine.export.ooxml.JRXlsxExporter();
+            exporter.setExporterInput(new net.sf.jasperreports.export.SimpleExporterInput(print));
+            exporter.setExporterOutput(new net.sf.jasperreports.export.SimpleOutputStreamExporterOutput(salida));
+            net.sf.jasperreports.export.SimpleXlsxReportConfiguration configuracion =
+                    new net.sf.jasperreports.export.SimpleXlsxReportConfiguration();
+            configuracion.setDetectCellType(true);
+            configuracion.setRemoveEmptySpaceBetweenRows(true);
+            configuracion.setRemoveEmptySpaceBetweenColumns(true);
+            exporter.setConfiguration(configuracion);
+            exporter.exportReport();
+            try (org.apache.poi.ss.usermodel.Workbook libro =
+                         new org.apache.poi.xssf.usermodel.XSSFWorkbook(new java.io.ByteArrayInputStream(salida.toByteArray()))) {
+                org.apache.poi.ss.usermodel.Sheet hoja = libro.getSheetAt(0);
+                org.apache.poi.ss.usermodel.Row ultima = hoja.getRow(hoja.getLastRowNum());
+                java.util.List<String> celdas = new ArrayList<>();
+                for (org.apache.poi.ss.usermodel.Cell celda : ultima) {
+                    celdas.add(new org.apache.poi.ss.usermodel.DataFormatter().formatCellValue(celda));
+                }
+                assertTrue(celdas.contains("Total"), "La última fila es la de totales: " + celdas);
+                assertTrue(celdas.contains("10"), "Con las existencias sumadas: " + celdas);
+            }
+        }
+    }
 }
