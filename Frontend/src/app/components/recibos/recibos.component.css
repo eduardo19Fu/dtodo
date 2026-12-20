@@ -1,0 +1,108 @@
+/* Los estilos de botones, campos, resúmenes, avisos y tablas son los compartidos de src/styles.css (listing-*). */
+.action-buttons { gap: 0.35rem; }
+
+:host .receipt-list > .card-body { container: receipt-list / inline-size; }
+:host .receipt-list .recibos-filters {
+  align-items: end;
+  display: grid;
+  gap: 12px 16px;
+  grid-template-columns: var(--receipt-filter-columns, repeat(2, minmax(0, 1fr)));
+}
+:host .receipt-list .recibos-filters > div { min-width: 0; }
+:host .receipt-list .recibos-filters .listing-field { gap: 0; }
+:host .receipt-date-filters { grid-column: var(--receipt-filter-span, 1 / -1); }
+:host .receipt-date-filters .listing-date-range { grid-template-columns: var(--receipt-date-columns, repeat(2, minmax(0, 1fr))); gap: 12px 16px; }
+:host .receipt-filter-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; grid-column: var(--receipt-filter-span, 1 / -1); justify-content: flex-end; }
+:host .receipt-filter-actions > .btn { flex: var(--receipt-action-flex, 0 1 auto); justify-content: center; }
+:host .receipt-filter-actions .btn.listing-page-action { min-height: 50px; padding: 8px 12px; }
+:host .receipt-filter-actions .btn.filter-button { min-height: 50px; padding: 8px 16px; }
+:host .receipt-canceled-toggle {
+  align-items: center;
+  background: #fff;
+  border: 1px solid #cbd6e2;
+  border-radius: 7px;
+  box-sizing: border-box;
+  color: #344459;
+  cursor: pointer;
+  display: flex;
+  font-size: 14px;
+  font-weight: 500;
+  gap: 12px;
+  height: 50px;
+  justify-content: space-between;
+  margin: 0;
+  padding: 8px 12px;
+}
+:host .receipt-canceled-toggle > span { min-width: 0; }
+:host .receipt-canceled-toggle .listing-switch { flex: 0 0 40px; margin: 0; }
+:host .receipt-canceled-toggle:focus-within { border-color: var(--app-blue-700); box-shadow: 0 0 0 3px rgba(var(--app-accent-rgb), 0.14); }
+:host .receipt-list-caption { color: #607087; display: flex; flex-wrap: wrap; font-size: 13px; gap: 8px 16px; justify-content: space-between; line-height: 1.5; margin-bottom: 14px; }
+:host .receipt-list .table thead th { padding: 10px 12px; }
+:host .receipt-list .table tbody td { padding: 10px 12px; }
+:host .receipt-list .table .text-muted { margin-top: 2px; }
+:host .receipt-list .listing-id-pill { padding: 3px 6px; }
+:host .receipt-list .listing-status-pill { padding: 3px 6px; }
+:host .receipt-list .btn.listing-table-action { border-radius: 6px; height: 32px; min-height: 32px; min-width: 32px; width: 32px; }
+:host .receipt-list .action-buttons { gap: 6px; }
+
+@media (pointer: coarse) {
+  :host .receipt-list .btn.listing-table-action { min-height: 44px; min-width: 44px; }
+}
+
+/* Lista de clientes que aparece bajo el buscador del formulario. */
+.buscador { position: relative; }
+.resultados {
+  border-radius: 10px;
+  box-shadow: 0 10px 24px rgba(33, 61, 99, 0.16);
+  left: 0;
+  max-height: 16rem;
+  overflow-y: auto;
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 20;
+}
+.resultados .list-group-item { cursor: pointer; }
+.resultados .list-group-item.sin-resultados { color: #6c7a8d; cursor: default; font-size: 0.9rem; }
+
+/* Campo de búsqueda: el icono a la izquierda lo distingue de un cuadro de texto cualquiera. */
+.cliente-buscador { position: relative; }
+.cliente-buscador > .fas {
+  color: #6c7a8d;
+  left: 0.95rem;
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.cliente-buscador > input.form-control { padding-left: 2.6rem; padding-right: 2.6rem; }
+.cliente-buscador.is-elegido > .fas { color: #198754; }
+.cliente-buscador.is-elegido > input.form-control { border-color: #198754; font-weight: 600; }
+.cliente-quitar {
+  background: transparent;
+  border: 0;
+  color: #6c7a8d;
+  height: 2rem;
+  line-height: 2rem;
+  padding: 0;
+  position: absolute;
+  right: 0.5rem;
+  text-align: center;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2rem;
+}
+.cliente-quitar:hover { color: #c0392b; }
+
+:host .adjunto-formulario { align-items: center; background: #fff; border: 1px dashed #9fb2c8; border-radius: 7px; color: #3e526b; cursor: pointer; display: flex; font-size: 14px; gap: 8px; margin: 8px 0 0; min-height: 44px; padding: 8px 12px; }
+:host .adjunto-formulario:hover { border-color: var(--app-blue-700); color: var(--app-blue-900); }
+:host .adjunto-formulario span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:host .adjunto-formulario .adjunto-quitar { background: none; border: 0; color: #9a3b3b; cursor: pointer; padding: 0 4px; }
+
+/* Un solo recibo para varios pedidos. */
+.varios-toggle { background: none; border: 0; color: #2b5fb4; cursor: pointer; font-size: 13px; font-weight: 600; margin-top: 8px; padding: 0; }
+.varios-toggle:hover { text-decoration: underline; }
+.varios-pedidos { background: #f6f8fb; border: 1px solid #e1e6ee; border-radius: 8px; margin-top: 8px; padding: 10px 12px; }
+.varios-fila { align-items: center; display: flex; gap: 12px; justify-content: space-between; padding: 4px 0; }
+.varios-pedido { align-items: center; display: flex; flex: 1; font-weight: 500; gap: 8px; margin: 0; }
+.varios-monto { max-width: 130px; text-align: right; }

@@ -27,13 +27,23 @@ export class ClienteService {
     return this.http.get<Cliente[]>(`${this.url}/clientes`);
   }
 
-  getListado(page: number, size: number, filtro: string, orden: string, direccion: string): Observable<any> {
-    const params = new HttpParams()
+  getListado(page: number, size: number, filtro: string, orden: string, direccion: string,
+             tipoCliente?: string, idRuta?: number, nitInvalido?: boolean): Observable<any> {
+    let params = new HttpParams()
       .set('page', page.toString())
       .set('size', size.toString())
       .set('filtro', filtro || '')
       .set('orden', orden)
       .set('direccion', direccion);
+    if (tipoCliente) {
+      params = params.set('tipoCliente', tipoCliente);
+    }
+    if (idRuta) {
+      params = params.set('idRuta', idRuta.toString());
+    }
+    if (nitInvalido) {
+      params = params.set('nitInvalido', 'true');
+    }
     return this.http.get(`${this.url}/clientes/listado`, { params });
   }
 
@@ -64,6 +74,16 @@ export class ClienteService {
     return this.http.get<Cliente>(`${this.url}/clientes/nit/${nit}`);
   }
 
+  /** Cuántos clientes tienen un NIT escrito que no es válido (solo administrador). */
+  getCantidadNitInvalidos(): Observable<number> {
+    return this.http.get<number>(`${this.url}/clientes/cantidad-nit-invalidos`);
+  }
+
+  /** Busca por el código con el que el negocio identifica al cliente (por defecto su teléfono). */
+  getClienteByCodigo(codigo: string): Observable<Cliente> {
+    return this.http.get<Cliente>(`${this.url}/clientes/codigo/${encodeURIComponent(codigo)}`);
+  }
+
   getTotalClientes(): Observable<any> {
     return this.http.get<any>(`${this.url}/clientes/cantidad-clientes`).pipe(
       catchError(e => {
@@ -76,6 +96,10 @@ export class ClienteService {
   create(cliente: Cliente): Observable<any> {
     return this.http.post<any>(`${this.url}/clientes`, cliente).pipe(
       catchError(e => {
+        // Las reglas de negocio (422) las muestra la pantalla con el mensaje del servidor.
+        if (e.status === 422) {
+          return throwError(e);
+        }
         swal.fire(e.error.mensaje, e.error.error, 'error');
         return throwError(e);
       })
@@ -85,6 +109,9 @@ export class ClienteService {
   update(cliente: Cliente): Observable<any> {
     return this.http.put<any>(`${this.url}/clientes`, cliente).pipe(
       catchError(e => {
+        if (e.status === 422) {
+          return throwError(e);
+        }
         swal.fire(e.error.mensaje, e.error.error, 'error');
         return throwError(e);
       })

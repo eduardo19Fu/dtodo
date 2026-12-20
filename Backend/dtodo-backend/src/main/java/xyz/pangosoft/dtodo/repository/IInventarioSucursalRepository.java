@@ -18,6 +18,12 @@ import xyz.pangosoft.dtodo.util.TerminosBusqueda;
 
 public interface IInventarioSucursalRepository extends JpaRepository<InventarioSucursal, Long> {
 
+    @Query("select new xyz.pangosoft.dtodo.dto.DashboardInventarioDto(count(i), " +
+            "sum(case when i.stock <= 0 then 1L else 0L end), " +
+            "sum(case when i.stock > 0 and i.stock < i.stockMinimo then 1L else 0L end)) " +
+            "from InventarioSucursal i where i.sucursal.idSucursal = :idSucursal")
+    xyz.pangosoft.dtodo.dto.DashboardInventarioDto resumenDashboard(@Param("idSucursal") Integer idSucursal);
+
 	Optional<InventarioSucursal> findBySucursal_IdSucursalAndProducto_IdProducto(Integer idSucursal, Integer idProducto);
 
 	@Lock(LockModeType.PESSIMISTIC_WRITE)

@@ -29,6 +29,21 @@ import { NotasCreditoComponent } from './components/notas-credito/notas-credito.
 import { CreateNotaComponent } from './components/notas-credito/create-nota/create-nota.component';
 import { SucursalesComponent } from './components/sucursales/sucursales.component';
 import { CreateSucursalComponent } from './components/sucursales/create-sucursal/create-sucursal.component';
+import { RutasComponent } from './components/rutas/rutas.component';
+import { PedidosComponent } from './components/pedidos/pedidos.component';
+import { AutorizacionesComponent } from './components/autorizaciones/autorizaciones.component';
+import { ComisionesComponent } from './components/comisiones/comisiones.component';
+import { ComisionesTiendaComponent } from './components/comisiones-tienda/comisiones-tienda.component';
+import { EmpaquePedidoComponent } from './components/empaque-pedido/empaque-pedido.component';
+import { NoDespachadosComponent } from './components/no-despachados/no-despachados.component';
+import { BultosComponent } from './components/bultos/bultos.component';
+import { RecibosComponent } from './components/recibos/recibos.component';
+import { ChequesComponent } from './components/cheques/cheques.component';
+import { CobranzaComponent } from './components/cobranza/cobranza.component';
+import { DevolucionesClienteComponent } from './components/devoluciones-cliente/devoluciones-cliente.component';
+import { IndicadoresComponent } from './components/indicadores/indicadores.component';
+import { DescuentosComponent } from './components/descuentos/descuentos.component';
+import { CreateRutaComponent } from './components/rutas/create-ruta/create-ruta.component';
 import { ProveedoresComponent } from './components/proveedores/proveedores.component';
 import { CreateProveedorComponent } from './components/proveedores/create-proveedor/create-proveedor.component';
 import { ComprasComponent } from './components/compras/compras.component';
@@ -48,7 +63,7 @@ const appRoutes: Routes = [
     { path: 'home', component: HomeComponent, canActivate: [AuthGuard] },
 
     /****** MENUS DE PRODUCTOS ******/
-    { path: 'productos/index', component: ProductosComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN', 'ROLE_INVENTARIO', 'ROLE_COBRADOR'] } },
+    { path: 'productos/index', component: ProductosComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_VENDEDOR', 'ROLE_ADMIN', 'ROLE_INVENTARIO', 'ROLE_COBRADOR'] } },
     { path: 'productos/create', component: CreateProductoComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN', 'ROLE_INVENTARIO'] } },
     { path: 'productos/create/:id', component: CreateProductoComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN', 'ROLE_INVENTARIO'] } },
     { path: 'productos/marcas/index', component: MarcasProductoComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN', 'ROLE_INVENTARIO'] } },
@@ -61,14 +76,14 @@ const appRoutes: Routes = [
     { path: 'productos/inventario/create', component: CreateMovimientoComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN', 'ROLE_INVENTARIO'] } },
 
     /****** MENUS DE PROFORMAS ******/
-    { path: 'proformas/index', component: ProformasComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN', 'ROLE_COBRADOR', 'ROLE_INVENTARIO'] } },
-    { path: 'proformas/create', component: CreateProformaComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN', 'ROLE_COBRADOR', 'ROLE_INVENTARIO'] } },
-    { path: 'proformas/create/:proformaId', component: CreateProformaComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN', 'ROLE_COBRADOR', 'ROLE_INVENTARIO'] } },
+    { path: 'proformas/index', component: ProformasComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_VENDEDOR', 'ROLE_ADMIN', 'ROLE_COBRADOR', 'ROLE_INVENTARIO'] } },
+    { path: 'proformas/create', component: CreateProformaComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_VENDEDOR', 'ROLE_ADMIN', 'ROLE_COBRADOR', 'ROLE_INVENTARIO'] } },
+    { path: 'proformas/create/:proformaId', component: CreateProformaComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_VENDEDOR', 'ROLE_ADMIN', 'ROLE_COBRADOR', 'ROLE_INVENTARIO'] } },
     
     /****** MENUS DE FACTURAS ******/
     { path: 'facturas/index', component: FacturasComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN', 'ROLE_COBRADOR'] } },
     { path: 'facturas/create', component: CreateFacturaComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN', 'ROLE_COBRADOR'] } },
-    { path: 'facturas/create/:proformaId', component: CreateFacturaComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN', 'ROLE_COBRADOR', 'ROLE_INVENTARIO'] } },
+    { path: 'facturas/create/:proformaId', component: CreateFacturaComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_VENDEDOR', 'ROLE_ADMIN', 'ROLE_COBRADOR', 'ROLE_INVENTARIO'] } },
     
     // {
     //     path: 'facturas/create/:id',
@@ -97,9 +112,9 @@ const appRoutes: Routes = [
     },
 
     /****** MENUS DE CLIENTES ******/
-    { path: 'clientes/index', component: ClientesComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN', 'ROLE_COBRADOR'] } },
-    { path: 'clientes/create', component: CreateClienteComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN', 'ROLE_COBRADOR'] } },
-    { path: 'clientes/create/:id', component: CreateClienteComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN', 'ROLE_COBRADOR'] } },
+    { path: 'clientes/index', component: ClientesComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_VENDEDOR', 'ROLE_ADMIN', 'ROLE_COBRADOR'] } },
+    { path: 'clientes/create', component: CreateClienteComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_VENDEDOR', 'ROLE_ADMIN', 'ROLE_COBRADOR'] } },
+    { path: 'clientes/create/:id', component: CreateClienteComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_VENDEDOR', 'ROLE_ADMIN', 'ROLE_COBRADOR'] } },
 
     /****** MENUS DE USUARIOS ******/
     { path: 'usuarios/index', component: UsuariosComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN'] } },
@@ -119,6 +134,26 @@ const appRoutes: Routes = [
         canActivate: [AuthGuard, RoleGuard],
         data: { role: ['ROLE_ADMIN'] }
     },
+
+    /****** MENUS DE RUTAS ******/
+    { path: 'indicadores/index', component: IndicadoresComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN'] } },
+    { path: 'devoluciones-cliente/index', component: DevolucionesClienteComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN'] } },
+    { path: 'cobranza/index', component: CobranzaComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN', 'ROLE_COBRADOR'] } },
+    { path: 'recibos/index', component: RecibosComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN', 'ROLE_COBRADOR'] } },
+    { path: 'cheques/index', component: ChequesComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN', 'ROLE_COBRADOR'] } },
+    { path: 'comisiones/index', component: ComisionesComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN'] } },
+    { path: 'empaques/bultos', component: BultosComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN', 'ROLE_BODEGA'] } },
+    { path: 'empaques/no-despachados', component: NoDespachadosComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN', 'ROLE_BODEGA'] } },
+    { path: 'empaques/pedido/:id', component: EmpaquePedidoComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN', 'ROLE_BODEGA'] } },
+    { path: 'comisiones-tienda/index', component: ComisionesTiendaComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN'] } },
+    { path: 'autorizaciones/index', component: AutorizacionesComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN'] } },
+    { path: 'pedidos/index', component: PedidosComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN', 'ROLE_BODEGA', 'ROLE_VENDEDOR', 'ROLE_REPARTIDOR'] } },
+    { path: 'rutas/index', component: RutasComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN'] } },
+    { path: 'rutas/create', component: CreateRutaComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN'] } },
+    { path: 'rutas/create/:id', component: CreateRutaComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN'] } },
+
+    /****** MENU DE DESCUENTOS MAYORISTAS ******/
+    { path: 'descuentos/index', component: DescuentosComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN'] } },
 
     /****** MENUS DE PROVEEDORES ******/
     { path: 'proveedores/index', component: ProveedoresComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN'] } },

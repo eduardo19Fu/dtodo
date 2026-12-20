@@ -21,6 +21,12 @@ import java.util.Optional;
 
 public interface IFacturaRepository extends JpaRepository<Factura, Long> {
 
+    @Query("select new xyz.pangosoft.dtodo.dto.ActividadDashboardDto(day(f.fecha), count(f), sum(f.total)) " +
+            "from Factura f where f.usuario.idUsuario = :idUsuario and f.fecha >= :desde and f.fecha < :hasta " +
+            "and f.estado.estado <> 'ANULADO' group by day(f.fecha) order by day(f.fecha)")
+    List<xyz.pangosoft.dtodo.dto.ActividadDashboardDto> actividadDashboard(@Param("idUsuario") Integer idUsuario,
+            @Param("desde") Date desde, @Param("hasta") Date hasta);
+
     @Query(value = "Select get_cant_ventas()", nativeQuery = true)
     Integer getCantidadVentas();
 
@@ -31,6 +37,21 @@ public interface IFacturaRepository extends JpaRepository<Factura, Long> {
 
     List<Factura> findByFechaBetween(Date iniDate, Date endDate);
 
+    /** Todas las facturas emitidas de una proforma, también las anuladas, de la más antigua a la más reciente. */
+    List<Factura> findByIdProformaOrigenOrderByIdFactura(Long idProformaOrigen);
+
+    Optional<Factura> findFacturaByNoFactura(Long noFactura);
+
+    /** Nombre del estado ANULADO: una factura anulada ya no cuenta para la proforma, que se puede volver a facturar. */
+    String ESTADO_ANULADA = "ANULADO";
+
+    /** Factura vigente (no anulada) de una proforma; vacío si no tiene o si solo tuvo facturas anuladas. */
+    Optional<Factura> findFirstByIdProformaOrigenAndEstado_EstadoNot(Long idProformaOrigen, String estado);
+
+    default Optional<Factura> findVigenteByProformaOrigen(Long idProformaOrigen) {
+        return findFirstByIdProformaOrigenAndEstado_EstadoNot(idProformaOrigen, ESTADO_ANULADA);
+    }
+
     /**
      * Bloquea la fila de la proforma. Al emitir una factura se toma antes de revisar las vigentes: dos facturas
      * simultáneas de la misma proforma se serializan y la segunda ve la primera.
@@ -39,14 +60,17 @@ public interface IFacturaRepository extends JpaRepository<Factura, Long> {
     @Query("select p from Proforma p where p.idProforma = :idProforma")
     Optional<Proforma> bloquearProforma(@Param("idProforma") Long idProforma);
 
-    /** Facturas vigentes (no anuladas) de la proforma, con lectura bloqueante. */
+    /** Facturas vigentes de la proforma, con lectura bloqueante (ve lo último confirmado, no una vista anterior). */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select f from Factura f where f.idProformaOrigen = :idProformaOrigen and f.estado.estado <> 'ANULADO' order by f.idFactura")
     List<Factura> bloquearVigentesDeProforma(@Param("idProformaOrigen") Long idProformaOrigen);
 
-    Optional<Factura> findFacturaByNoFactura(Long noFactura);
-
     Optional<Factura> findFacturaByCorrelativoSatAndSerieSat(String correlativoSat, String serieSat);
+
+    /** Las facturas vigentes (no anuladas) de un período, con su usuario y la ruta y vendedor del cliente: la base de la comisión de tienda. */
+    @Query("select distinct f from Factura f left join fetch f.usuario left join fetch f.cliente c left join fetch c.ruta r "
+            + "left join fetch r.vendedor where f.fecha >= :desde and f.fecha < :hasta and f.estado.estado <> 'ANULADO' order by f.fecha")
+    List<Factura> vigentesEntre(@Param("desde") java.util.Date desde, @Param("hasta") java.util.Date hasta);
 
     @Query("select new xyz.pangosoft.dtodo.dto.DocumentoOrigenNotaDto(" +
             "f.idFactura, c.idCliente, c.nombre, f.correlativoSat, f.serieSat) " +

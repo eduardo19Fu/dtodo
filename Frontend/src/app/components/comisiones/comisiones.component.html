@@ -1,0 +1,230 @@
+<header class="management-header">
+  <div class="management-heading">
+    <h1>{{title}}</h1>
+    <app-sucursal-subtitulo></app-sucursal-subtitulo>
+    <p>Define metas y revisa las comisiones sobre lo entregado, menos las devoluciones.</p>
+  </div>
+  <div class="listing-actions"><div class="selector-anio">
+          <button type="button" class="btn btn-sm listing-table-action listing-action-view" (click)="cambiarAnio(-1)" [disabled]="cargando"
+            aria-label="Año anterior" appTooltip="Año anterior">
+            <i class="fas fa-chevron-left"></i>
+          </button>
+          <span class="anio-actual">{{anio}}</span>
+          <button type="button" class="btn btn-sm listing-table-action listing-action-view" (click)="cambiarAnio(1)" [disabled]="cargando"
+            aria-label="Año siguiente" appTooltip="Año siguiente">
+            <i class="fas fa-chevron-right"></i>
+          </button>
+        </div></div>
+</header>
+
+<details class="management-help">
+  <summary>Condiciones de la comisión</summary>
+  <p>Se aplica el porcentaje de la meta más alta alcanzada al total entregado menos las devoluciones.
+    Solo se liquida a los vendedores que completaron el año.</p>
+</details>
+
+<div *ngIf="errorCarga" class="listing-alert listing-alert-warning" role="alert">
+  <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+  <span class="listing-alert-text">No fue posible cargar las comisiones.</span>
+  <button type="button" class="btn listing-page-action listing-secondary-action listing-compact" (click)="cargar()">
+    <i class="fas fa-redo"></i> Reintentar
+  </button>
+</div>
+
+<div *ngIf="avance && liquidado" class="listing-alert listing-alert-success" role="status">
+  <i class="fas fa-lock" aria-hidden="true"></i>
+  <span class="listing-alert-text">
+    Año liquidado el {{avance.fechaLiquidacion | date: 'dd/MM/yyyy HH:mm'}}<span *ngIf="avance.liquidadoPor"> por {{avance.liquidadoPor}}</span>.
+    Lo que ves es lo que se guardó.
+  </span>
+  <button type="button" class="btn listing-page-action listing-danger-action listing-compact" (click)="deshacer()" [disabled]="trabajando">
+    <i class="fas fa-undo"></i> Deshacer liquidación
+  </button>
+</div>
+
+<div class="card listing-card">
+  <div class="card-header listing-card-header"><i class="fas fa-hand-holding-usd" aria-hidden="true"></i>Metas del año {{anio}}</div>
+  <div class="card-body">
+    <p class="listing-note" *ngIf="metas.length === 0 && !liquidado">Este año no tiene metas. Agrégalas o cópialas de otro año.</p>
+    <p class="listing-note" *ngIf="metas.length === 0 && liquidado">Este año se liquidó sin metas guardadas.</p>
+
+    <div class="listing-panel" *ngIf="metas.length > 0">
+      <div class="meta" *ngFor="let meta of metas; let i = index">
+        <span class="meta-numero">{{i + 1}}</span>
+        <div class="listing-field">
+          <label [for]="'monto' + i">Desde (Q entregados)</label>
+          <input type="number" class="form-control" min="0" step="1000" [(ngModel)]="meta.montoMinimo" [id]="'monto' + i"
+            [name]="'monto' + i" [disabled]="liquidado">
+        </div>
+        <div class="listing-field">
+          <label [for]="'porcentaje' + i">Porcentaje (%)</label>
+          <input type="number" class="form-control" min="0" max="100" step="0.25" [(ngModel)]="meta.porcentaje" [id]="'porcentaje' + i"
+            [name]="'porcentaje' + i" [disabled]="liquidado">
+        </div>
+        <button type="button" class="btn btn-sm listing-table-action listing-action-delete" (click)="quitarMeta(i)" *ngIf="!liquidado"
+          [attr.aria-label]="'Quitar la meta ' + (i + 1)" appTooltip="Quitar la meta">
+          <i class="fas fa-trash"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="listing-actions" *ngIf="!liquidado">
+      <button type="button" class="btn listing-page-action listing-secondary-action listing-compact" (click)="agregarMeta()" [disabled]="trabajando">
+        <i class="fas fa-plus"></i> Agregar meta
+      </button>
+      <button type="button" class="btn listing-page-action listing-secondary-action listing-compact" (click)="copiarMetas()"
+        [disabled]="trabajando || metas.length > 0">
+        <i class="fas fa-copy"></i> Copiar de otro año
+      </button>
+      <button type="button" class="btn listing-page-action listing-primary-action listing-compact" (click)="guardarMetas()"
+        [disabled]="trabajando || !metasModificadas">
+        <i class="fas fa-save"></i> Guardar metas
+      </button>
+      <button type="button" class="btn listing-page-action listing-ghost-action listing-compact" (click)="descartarCambios()" *ngIf="metasModificadas">
+        Descartar cambios
+      </button>
+    </div>
+    <p class="listing-note mt-2 mb-0">Cada meta pide un monto y un porcentaje mayores que la anterior. Las metas se alcanzan con lo entregado menos lo devuelto.</p>
+  </div>
+</div>
+
+<div class="card listing-card mt-3" *ngIf="historial.length > 0">
+  <div class="card-header listing-card-header historial-metas-encabezado" role="button" tabindex="0" [class.abierto]="historialAbierto"
+    [attr.aria-expanded]="historialAbierto" (click)="alternarHistorial()" (keydown.enter)="alternarHistorial()" (keydown.space)="$event.preventDefault(); alternarHistorial()">
+    <i class="fas fa-history" aria-hidden="true"></i>Historial de cambios de las metas
+    <span class="historial-metas-contador">{{historial.length}}</span>
+    <i class="fas fa-chevron-down historial-metas-chevron" aria-hidden="true"></i>
+  </div>
+  <div class="card-body" *ngIf="historialAbierto">
+    <ol class="listing-timeline">
+      <li *ngFor="let cambio of historial">
+        <span class="listing-timeline-icon" aria-hidden="true"><i class="fas" [ngClass]="cambio.accion === 'COPIAR' ? 'fa-copy' : (cambio.accion === 'CREAR' ? 'fa-plus' : 'fa-pen')"></i></span>
+        <div class="listing-timeline-body">
+          <div class="listing-timeline-head">
+            <strong>{{etiquetaCambio(cambio.accion)}}</strong>
+            <time>{{cambio.fecha | date: 'dd/MM/yyyy HH:mm'}}</time>
+          </div>
+          <div class="listing-timeline-who"><i class="fas fa-user" aria-hidden="true"></i> {{cambio.usuario}}</div>
+          <p class="listing-timeline-motivo" *ngIf="cambio.motivo"><em>Motivo:</em> {{cambio.motivo}}</p>
+          <div class="cambio-metas">
+            <div><span>Antes</span>{{textoMetas(cambio.antes)}}</div>
+            <div><span>Después</span>{{textoMetas(cambio.despues)}}</div>
+          </div>
+        </div>
+      </li>
+    </ol>
+  </div>
+</div>
+
+<div class="listing-stats" *ngIf="avance && avance.filas.length > 0">
+  <div class="listing-stat">
+    <span>Base de comisión</span><strong>{{avance.totalNeto | currency: 'Q' : 'symbol'}}</strong>
+    <small>{{avance.totalEntregado | currency: 'Q' : 'symbol'}} entregado − {{avance.totalDevuelto | currency: 'Q' : 'symbol'}} devuelto</small>
+  </div>
+  <div class="listing-stat is-success">
+    <span>{{liquidado ? 'Comisión liquidada' : 'A pagar a los marcados'}}</span>
+    <strong>{{(liquidado ? avance.totalComision : totalAPagar) | currency: 'Q' : 'symbol'}}</strong>
+    <small *ngIf="!liquidado">{{cantidadMarcados}} {{cantidadMarcados === 1 ? 'vendedor marcado' : 'vendedores marcados'}}</small>
+  </div>
+</div>
+
+<div class="card listing-card">
+  <div class="card-header listing-card-header"><i class="fas fa-hand-holding-usd" aria-hidden="true"></i>{{liquidado ? 'Comisiones liquidadas' : 'Avance de los vendedores'}}</div>
+  <div class="card-body">
+    <div *ngIf="cargando" class="text-center p-4">
+      <div class="spinner-border text-primary" role="status"><span class="sr-only">Cargando...</span></div>
+    </div>
+
+    <div *ngIf="!cargando && avance && avance.filas.length === 0" class="listing-empty-state">
+      <span class="listing-empty-icon" aria-hidden="true"><i class="fas fa-hand-holding-usd"></i></span>
+      <div class="listing-empty-state-body">
+        <h5>No hay vendedores para este año</h5>
+        <p>Aquí aparecen los vendedores activos y quienes hayan entregado en el año.</p>
+      </div>
+    </div>
+
+    <div class="table-responsive" *ngIf="avance && avance.filas.length > 0">
+      <table class="table table-hover table-striped table-bordered table-sm listing-data-table">
+        <thead>
+          <tr>
+            <th scope="col">Vendedor</th>
+            <th scope="col">Alta</th>
+            <th scope="col" class="text-right">Entregado</th>
+            <th scope="col" class="text-right">Devuelto</th>
+            <th scope="col" class="text-right">Base (neto)</th>
+            <th scope="col" class="text-right">Meta alcanzada</th>
+            <th scope="col" class="text-center">%</th>
+            <th scope="col" class="text-right">{{liquidado ? 'Comisión' : 'Comisión si completó'}}</th>
+            <th scope="col" class="text-right">Falta p/ siguiente</th>
+            <th scope="col" class="text-center">Completó el año</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let fila of avance.filas; trackBy: trackFila" [class.is-muted]="liquidado && !fila.completoAnio">
+            <td data-label="Vendedor">
+              <strong>{{fila.vendedor}}</strong>
+              <span *ngIf="!fila.activo" class="listing-status-pill listing-status-neutral ml-1">Inactivo</span>
+              <small *ngIf="fila.situacion === 'BLOQUE'" class="d-block text-info">
+                Ingresó el {{fila.periodoDesde | date: 'dd/MM/yyyy'}}: se le paga todo lo entregado desde su ingreso.
+              </small>
+              <small *ngIf="fila.situacion === 'PENDIENTE'" class="d-block text-warning">
+                Ingresó el {{fila.periodoDesde | date: 'dd/MM/yyyy'}}: aún no cumple 365 días, se liquida el año siguiente.
+              </small>
+            </td>
+            <td data-label="Alta">{{fila.fechaAlta ? (fila.fechaAlta | date: 'dd/MM/yyyy') : '—'}}</td>
+            <td data-label="Entregado" class="text-money">{{fila.montoEntregado | currency: 'Q' : 'symbol'}}</td>
+            <td data-label="Devuelto" class="text-money">{{fila.montoDevuelto | currency: 'Q' : 'symbol'}}</td>
+            <td data-label="Base (neto)" class="text-money"><strong>{{fila.montoNeto | currency: 'Q' : 'symbol'}}</strong></td>
+            <td data-label="Meta alcanzada" class="text-money">{{fila.metaAlcanzada ? (fila.metaAlcanzada | currency: 'Q' : 'symbol') : '—'}}</td>
+            <td data-label="%" class="text-center">
+              <span class="listing-status-pill" [ngClass]="fila.porcentaje > 0 ? 'listing-status-primary' : 'listing-status-neutral'">{{fila.porcentaje}} %</span>
+            </td>
+            <td data-label="Comisión" class="text-money"><strong>{{fila.comision | currency: 'Q' : 'symbol'}}</strong></td>
+            <td data-label="Falta p/ siguiente" class="text-money">{{fila.faltaParaSiguiente ? (fila.faltaParaSiguiente | currency: 'Q' : 'symbol') : '—'}}</td>
+            <td data-label="Completó el año" class="text-center">
+              <span *ngIf="liquidado" class="listing-status-pill" [ngClass]="fila.completoAnio ? 'listing-status-success' : 'listing-status-neutral'">
+                {{fila.completoAnio ? 'Sí' : 'No'}}
+              </span>
+              <label class="listing-check justify-content-center" *ngIf="!liquidado">
+                <input type="checkbox" [(ngModel)]="completaron[fila.idVendedor]" [name]="'completo' + fila.idVendedor"
+                  [disabled]="!avance.anioTerminado || fila.situacion === 'PENDIENTE'" [attr.aria-label]="'Completó el año ' + fila.vendedor">
+              </label>
+            </td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="2">Totales</td>
+            <td data-label="Entregado" class="text-money">{{avance.totalEntregado | currency: 'Q' : 'symbol'}}</td>
+            <td data-label="Devuelto" class="text-money">{{avance.totalDevuelto | currency: 'Q' : 'symbol'}}</td>
+            <td data-label="Base neta" class="text-money">{{avance.totalNeto | currency: 'Q' : 'symbol'}}</td>
+            <td colspan="2"></td>
+            <td data-label="Comisión" class="text-money">{{(liquidado ? avance.totalComision : totalAPagar) | currency: 'Q' : 'symbol'}}</td>
+            <td colspan="2" class="text-muted">{{liquidado ? 'total liquidado' : 'a pagar a los marcados'}}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <p *ngIf="avance && !liquidado && !avance.anioTerminado" class="listing-note mt-2">
+      La columna de comisión muestra lo que cobraría cada vendedor si completa el año. Las casillas se habilitan cuando el año termina.
+    </p>
+    <p *ngIf="motivoSinLiquidar" class="listing-note mt-2">{{motivoSinLiquidar}}</p>
+
+    <div class="listing-actions mt-3" *ngIf="avance">
+      <button type="button" class="btn listing-page-action listing-primary-action" (click)="liquidar()" *ngIf="!liquidado" [disabled]="!puedeLiquidar">
+        <i class="fas fa-check-double"></i> Liquidar el año
+      </button>
+      <button type="button" class="btn listing-page-action listing-export-pdf" (click)="descargar('PDF')" [disabled]="trabajando"
+        [attr.aria-busy]="generandoReporte === 'PDF'">
+        <i class="fas" [ngClass]="generandoReporte === 'PDF' ? 'fa-spinner fa-spin' : 'fa-file-pdf'" aria-hidden="true"></i>
+        {{generandoReporte === 'PDF' ? 'Generando PDF...' : 'Reporte PDF'}}
+      </button>
+      <button type="button" class="btn listing-page-action listing-export-excel" (click)="descargar('XLSX')" [disabled]="trabajando"
+        [attr.aria-busy]="generandoReporte === 'XLSX'">
+        <i class="fas" [ngClass]="generandoReporte === 'XLSX' ? 'fa-spinner fa-spin' : 'fa-file-excel'" aria-hidden="true"></i>
+        {{generandoReporte === 'XLSX' ? 'Generando Excel...' : 'Reporte Excel'}}
+      </button>
+    </div>
+  </div>
+</div>

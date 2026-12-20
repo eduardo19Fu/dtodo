@@ -35,6 +35,8 @@
                tp.tipo_producto AS categoria,
                inv.stock AS existencia,
                inv.stock_minimo AS stock_minimo,
+               COALESCE(p.precio_venta, 0) AS precio_venta,
+               inv.stock * COALESCE(p.precio_venta, 0) AS valor_venta,
                COALESCE(p.precio_compra, 0) AS costo_unitario,
                inv.stock * COALESCE(p.precio_compra, 0) AS valor_total
           FROM inventario_bodega inv
@@ -49,6 +51,8 @@
     <field name="categoria" class="java.lang.String"/>
     <field name="existencia" class="java.lang.Integer"/>
     <field name="stock_minimo" class="java.lang.Integer"/>
+    <field name="precio_venta" class="java.math.BigDecimal"/>
+    <field name="valor_venta" class="java.math.BigDecimal"/>
     <field name="costo_unitario" class="java.math.BigDecimal"/>
     <field name="valor_total" class="java.math.BigDecimal"/>
 

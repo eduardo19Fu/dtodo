@@ -1,5 +1,6 @@
 package xyz.pangosoft.dtodo.controller;
 
+import xyz.pangosoft.dtodo.service.IAmbitoVendedorService;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +40,8 @@ public class UsuarioApiController {
 
 	private final IUsuarioService serviceUsuario;
 
+	private final IAmbitoVendedorService ambito;
+
 	@Secured(value = { "ROLE_ADMIN", "ROLE_COBRADOR" })
 	@GetMapping(value = "/usuarios")
 	public ResponseEntity<List<Usuario>> index() {
@@ -46,6 +49,7 @@ public class UsuarioApiController {
 		return ResponseEntity.ok(serviceUsuario.findAll());
 	}
 
+	@Secured(value = { "ROLE_ADMIN", "ROLE_COBRADOR", "ROLE_INVENTARIO" })
 	@GetMapping(value = "/usuarios/cajero")
 	public ResponseEntity<List<Usuario>> findCajeros(
 			@RequestParam(value = "idSucursal", required = false) Integer idSucursal) {
@@ -53,6 +57,7 @@ public class UsuarioApiController {
 		return ResponseEntity.ok(serviceUsuario.cajeros(idSucursal));
 	}
 
+	@Secured(value = { "ROLE_ADMIN", "ROLE_COBRADOR", "ROLE_INVENTARIO" })
 	@GetMapping(value = "/usuarios/page/{page}")
 	public ResponseEntity<Page<Usuario>> index(@PathVariable("page") Integer page) {
 		log.info("Listando usuarios pagina: {}", page);
@@ -90,10 +95,11 @@ public class UsuarioApiController {
 		}
 	}
 
-	@Secured(value = { "ROLE_ADMIN", "ROLE_COBRADOR", "ROLE_INVENTARIO" })
+	@Secured(value = { "ROLE_ADMIN", "ROLE_COBRADOR", "ROLE_INVENTARIO", "ROLE_VENDEDOR"})
 	@GetMapping(value = "/usuarios/{id}")
 	public ResponseEntity<Usuario> findById(@PathVariable("id") Integer idUsuario) {
 		log.info("Buscando usuario con ID: {}", idUsuario);
+		ambito.exigirUsuarioPropio(idUsuario);
 		return ResponseEntity.ok(serviceUsuario.findById(idUsuario));
 	}
 

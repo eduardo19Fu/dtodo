@@ -1,3 +1,4 @@
+import { ETIQUETAS_ESTADO_PEDIDO } from '../../dtos/pedido-dto';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
@@ -125,13 +126,116 @@ export class ProformasComponent implements OnInit, OnDestroy {
     this.cargarProformas(0);
   }
 
-  printProforma(proforma: ProformaDto): void {
-    this.proformaService.getProformaPdf(proforma.idProforma).subscribe(response => {
+  /** Texto corto con la factura de la proforma: serie-número y quién la emitió. */
+  referenciaFactura(proforma: ProformaDto): string {
+    if (!proforma.idFactura) {
+      return '';
+    }
+    const numero = `${proforma.serieFactura ? proforma.serieFactura + '-' : ''}${proforma.noFactura}`;
+    return proforma.facturadoPor ? `${numero} · ${proforma.facturadoPor}` : numero;
+  }
+
+  /** Tiene una factura vigente. Una factura anulada no cuenta: la proforma se puede volver a facturar. */
+  /** El pedido mayorista de esta proforma ya se entregó (completo o en parte): la proforma no se puede modificar. */
+  entregada(proforma: ProformaDto): boolean {
+    return proforma.estadoPedido === 'ENTREGADA' || proforma.estadoPedido === 'ENTREGADA_PARCIAL';
+  }
+
+  /** Empacado o en ruta: bodega ya terminó y la proforma no se puede modificar (para corregirla, bodega regresa el pedido). */
+  empacada(proforma: ProformaDto): boolean {
+    return proforma.estadoPedido === 'EMPACADA' || proforma.estadoPedido === 'EN_RUTA';
+  }
+
+  /** La proforma ya no se puede editar: el pedido se empacó o se entregó. */
+  bloqueada(proforma: ProformaDto): boolean {
+    return this.entregada(proforma) || this.empacada(proforma);
+  }
+
+  textoBloqueo(proforma: ProformaDto): string {
+    return this.entregada(proforma) ? 'El pedido ya se entregó: la proforma no se puede modificar'
+      : 'El pedido ya está empacado: la proforma no se puede modificar. Bodega debe regresarlo a una etapa anterior para corregirlo';
+  }
+
+  /** Una cotización es solo de precios: no es un pedido y no se factura hasta que se convierta. */
+  esCotizacion(proforma: ProformaDto): boolean {
+    return !!proforma.esCotizacion;
+  }
+
+  /** El cliente confirmó una cotización: pasa a ser un pedido (etapa Confirmado) y entra a bodega. */
+  convertirEnPedido(proforma: ProformaDto): void {
+    Swal.fire({
+      title: 'Convertir en pedido',
+      html: `La cotización <strong>${proforma.noProforma}</strong> pasará a ser un pedido: se evalúan de nuevo los descuentos y el crédito, ` +
+        'entra a la lista de pedidos de bodega y empieza a correr su vigencia.',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Convertir en pedido',
+      cancelButtonText: 'Cancelar'
+    }).then(resultado => {
+      if (!resultado.isConfirmed) {
+        return;
+      }
+      this.proformaService.convertirEnPedido(proforma.idProforma).subscribe(respuesta => {
+        Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: `Pedido ${respuesta.noProforma} confirmado`,
+          showConfirmButton: false, timer: 2500 });
+        this.cargarProformas(0);
+      }, error => Swal.fire('No se pudo convertir', error?.error?.message || 'Ha ocurrido un error inesperado', 'error'));
+    });
+  }
+
+  /** La etapa del pedido mayorista con su nombre, o vacío si la proforma no es de un pedido. */
+  etapaPedido(proforma: ProformaDto): string {
+    return proforma.estadoPedido ? (ETIQUETAS_ESTADO_PEDIDO[proforma.estadoPedido] || proforma.estadoPedido) : '';
+  }
+
+  facturada(proforma: ProformaDto): boolean {
+    return !!proforma.idFactura && proforma.estadoFactura !== 'ANULADO';
+  }
+
+  esMayorista(proforma: ProformaDto): boolean {
+    return proforma.tipoProforma === 'MAYORISTA';
+  }
+
+  /** Proforma cuyo PDF se está generando: su botón de imprimir muestra un indicador de carga. */
+  imprimiendoId: number = null;
+
+  /** La mayorista tiene dos copias; se pregunta cuál imprimir. La minorista se imprime directo. */
+  imprimir(proforma: ProformaDto): void {
+    if (!this.esMayorista(proforma)) {
+      this.printProforma(proforma);
+      return;
+    }
+    Swal.fire({
+      title: 'Imprimir proforma mayorista',
+      text: 'La copia de la tienda incluye la observación general del pedido.',
+      showDenyButton: true,
+      showCancelButton: true,
+      confirmButtonText: 'Copia cliente',
+      denyButtonText: 'Copia tienda',
+      cancelButtonText: 'Cancelar'
+    }).then(resultado => {
+      if (resultado.isConfirmed) {
+        this.printProforma(proforma, 'CLIENTE');
+      } else if (resultado.isDenied) {
+        this.printProforma(proforma, 'TIENDA');
+      }
+    });
+  }
+
+  printProforma(proforma: ProformaDto, copia: 'CLIENTE' | 'TIENDA' = 'CLIENTE'): void {
+    if (this.imprimiendoId !== null) {
+      return;
+    }
+    this.imprimiendoId = proforma.idProforma;
+    this.proformaService.getProformaPdf(proforma.idProforma, copia).subscribe(response => {
+      this.imprimiendoId = null;
       const url = window.URL.createObjectURL(response.data);
       window.open(url, '_blank');
       window.URL.revokeObjectURL(url);
-    }, error => Swal.fire('Error al generar proforma',
-      error.error?.message || 'Ha ocurrido un error inesperado', 'error'));
+    }, error => {
+      this.imprimiendoId = null;
+      Swal.fire('Error al generar proforma', error.error?.message || 'Ha ocurrido un error inesperado', 'error');
+    });
   }
 
   abrirDetalle(proforma: ProformaDto): void {

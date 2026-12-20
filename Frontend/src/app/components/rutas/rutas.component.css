@@ -1,0 +1,30 @@
+.catalog-table { min-width: 960px; table-layout: fixed; }
+.management-table-controls { align-items: center; background: #f7f9fb; border: 1px solid #dce4ec; border-radius: 8px; display: grid; gap: 16px; grid-template-columns: auto 1fr minmax(220px, 1fr); margin-bottom: 20px; padding: 16px; }
+.management-table-controls > div { max-width: none; padding: 0; width: 100%; }
+.catalog-table .col-nombre { width: 140px; }
+.catalog-table .col-zona { width: 180px; }
+.catalog-table .col-dias { width: 150px; }
+.catalog-table .col-vendedor { width: 150px; }
+.catalog-table .col-sucursal { width: 110px; }
+.catalog-table .col-clientes { text-align: center; width: 80px; }
+.catalog-table .col-estado { text-align: center; width: 90px; }
+.catalog-table .col-opciones { text-align: center; width: 70px; }
+.cell-ellipsis { display: block; overflow-wrap: anywhere; }
+.action-buttons { justify-content: center; }
+.info-paginacion { color: #607087; font-size: 12px; line-height: 1.5; }
+.sort-header { align-items: center; background: transparent; border: 0; color: inherit; cursor: pointer; display: flex; font: inherit; gap: 8px; justify-content: space-between; padding: 0; text-align: left; width: 100%; }
+.sort-header i { color: #718297; }
+.sort-header .fa-sort-up, .sort-header .fa-sort-down { color: var(--app-blue-700); }
+.search-control .form-control { min-width: 0; }
+select.page-size-select { min-width: 64px; width: auto; }
+@media (max-width: 767.98px) {
+  .management-table-controls { grid-template-columns: minmax(0, 1fr); }
+  .management-table-controls > div { text-align: left !important; }
+  .management-table-controls > div:last-child { grid-row: 1; }
+  .search-control { float: none !important; width: 100%; }
+  .search-control .form-control { width: 100%; }
+}
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  .management-table-controls { grid-template-columns: auto 1fr; }
+  .management-table-controls > div:nth-child(2) { grid-column: 1 / -1; grid-row: 2; text-align: left !important; }
+}

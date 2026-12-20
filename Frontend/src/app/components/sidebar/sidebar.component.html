@@ -28,7 +28,7 @@
     <nav class="sidebar-navigation" aria-label="Navegación principal">
       <span class="navigation-label">Menú principal</span>
 
-      <section class="menu-group" *ngIf="mostrarGrupo('productos') && (authService.hasRole('ROLE_INVENTARIO') || authService.hasRole('ROLE_ADMIN') || authService.hasRole('ROLE_COBRADOR'))"
+      <section class="menu-group" *ngIf="mostrarGrupo('productos') && (authService.hasRole('ROLE_INVENTARIO') || authService.hasRole('ROLE_ADMIN') || authService.hasRole('ROLE_COBRADOR') || authService.hasRole('ROLE_VENDEDOR'))"
         [class.is-open]="menuAbierto('productos')" [class.is-active]="router.url.startsWith('/productos') && !router.url.includes('/inventario')">
         <button type="button" class="menu-link group-trigger" (click)="alternarMenu('productos')"
           [attr.aria-expanded]="menuAbierto('productos')" title="Productos">
@@ -37,7 +37,7 @@
           <i class="fas fa-chevron-down menu-chevron" aria-hidden="true"></i>
         </button>
         <div class="submenu" *ngIf="menuAbierto('productos')">
-          <a *ngIf="coincide('listado', 'productos') && (authService.hasRole('ROLE_INVENTARIO') || authService.hasRole('ROLE_ADMIN') || authService.hasRole('ROLE_COBRADOR'))"
+          <a *ngIf="coincide('listado', 'productos') && (authService.hasRole('ROLE_INVENTARIO') || authService.hasRole('ROLE_ADMIN') || authService.hasRole('ROLE_COBRADOR') || authService.hasRole('ROLE_VENDEDOR'))"
             [routerLink]="['/productos/index']" class="submenu-link" routerLinkActive="active"
             (click)="notificarNavegacion()"><span></span>Listado</a>
           <a *ngIf="coincide('marcas', 'productos') && (authService.hasRole('ROLE_INVENTARIO') || authService.hasRole('ROLE_ADMIN'))"
@@ -56,7 +56,7 @@
         <span class="menu-label">Movimientos de producto</span>
       </a>
 
-      <a *ngIf="coincide('proformas') && (authService.hasRole('ROLE_COBRADOR') || authService.hasRole('ROLE_ADMIN') || authService.hasRole('ROLE_INVENTARIO'))"
+      <a *ngIf="coincide('proformas') && (authService.hasRole('ROLE_COBRADOR') || authService.hasRole('ROLE_ADMIN') || authService.hasRole('ROLE_INVENTARIO') || authService.hasRole('ROLE_VENDEDOR'))"
         [routerLink]="['/proformas/index']" class="menu-link" [class.active]="router.url.startsWith('/proformas')"
         (click)="notificarNavegacion()" title="Proformas">
         <span class="menu-icon"><i class="fas fa-file-alt" aria-hidden="true"></i></span>
@@ -87,7 +87,7 @@
         <span class="menu-label">Notas de crédito</span>
       </a>
 
-      <a *ngIf="coincide('clientes') && (authService.hasRole('ROLE_COBRADOR') || authService.hasRole('ROLE_ADMIN'))"
+      <a *ngIf="coincide('clientes') && (authService.hasRole('ROLE_COBRADOR') || authService.hasRole('ROLE_ADMIN') || authService.hasRole('ROLE_VENDEDOR'))"
         [routerLink]="['/clientes/index']" class="menu-link" [class.active]="router.url.startsWith('/clientes')"
         (click)="notificarNavegacion()" title="Clientes">
         <span class="menu-icon"><i class="fas fa-user-friends" aria-hidden="true"></i></span>
@@ -116,9 +116,8 @@
         [class.is-open]="menuAbierto('bodegas')" [class.is-active]="router.url.startsWith('/bodegas') || router.url.startsWith('/despachos-bodega') || router.url.startsWith('/devoluciones-bodega')">
         <button type="button" class="menu-link group-trigger" (click)="alternarMenu('bodegas')"
           [attr.aria-expanded]="menuAbierto('bodegas')" title="Bodegas">
-          <span class="menu-icon"><i class="fas fa-warehouse" aria-hidden="true"></i><span class="new-dot" aria-hidden="true"></span></span>
+          <span class="menu-icon"><i class="fas fa-warehouse" aria-hidden="true"></i></span>
           <span class="menu-label">Bodegas</span>
-          <span class="new-badge">Nuevo</span>
           <i class="fas fa-chevron-down menu-chevron" aria-hidden="true"></i>
         </button>
         <div class="submenu" *ngIf="menuAbierto('bodegas')">
@@ -127,10 +126,7 @@
           <a *ngIf="coincide('despachos', 'despachos de bodega')" [routerLink]="['/despachos-bodega/index']" class="submenu-link"
             [class.active]="router.url.startsWith('/despachos-bodega')" (click)="notificarNavegacion()"><span></span>Despachos</a>
           <a *ngIf="coincide('devoluciones', 'devoluciones a bodega', 'tienda')" [routerLink]="['/devoluciones-bodega/index']" class="submenu-link"
-            [class.active]="router.url.startsWith('/devoluciones-bodega')" (click)="notificarNavegacion()"><span></span>Devoluciones<span class="new-badge">Nuevo</span></a>
-          <a *ngIf="coincide('tutorial', 'manual', 'ayuda')" href="assets/manual/manual-bodegas.html" target="_blank" rel="noopener"
-            class="submenu-link" (click)="notificarNavegacion()" title="Manual de usuario de bodegas y despachos (se abre en una pestaña nueva)">
-            <span></span>Tutorial</a>
+            [class.active]="router.url.startsWith('/devoluciones-bodega')" (click)="notificarNavegacion()"><span></span>Devoluciones</a>
         </div>
       </section>
 
@@ -139,6 +135,68 @@
         <span class="menu-icon"><i class="fas fa-store" aria-hidden="true"></i></span>
         <span class="menu-label">Sucursales</span>
       </a>
+
+      <a *ngIf="coincide('pedidos', 'mayoristas', 'picking', 'empaque', 'entregas', 'nota de envío') && (authService.hasRole('ROLE_ADMIN') || authService.hasRole('ROLE_BODEGA') || authService.hasRole('ROLE_VENDEDOR') || authService.hasRole('ROLE_REPARTIDOR'))" [routerLink]="['/pedidos/index']"
+        class="menu-link" [class.active]="router.url.startsWith('/pedidos')" (click)="notificarNavegacion()" title="Pedidos">
+        <span class="menu-icon"><i class="fas fa-dolly" aria-hidden="true"></i><span class="new-dot" aria-hidden="true"></span></span>
+        <span class="menu-label">Pedidos</span>
+        <span class="new-badge">Nuevo</span>
+      </a>
+
+      <section class="menu-group" *ngIf="mostrarGrupo('mayoristas') && authService.hasRole('ROLE_ADMIN')"
+        [class.is-open]="menuAbierto('mayoristas')"
+        [class.is-active]="router.url.startsWith('/rutas') || router.url.startsWith('/descuentos') || router.url.startsWith('/autorizaciones') || router.url.startsWith('/comisiones') || router.url.startsWith('/comisiones-tienda') || router.url.startsWith('/empaques') || router.url.startsWith('/indicadores')">
+        <button type="button" class="menu-link group-trigger" (click)="alternarMenu('mayoristas')"
+          [attr.aria-expanded]="menuAbierto('mayoristas')" title="Mayoristas">
+          <span class="menu-icon"><i class="fas fa-route" aria-hidden="true"></i><span class="new-dot" aria-hidden="true"></span></span>
+          <span class="menu-label">Mayoristas</span>
+          <span class="new-badge">Nuevo</span>
+          <i class="fas fa-chevron-down menu-chevron" aria-hidden="true"></i>
+        </button>
+        <div class="submenu" *ngIf="menuAbierto('mayoristas')">
+          <a *ngIf="coincide('rutas', 'mayoristas', 'vendedor')" [routerLink]="['/rutas/index']" class="submenu-link"
+            [class.active]="router.url.startsWith('/rutas')" (click)="notificarNavegacion()"><span></span>Rutas</a>
+          <a *ngIf="coincide('descuentos', 'mayoristas', 'precio mayorista')" [routerLink]="['/descuentos/index']" class="submenu-link"
+            [class.active]="router.url.startsWith('/descuentos')" (click)="notificarNavegacion()"><span></span>Descuentos</a>
+          <a *ngIf="coincide('autorizaciones', 'descuentos', 'mayoristas', 'proformas por autorizar', 'crédito', 'credito')" [routerLink]="['/autorizaciones/index']" class="submenu-link"
+            [class.active]="router.url.startsWith('/autorizaciones')" (click)="notificarNavegacion()"><span></span>Autorizaciones</a>
+          <a *ngIf="coincide('comisiones', 'vendedores', 'metas', 'mayoristas')" [routerLink]="['/comisiones/index']" class="submenu-link"
+            [class.active]="router.url.startsWith('/comisiones/')" (click)="notificarNavegacion()"><span></span>Comisiones</a>
+          <a *ngIf="coincide('comisión de tienda', 'comision de tienda', 'tienda', 'colaboradores', 'trimestral', 'mayoristas')" [routerLink]="['/comisiones-tienda/index']" class="submenu-link"
+            [class.active]="router.url.startsWith('/comisiones-tienda')" (click)="notificarNavegacion()"><span></span>Comisión de tienda</a>
+          <a *ngIf="coincide('bultos', 'etiquetas', 'cajas', 'empaque', 'mayoristas')" [routerLink]="['/empaques/bultos']" class="submenu-link"
+            [class.active]="router.url.startsWith('/empaques/bultos')" (click)="notificarNavegacion()"><span></span>Bultos</a>
+          <a *ngIf="coincide('no despachados', 'faltantes', 'empaque', 'mayoristas')" [routerLink]="['/empaques/no-despachados']" class="submenu-link"
+            [class.active]="router.url.startsWith('/empaques/no-despachados')" (click)="notificarNavegacion()"><span></span>No despachados</a>
+          <a *ngIf="coincide('indicadores', 'kpi', 'ventas', 'vendedores', 'a tiempo', 'mayoristas')" [routerLink]="['/indicadores/index']" class="submenu-link"
+            [class.active]="router.url.startsWith('/indicadores')" (click)="notificarNavegacion()"><span></span>Indicadores</a>
+          <a *ngIf="coincide('tutorial', 'manual', 'ayuda', 'mayoristas')" href="assets/manual/manual-mayoristas.html" target="_blank" rel="noopener"
+            class="submenu-link" (click)="notificarNavegacion()" title="Manual de usuario de clientes mayoristas, pedidos y cobranza (se abre en una pestaña nueva)">
+            <span></span>Tutorial<span class="new-badge">Nuevo</span></a>
+        </div>
+      </section>
+
+      <section class="menu-group" *ngIf="mostrarGrupo('cobros') && (authService.hasRole('ROLE_ADMIN') || authService.hasRole('ROLE_COBRADOR'))"
+        [class.is-open]="menuAbierto('cobros')"
+        [class.is-active]="router.url.startsWith('/cobranza') || router.url.startsWith('/recibos') || router.url.startsWith('/cheques') || router.url.startsWith('/devoluciones-cliente')">
+        <button type="button" class="menu-link group-trigger" (click)="alternarMenu('cobros')"
+          [attr.aria-expanded]="menuAbierto('cobros')" title="Cuentas por cobrar">
+          <span class="menu-icon"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i><span class="new-dot" aria-hidden="true"></span></span>
+          <span class="menu-label">Cuentas por cobrar</span>
+          <span class="new-badge">Nuevo</span>
+          <i class="fas fa-chevron-down menu-chevron" aria-hidden="true"></i>
+        </button>
+        <div class="submenu" *ngIf="menuAbierto('cobros')">
+          <a *ngIf="coincide('cobranza', 'cuentas por cobrar', 'saldos', 'vencidos', 'estado de cuenta')" [routerLink]="['/cobranza/index']" class="submenu-link"
+            [class.active]="router.url.startsWith('/cobranza')" (click)="notificarNavegacion()"><span></span>Cobranza</a>
+          <a *ngIf="coincide('recibos', 'recibos de caja', 'caja', 'abonos', 'depositos', 'cobros', 'cuentas por cobrar')" [routerLink]="['/recibos/index']" class="submenu-link"
+            [class.active]="router.url.startsWith('/recibos')" (click)="notificarNavegacion()"><span></span>Recibos de caja</a>
+          <a *ngIf="coincide('cheques', 'control de cheques', 'bancos', 'postfechados', 'cobros', 'cuentas por cobrar')" [routerLink]="['/cheques/index']" class="submenu-link"
+            [class.active]="router.url.startsWith('/cheques')" (click)="notificarNavegacion()"><span></span>Control de cheques</a>
+          <a *ngIf="coincide('devoluciones', 'devoluciones de clientes', 'devolver', 'merma', 'cuentas por cobrar') && authService.hasRole('ROLE_ADMIN')" [routerLink]="['/devoluciones-cliente/index']" class="submenu-link"
+            [class.active]="router.url.startsWith('/devoluciones-cliente')" (click)="notificarNavegacion()"><span></span>Devoluciones de clientes</a>
+        </div>
+      </section>
 
       <a *ngIf="coincide('reportes', 'informes', 'análisis', 'analisis') && (authService.hasRole('ROLE_ADMIN') || authService.hasRole('ROLE_INVENTARIO') || authService.hasRole('ROLE_BODEGA'))"
         [routerLink]="['/reportes']" class="menu-link" [class.active]="router.url.startsWith('/reportes')"

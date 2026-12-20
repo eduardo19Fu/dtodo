@@ -31,7 +31,7 @@ public interface IInventarioBodegaRepository extends JpaRepository<InventarioBod
 
 	@Query(value = "SELECT new xyz.pangosoft.dtodo.dto.InventarioBodegaDto(" +
 			"i.idInventarioBodega, p.idProducto, p.codProducto, p.nombre, " +
-			"i.stock, i.stockMinimo, p.precioCompra, i.fechaActualizacion) " +
+			"i.stock, i.stockMinimo, p.precioCompra, p.precioVenta, i.fechaActualizacion) " +
 			"FROM InventarioBodega i JOIN i.producto p " +
 			"WHERE i.bodega.idBodega = :idBodega " +
 			"AND (:t1 = '' OR CONCAT(LOWER(p.nombre), ' ', LOWER(COALESCE(p.codProducto, ''))) LIKE CONCAT('%', :t1, '%')) " +
@@ -63,7 +63,7 @@ public interface IInventarioBodegaRepository extends JpaRepository<InventarioBod
 
 	@Query("SELECT new xyz.pangosoft.dtodo.dto.InventarioBodegaDto(" +
 			"i.idInventarioBodega, p.idProducto, p.codProducto, p.nombre, " +
-			"i.stock, i.stockMinimo, p.precioCompra, i.fechaActualizacion) " +
+			"i.stock, i.stockMinimo, p.precioCompra, p.precioVenta, i.fechaActualizacion) " +
 			"FROM InventarioBodega i JOIN i.producto p " +
 			"WHERE i.bodega.idBodega = :idBodega AND LOWER(p.codProducto) = LOWER(:codigo)")
 	Optional<InventarioBodegaDto> findDtoPorCodigo(

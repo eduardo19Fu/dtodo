@@ -56,6 +56,8 @@ public class DespachoBodega implements Serializable {
 
 	@JsonSerialize(using = SoloAdministradorSerializer.class)
 	private BigDecimal total;
+	/** Valor del movimiento a precio de venta; lo ven todos los roles. */
+	private BigDecimal totalVenta;
 
 	/** Nombre de quien recibe la mercadería; lo captura el usuario que despacha. */
 	private String recibidoPor;

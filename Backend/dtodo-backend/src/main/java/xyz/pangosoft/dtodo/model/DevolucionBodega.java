@@ -62,6 +62,8 @@ public class DevolucionBodega implements Serializable {
 	/** Valor de lo devuelto al costo; solo lo ve el administrador. */
 	@JsonSerialize(using = SoloAdministradorSerializer.class)
 	private BigDecimal total;
+	/** Valor del movimiento a precio de venta; lo ven todos los roles. */
+	private BigDecimal totalVenta;
 
 	/** Nombre de quien entrega la mercadería en la tienda. */
 	private String entregadoPor;

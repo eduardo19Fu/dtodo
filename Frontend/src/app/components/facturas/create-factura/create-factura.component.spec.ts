@@ -1,5 +1,5 @@
 import { fakeAsync, tick } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 
 import { DetalleFactura } from '../../../models/detalle-factura';
 import { Cliente } from '../../../models/cliente';
@@ -243,4 +243,111 @@ describe('CreateFacturaComponent - edición de detalle', () => {
     expect(component.factura.itemsFactura.length).toBe(1);
     expect(component.factura.total).toBe(180);
   }));
+
+  it('abre el directorio de clientes al cambiar de cliente', () => {
+    component.nitIngresado = '12345';
+
+    component.cambiarCliente();
+
+    expect(component.modalClienteVisible).toBeTrue();
+    expect(component.nitIngresado).toBeNull();
+  });
+
+  it('avisa cuando la factura va a un cliente distinto del de la proforma', () => {
+    const proforma = new Proforma();
+    proforma.idProforma = 42;
+    const clienteProforma = new Cliente();
+    clienteProforma.idCliente = 1;
+    clienteProforma.nombre = 'Cliente de la proforma';
+    proforma.cliente = clienteProforma;
+    proforma.itemsProforma = [];
+    const proformaService: any = { getProforma: () => of(proforma) };
+    component = new CreateFacturaComponent(null, proformaService, null, null, null, null, null, null, null);
+
+    component.buscarProformaPorId(42);
+    expect(component.clienteDifiereDeLaProforma).toBeFalse();
+
+    const otro = new Cliente();
+    otro.idCliente = 2;
+    component.cargarCliente(otro);
+
+    expect(component.clienteDifiereDeLaProforma).toBeTrue();
+  });
+
+  it('muestra en línea una regla de negocio (422) sin recargar la pantalla', async () => {
+    const facturaService: any = {
+      createV2: () => throwError({ status: 422, error: { message: 'El NIT "55551234" no es válido' } })
+    };
+    (component as any).facturaService = facturaService;
+    component.efectivo = 180;
+    component.calcularCambio();
+    const alerta = spyOn(swal, 'fire').and.returnValue(Promise.resolve({ isConfirmed: true } as any));
+
+    await component.createFactura();
+
+    const ultima = alerta.calls.mostRecent().args;
+    expect(ultima[0]).toBe('No se pudo facturar');
+    expect(ultima[1]).toContain('55551234');
+    expect(component.isSaving).toBeFalse();
+  });
+
+  describe('búsqueda de cliente', () => {
+    let clienteService: any;
+    let clienteCreateService: any;
+
+    beforeEach(() => {
+      clienteService = {
+        getCliente: jasmine.createSpy('getCliente'),
+        getClienteByNit: jasmine.createSpy('getClienteByNit'),
+        getClienteByCodigo: jasmine.createSpy('getClienteByCodigo')
+      };
+      clienteCreateService = { abrirModal: jasmine.createSpy('abrirModal') };
+      component = new CreateFacturaComponent(null, null, null, clienteService, null, clienteCreateService, null, null, null);
+    });
+
+    it('elige del directorio al cliente completo por su id aunque no tenga NIT', () => {
+      const completo = new Cliente();
+      completo.idCliente = 3;
+      completo.nombre = 'Cliente sin NIT';
+      completo.nit = null;
+      clienteService.getCliente.and.returnValue(of(completo));
+      const fila = new Cliente();
+      fila.idCliente = 3;
+      component.abrirModalCliente();
+
+      component.loadCliente(fila);
+
+      expect(clienteService.getCliente).toHaveBeenCalledWith(3);
+      expect(clienteService.getClienteByNit).not.toHaveBeenCalled();
+      expect(component.cliente).toBe(completo);
+      expect(component.modalClienteVisible).toBeFalse();
+    });
+
+    it('si el valor no es un NIT registrado lo busca como código de cliente', () => {
+      const porCodigo = new Cliente();
+      porCodigo.idCliente = 8;
+      porCodigo.codigoCliente = 'C-0008';
+      clienteService.getClienteByNit.and.returnValue(throwError({ status: 404 }));
+      clienteService.getClienteByCodigo.and.returnValue(of(porCodigo));
+      component.nitBusqueda = ' C-0008 ';
+
+      component.buscarCliente();
+
+      expect(clienteService.getClienteByNit).toHaveBeenCalledWith('C-0008');
+      expect(clienteService.getClienteByCodigo).toHaveBeenCalledWith('C-0008');
+      expect(component.cliente).toBe(porCodigo);
+      expect(clienteCreateService.abrirModal).not.toHaveBeenCalled();
+    });
+
+    it('ofrece registrar al cliente solo si ni el NIT ni el código existen', () => {
+      clienteService.getClienteByNit.and.returnValue(throwError({ status: 404 }));
+      clienteService.getClienteByCodigo.and.returnValue(throwError({ status: 404 }));
+      component.nitBusqueda = '999';
+
+      component.buscarCliente();
+
+      expect(clienteCreateService.abrirModal).toHaveBeenCalled();
+      expect(component.nitIngresado).toBe('999');
+    });
+  });
 });

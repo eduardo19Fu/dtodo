@@ -1,0 +1,76 @@
+/* Los estilos de botones, campos, resúmenes, avisos y tablas son los compartidos de src/styles.css (listing-*). */
+.selector-anio {
+  align-items: center;
+  display: flex;
+  gap: 0.6rem;
+  justify-content: flex-end;
+}
+
+.anio-actual {
+  background: #fff;
+  border: 1px solid #d8e1ee;
+  border-radius: 10px;
+  box-shadow: 0 2px 5px rgba(36, 62, 98, 0.06);
+  color: #172b47;
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+  min-width: 5.2rem;
+  padding: 0.3rem 0.9rem;
+  text-align: center;
+}
+
+/* Cada meta en una fila: número, monto, porcentaje y botón de quitar. */
+.meta {
+  align-items: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+}
+
+.meta + .meta {
+  margin-top: 0.75rem;
+}
+
+.meta .listing-field {
+  flex: 1 1 190px;
+  max-width: 260px;
+}
+
+.meta-numero {
+  align-items: center;
+  background: #e8f1fd;
+  border-radius: 50%;
+  color: #1559ad;
+  display: inline-flex;
+  flex: 0 0 34px;
+  font-size: 0.85rem;
+  font-weight: 750;
+  height: 34px;
+  justify-content: center;
+  margin-bottom: 3px;
+}
+
+@media (max-width: 767.98px) {
+  .selector-anio { justify-content: flex-start; margin-top: 0.5rem; }
+}
+
+/* Historial de cambios de las metas: encabezado plegable y comparación antes / después. */
+.historial-metas-encabezado { align-items: center; cursor: pointer; display: flex; gap: 0.55rem; user-select: none; }
+.historial-metas-encabezado:hover { background: #f6f9fc; }
+.historial-metas-encabezado:focus-visible { box-shadow: inset 0 0 0 2px var(--app-blue-700); outline: 0; }
+.historial-metas-encabezado:not(.abierto) { border-bottom: 0; }
+.historial-metas-contador {
+  background: var(--app-blue-100);
+  border-radius: 999px;
+  color: var(--app-blue-900);
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 0.1rem 0.6rem;
+}
+.historial-metas-chevron { color: #6d7b8f; font-size: 0.8rem; margin-left: auto; transition: transform 0.2s ease; }
+.historial-metas-encabezado.abierto .historial-metas-chevron { transform: rotate(180deg); }
+.cambio-metas { display: grid; gap: 8px 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 6px; }
+.cambio-metas > div { background: #f6f9fc; border: 1px solid #e1e8f1; border-radius: 8px; font-size: 0.85rem; padding: 8px 12px; }
+.cambio-metas span { color: #6d7b8f; display: block; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
+@media (prefers-reduced-motion: reduce) { .historial-metas-chevron { transition: none; } }

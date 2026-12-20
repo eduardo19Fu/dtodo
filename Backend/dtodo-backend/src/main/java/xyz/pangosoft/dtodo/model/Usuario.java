@@ -10,6 +10,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -48,6 +49,10 @@ public class Usuario implements Serializable {
 	private String apellido;
 	private boolean enabled;
 	private LocalDateTime fechaRegistro;
+
+	/** Cobra la comisión por venta en tienda (solo el administrador la activa; cumple las reglas de la tienda). */
+	@Column(name = "comision_tienda")
+	private boolean comisionTienda;
 
 	@ManyToMany(fetch = FetchType.LAZY)
 	@JoinTable(name = "usuarios_roles", joinColumns = @JoinColumn(name = "usuario_id"), inverseJoinColumns = @JoinColumn(name = "role_id"))

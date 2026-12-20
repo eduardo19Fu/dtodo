@@ -103,6 +103,7 @@
                d.fecha_resolucion,
                d.estado,
                d.total,
+               d.total_venta,
                d.recibido_por,
                d.observaciones,
                d.motivo_cancelacion,
@@ -118,6 +119,8 @@
                dd.cantidad,
                dd.precio_unitario,
                dd.sub_total,
+               dd.precio_venta,
+               dd.sub_total_venta,
                dd.existencia_bodega
           FROM despachos_bodega d
           INNER JOIN bodegas b ON b.id_bodega = d.id_bodega
@@ -136,6 +139,7 @@
     <field name="fecha_resolucion" class="java.sql.Timestamp"/>
     <field name="estado" class="java.lang.String"/>
     <field name="total" class="java.math.BigDecimal"/>
+    <field name="total_venta" class="java.math.BigDecimal"/>
     <field name="recibido_por" class="java.lang.String"/>
     <field name="observaciones" class="java.lang.String"/>
     <field name="motivo_cancelacion" class="java.lang.String"/>
@@ -151,6 +155,8 @@
     <field name="cantidad" class="java.lang.Integer"/>
     <field name="precio_unitario" class="java.math.BigDecimal"/>
     <field name="sub_total" class="java.math.BigDecimal"/>
+    <field name="precio_venta" class="java.math.BigDecimal"/>
+    <field name="sub_total_venta" class="java.math.BigDecimal"/>
     <field name="existencia_bodega" class="java.lang.Integer"/>
 
     <variable name="CANTIDAD_LINEAS" class="java.lang.Integer" calculation="Count">
@@ -387,8 +393,8 @@
             <staticText><reportElement style="Header" x="278" y="0" width="46" height="20"/><textElement textAlignment="Center"/><text><![CDATA[Cantidad]]></text></staticText>
             <staticText><reportElement style="Header" x="324" y="0" width="58" height="20"/><textElement textAlignment="Center"/><text><![CDATA[Quedan]]></text></staticText>
             <staticText><reportElement style="Header" x="382" y="0" width="50" height="20"/><textElement textAlignment="Center"/><text><![CDATA[Conforme]]></text></staticText>
-            <staticText><reportElement style="Header" x="432" y="0" width="62" height="20"><printWhenExpression><![CDATA[$P{VER_COSTOS}]]></printWhenExpression></reportElement><textElement textAlignment="Center"/><text><![CDATA[Costo unit.]]></text></staticText>
-            <staticText><reportElement style="Header" x="494" y="0" width="62" height="20"><printWhenExpression><![CDATA[$P{VER_COSTOS}]]></printWhenExpression></reportElement><textElement textAlignment="Center"/><text><![CDATA[Subtotal]]></text></staticText>
+            <staticText><reportElement style="Header" x="432" y="0" width="62" height="20"/><textElement textAlignment="Center"/><text><![CDATA[Precio venta]]></text></staticText>
+            <staticText><reportElement style="Header" x="494" y="0" width="62" height="20"/><textElement textAlignment="Center"/><text><![CDATA[Subtotal]]></text></staticText>
             <rectangle>
                 <reportElement x="0" y="20" width="556" height="2" forecolor="#E0A526" backcolor="#E0A526"/>
                 <graphicElement><pen lineWidth="0"/></graphicElement>
@@ -405,8 +411,8 @@
             <textField pattern="#,##0" isBlankWhenNull="true"><reportElement style="CellQuedan" x="324" y="0" width="58" height="18"/><textElement textAlignment="Right"/><textFieldExpression><![CDATA[$F{existencia_bodega} == null || $F{cantidad} == null ? null : Integer.valueOf($F{existencia_bodega} - $F{cantidad})]]></textFieldExpression></textField>
             <!-- Casilla para que quien recibe marque cada línea -->
             <staticText><reportElement style="Cell" forecolor="#8A99AD" x="382" y="0" width="50" height="18"/><textElement textAlignment="Center"><font size="11"/></textElement><text><![CDATA[☐]]></text></staticText>
-            <textField pattern="Q #,##0.00" isBlankWhenNull="true"><reportElement style="Cell" x="432" y="0" width="62" height="18"><printWhenExpression><![CDATA[$P{VER_COSTOS}]]></printWhenExpression></reportElement><textElement textAlignment="Right"/><textFieldExpression><![CDATA[$F{precio_unitario}]]></textFieldExpression></textField>
-            <textField pattern="Q #,##0.00" isBlankWhenNull="true"><reportElement style="Cell" x="494" y="0" width="62" height="18"><printWhenExpression><![CDATA[$P{VER_COSTOS}]]></printWhenExpression></reportElement><textElement textAlignment="Right"/><textFieldExpression><![CDATA[$F{sub_total}]]></textFieldExpression></textField>
+            <textField pattern="Q #,##0.00" isBlankWhenNull="true"><reportElement style="Cell" x="432" y="0" width="62" height="18"/><textElement textAlignment="Right"/><textFieldExpression><![CDATA[$F{precio_venta}]]></textFieldExpression></textField>
+            <textField pattern="Q #,##0.00" isBlankWhenNull="true"><reportElement style="Cell" x="494" y="0" width="62" height="18"/><textElement textAlignment="Right"/><textFieldExpression><![CDATA[$F{sub_total_venta}]]></textFieldExpression></textField>
         </band>
     </detail>
 
@@ -442,20 +448,30 @@
                 <graphicElement><pen lineWidth="0"/></graphicElement>
             </rectangle>
             <textField>
-                <reportElement style="Base" x="8" y="0" width="300" height="20" forecolor="#FFFFFF"/>
+                <reportElement style="Base" x="8" y="0" width="195" height="20" forecolor="#FFFFFF"/>
                 <textElement verticalAlignment="Middle"><font size="7.5" isBold="true"/></textElement>
                 <textFieldExpression><![CDATA[($V{CANTIDAD_LINEAS} == null ? 0 : $V{CANTIDAD_LINEAS}) + ($V{CANTIDAD_LINEAS} != null && $V{CANTIDAD_LINEAS} == 1 ? " producto" : " productos")
     + "  ·  " + String.format("%,d", $V{TOTAL_UNIDADES} == null ? 0 : $V{TOTAL_UNIDADES}) + ($V{TOTAL_UNIDADES} != null && $V{TOTAL_UNIDADES} == 1 ? " unidad" : " unidades")]]></textFieldExpression>
             </textField>
             <staticText>
-                <reportElement style="Base" x="300" y="0" width="150" height="20" forecolor="#F4D58A"><printWhenExpression><![CDATA[$P{VER_COSTOS}]]></printWhenExpression></reportElement>
-                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="7" isBold="true"/></textElement>
-                <text><![CDATA[TOTAL AL COSTO]]></text>
+                <reportElement style="Base" x="205" y="0" width="60" height="20" forecolor="#F4D58A"><printWhenExpression><![CDATA[$P{VER_COSTOS}]]></printWhenExpression></reportElement>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="6.5" isBold="true"/></textElement>
+                <text><![CDATA[AL COSTO]]></text>
             </staticText>
-            <textField pattern="Q #,##0.00" isBlankWhenNull="true">
-                <reportElement style="Base" x="446" y="0" width="104" height="20" forecolor="#E0A526"><printWhenExpression><![CDATA[$P{VER_COSTOS}]]></printWhenExpression></reportElement>
-                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="11" isBold="true"/></textElement>
+            <textField pattern="Q #,##0.00" isBlankWhenNull="true" textAdjust="ScaleFont">
+                <reportElement style="Base" x="266" y="0" width="80" height="20" forecolor="#F4D58A"><printWhenExpression><![CDATA[$P{VER_COSTOS}]]></printWhenExpression></reportElement>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
                 <textFieldExpression><![CDATA[$F{total}]]></textFieldExpression>
+            </textField>
+            <staticText>
+                <reportElement style="Base" x="352" y="0" width="80" height="20" forecolor="#F4D58A"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="6.5" isBold="true"/></textElement>
+                <text><![CDATA[A PRECIO DE VENTA]]></text>
+            </staticText>
+            <textField pattern="Q #,##0.00" isBlankWhenNull="true" textAdjust="ScaleFont">
+                <reportElement style="Base" x="434" y="0" width="116" height="20" forecolor="#E0A526"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="11" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$F{total_venta}]]></textFieldExpression>
             </textField>
 
             <textField isBlankWhenNull="true">

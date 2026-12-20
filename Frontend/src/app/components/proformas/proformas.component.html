@@ -116,7 +116,8 @@
           <th class="col-usuario"><button type="button" class="sort-header" (click)="ordenarPor('usuario')">Usuario <i [class]="iconoOrden('usuario')"></i></button></th>
           <th class="col-total"><button type="button" class="sort-header" (click)="ordenarPor('total')">Total <i [class]="iconoOrden('total')"></i></button></th>
           <th class="col-estado"><button type="button" class="sort-header" (click)="ordenarPor('estado')">Estado <i [class]="iconoOrden('estado')"></i></button></th>
-          <th class="col-opciones" *ngIf="auth.hasRole('ROLE_ADMIN') || auth.hasRole('ROLE_COBRADOR') || auth.hasRole('ROLE_INVENTARIO')">Opciones</th>
+          <th class="col-facturacion">Facturación</th>
+          <th class="col-opciones" *ngIf="auth.hasRole('ROLE_ADMIN') || auth.hasRole('ROLE_COBRADOR') || auth.hasRole('ROLE_INVENTARIO') || auth.hasRole('ROLE_VENDEDOR')">Opciones</th>
         </tr>
       </thead>
       <tbody>
@@ -129,11 +130,13 @@
           <td class="col-cliente mobile-primary-cell" data-label="Cliente / NIT">
             <span class="cliente-nombre" [title]="proforma.cliente">{{proforma.cliente}}</span>
             <small class="cliente-nit">NIT: {{proforma.nitCliente || 'C/F'}}</small>
+            <small class="cliente-nit" *ngIf="esMayorista(proforma)"><strong>Mayorista</strong><ng-container *ngIf="proforma.ruta"> · {{proforma.ruta}}</ng-container></small>
           </td>
           <td class="col-vendedor" data-label="Vendedor"><span class="cell-ellipsis" [title]="proforma.vendedor">{{proforma.vendedor}}</span></td>
           <td class="col-usuario" data-label="Usuario"><span class="cell-ellipsis" [title]="proforma.usuario">{{proforma.usuario}}</span></td>
           <td class="col-total text-nowrap" data-label="Total">{{proforma.total | currency: 'Q' : 'symbol'}}</td>
           <td class="col-estado" data-label="Estado">
+            <div class="estado-stack">
             <span class="listing-status-pill"
                   [ngClass]="{'listing-status-success': proforma.estado === 'ACTIVO',
                               'listing-status-danger': proforma.estado === 'ANULADO',
@@ -141,9 +144,37 @@
                                   && proforma.estado !== 'ANULADO'}">
               {{proforma.estado}}
             </span>
+            <span *ngIf="esCotizacion(proforma) && proforma.idEstado !== 4" class="listing-status-pill listing-status-warning"
+                  title="Solo precios: no es un pedido ni se factura hasta que se convierta">
+              <i class="fas fa-file-alt" aria-hidden="true"></i> Cotización
+            </span>
+            <span *ngIf="etapaPedido(proforma) && proforma.idEstado !== 4" class="listing-status-pill etapa-pedido-pill"
+                  [ngClass]="entregada(proforma) ? 'listing-status-success' : 'listing-status-info'"
+                  [title]="bloqueada(proforma) ? textoBloqueo(proforma) : 'Etapa del pedido'">
+              <i class="fas" [ngClass]="bloqueada(proforma) ? 'fa-lock' : 'fa-dolly'" aria-hidden="true"></i> {{etapaPedido(proforma)}}
+            </span>
+            <span *ngIf="proforma.estadoAutorizacion === 'PENDIENTE' || proforma.estadoAutorizacion === 'RECHAZADA'"
+                  class="listing-status-pill autorizacion-pill"
+                  [ngClass]="proforma.estadoAutorizacion === 'PENDIENTE' ? 'listing-status-neutral' : 'listing-status-danger'"
+                  [title]="proforma.estadoAutorizacion === 'PENDIENTE' ? 'El descuento espera la autorización de un administrador' : 'El descuento fue rechazado'">
+              {{proforma.estadoAutorizacion === 'PENDIENTE' ? 'Por autorizar' : 'Rechazada'}}
+            </span>
+            </div>
+          </td>
+          <td class="col-facturacion" data-label="Facturación">
+            <ng-container *ngIf="proforma.idFactura; else sinFactura">
+              <span class="listing-status-pill"
+                    [ngClass]="proforma.estadoFactura === 'ANULADO' ? 'listing-status-danger' : 'listing-status-success'">
+                {{proforma.estadoFactura === 'ANULADO' ? 'Factura anulada' : 'Facturada'}}
+              </span>
+              <small class="factura-referencia" [title]="referenciaFactura(proforma)">{{referenciaFactura(proforma)}}</small>
+            </ng-container>
+            <ng-template #sinFactura>
+              <span class="listing-status-pill listing-status-neutral">Sin facturar</span>
+            </ng-template>
           </td>
           <td class="col-opciones mobile-actions-cell" data-label="Opciones"
-              *ngIf="auth.hasRole('ROLE_ADMIN') || auth.hasRole('ROLE_COBRADOR') || auth.hasRole('ROLE_INVENTARIO')">
+              *ngIf="auth.hasRole('ROLE_ADMIN') || auth.hasRole('ROLE_COBRADOR') || auth.hasRole('ROLE_INVENTARIO') || auth.hasRole('ROLE_VENDEDOR')">
             <div class="action-buttons">
             <button class="btn btn-sm table-action action-detail" type="button"
                     appTooltip="Ver detalle de la proforma"
@@ -152,20 +183,28 @@
             </button>
             <button class="btn btn-sm table-action action-print" type="button"
                     appTooltip="Imprimir proforma" aria-label="Imprimir proforma"
-                    (click)="printProforma(proforma)" [disabled]="proforma.idEstado === 4">
-              <i class="fas fa-print"></i>
+                    (click)="imprimir(proforma)" [disabled]="proforma.idEstado === 4 || imprimiendoId === proforma.idProforma"
+                    [class.is-loading]="imprimiendoId === proforma.idProforma" [attr.aria-busy]="imprimiendoId === proforma.idProforma">
+              <i class="fas" [ngClass]="imprimiendoId === proforma.idProforma ? 'fa-spinner fa-spin' : 'fa-print'"></i>
             </button>
             <button class="btn btn-sm table-action action-edit" type="button"
-                    appTooltip="Editar proforma" aria-label="Editar proforma"
-                    *ngIf="auth.hasRole('ROLE_ADMIN') || auth.hasRole('ROLE_INVENTARIO')"
-                    [routerLink]="['/proformas/create', proforma.idProforma]">
+                    [appTooltip]="bloqueada(proforma) ? textoBloqueo(proforma) : 'Editar proforma'"
+                    aria-label="Editar proforma"
+                    *ngIf="auth.hasRole('ROLE_ADMIN') || auth.hasRole('ROLE_INVENTARIO') || (auth.hasRole('ROLE_VENDEDOR') && !facturada(proforma))"
+                    [disabled]="bloqueada(proforma)"
+                    [routerLink]="bloqueada(proforma) ? null : ['/proformas/create', proforma.idProforma]">
               <i class="fas fa-edit"></i>
             </button>
+            <button class="btn btn-sm table-action action-convert" type="button" *ngIf="esCotizacion(proforma) && proforma.idEstado !== 4 && (auth.hasRole('ROLE_ADMIN') || auth.hasRole('ROLE_INVENTARIO') || auth.hasRole('ROLE_VENDEDOR'))"
+                    appTooltip="Convertir la cotización en pedido" aria-label="Convertir la cotización en pedido"
+                    (click)="convertirEnPedido(proforma)">
+              <i class="fas fa-dolly"></i>
+            </button>
             <button class="btn btn-sm table-action action-invoice" type="button"
-                    appTooltip="Crear factura desde esta proforma"
+                    [appTooltip]="esCotizacion(proforma) ? 'Es una cotización: conviértela en pedido para facturar' : proforma.estadoFactura === 'ANULADO' ? 'Volver a facturar: su factura fue anulada' : 'Crear factura desde esta proforma'"
                     aria-label="Crear factura desde esta proforma"
-                    *ngIf="auth.hasRole('ROLE_ADMIN') || auth.hasRole('ROLE_INVENTARIO')"
-                    [disabled]="proforma.idEstado === 4" [routerLink]="['/facturas/create', proforma.idProforma]">
+                    *ngIf="auth.hasRole('ROLE_ADMIN') || auth.hasRole('ROLE_INVENTARIO') || auth.hasRole('ROLE_VENDEDOR')"
+                    [disabled]="proforma.idEstado === 4 || facturada(proforma) || esCotizacion(proforma)" [routerLink]="['/facturas/create', proforma.idProforma]">
               <i class="fas fa-file-invoice"></i>
             </button>
             </div>
