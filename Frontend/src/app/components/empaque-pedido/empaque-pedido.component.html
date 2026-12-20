@@ -101,7 +101,7 @@
             </thead>
             <tbody>
               <tr *ngFor="let linea of empaque.lineas; trackBy: trackLinea" [class.es-resaltada]="lineaResaltada === linea.idEmpaqueDetalle"
-                [class.con-faltante]="falta(linea) > 0 && !abierto">
+                [class.con-faltante]="falta(linea) > 0 && !abierto" [class.sin-existencias]="sinExistencias(linea)">
                 <td data-label="Producto">
                   <strong>{{linea.producto}}</strong> <small class="text-muted">{{linea.codigo}}</small>
                   <small class="d-block text-muted" *ngIf="linea.observacion">{{linea.observacion}}</small>

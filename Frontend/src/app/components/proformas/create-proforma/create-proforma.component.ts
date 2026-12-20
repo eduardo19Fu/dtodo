@@ -216,10 +216,7 @@ export class CreateProformaComponent implements OnInit, OnDestroy {
     if (!propuesta || !producto) {
       return;
     }
-    if (this.cantidadEnLineas(producto.idProducto) + propuesta.fardos + propuesta.resto > Number(producto.stock)) {
-      swal.fire('Stock Insuficiente', 'No existen las suficientes existencias de este producto.', 'warning');
-      return;
-    }
+    this.advertirSinExistencias(producto, this.cantidadEnLineas(producto.idProducto) + propuesta.fardos + propuesta.resto);
     this.cantidadProducto = propuesta.fardos;
     this.agregarLinea();
     this.producto = producto;
@@ -601,11 +598,10 @@ export class CreateProformaComponent implements OnInit, OnDestroy {
           return;
         }
 
+        // La proforma no descuenta inventario: se puede cotizar aunque no haya existencias, con una advertencia.
         // El stock se reparte entre todas las líneas del mismo producto (pueden ir con descuentos distintos).
-        if (this.cantidadEnLineas(this.producto.idProducto) + itemProforma.cantidad > this.producto.stock) {
-          swal.fire('Stock Insuficiente', 'No existen las suficientes existencias de este producto.', 'warning');
-          return;
-        } else {
+        {
+          this.advertirSinExistencias(this.producto, this.cantidadEnLineas(this.producto.idProducto) + itemProforma.cantidad);
           if (itemProforma.cantidad && itemProforma.cantidad !== 0) {
             if (this.existeLineaIgual(this.producto.idProducto, itemProforma.descuento, itemProforma.tipoDescuento)) {
               this.incrementaCantidad(this.producto.idProducto, itemProforma.cantidad, itemProforma.descuento,
@@ -721,11 +717,6 @@ export class CreateProformaComponent implements OnInit, OnDestroy {
         this.errorEdicionDetalle = 'La cantidad debe ser un número entero mayor a 0.';
         return;
       }
-      const disponible = Number(item.producto.stock) - this.cantidadEnLineas(item.producto.idProducto, this.indiceDetalleEdicion);
-      if (nuevoValor > disponible) {
-        this.errorEdicionDetalle = `La cantidad no puede superar el stock disponible (${disponible}).`;
-        return;
-      }
       item.cantidad = nuevoValor;
     } else {
       if (nuevoValor < 0 || nuevoValor > 100) {
@@ -756,9 +747,24 @@ export class CreateProformaComponent implements OnInit, OnDestroy {
     return this.campoDetalleEdicion === 'cantidad' ? 'Editar cantidad' : 'Editar descuento';
   }
 
-  get stockDetalleEdicion(): number {
-    const item = this.proforma.itemsProforma[this.indiceDetalleEdicion];
-    return item ? Number(item.producto.stock) - this.cantidadEnLineas(item.producto.idProducto, this.indiceDetalleEdicion) : 0;
+  /** La línea (sumando las demás del mismo producto) pide más de lo que hay hoy en la sucursal. */
+  sinExistencias(item: DetalleProforma): boolean {
+    return this.cantidadEnLineas(item.producto.idProducto) > Number(item.producto.stock);
+  }
+
+  /** Cotizar sin existencias es válido; solo se advierte para que se confirmen antes de facturar o despachar. */
+  private advertirSinExistencias(producto: Producto, cantidadTotal: number): void {
+    if (cantidadTotal <= Number(producto.stock)) {
+      return;
+    }
+    swal.fire({
+      title: Number(producto.stock) > 0 ? 'Existencias insuficientes' : 'Producto sin existencias',
+      html: `<strong>${producto.codProducto} · ${producto.nombre}</strong><br>` +
+        `Pedido: ${cantidadTotal} · Disponibles hoy: ${Number(producto.stock) || 0}.<br><br>` +
+        'Se agregó a la proforma, pero para despacharlo o facturarlo deberá asegurarse de contar con las existencias necesarias.',
+      icon: 'warning',
+      confirmButtonText: 'Entendido'
+    });
   }
 
   private cerrarEdicionDetalle(): void {

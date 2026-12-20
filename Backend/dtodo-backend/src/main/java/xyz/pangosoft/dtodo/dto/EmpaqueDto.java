@@ -57,5 +57,7 @@ public class EmpaqueDto {
         private boolean lineaEliminada;
         /** Nota de la línea de la proforma (por ejemplo, el desglose de colores). */
         private String observacion;
+        /** Existencia actual del producto en la sucursal del empaque; solo se informa mientras el empaque está abierto. */
+        private Integer existenciaSucursal;
     }
 }

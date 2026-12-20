@@ -1378,3 +1378,22 @@
 .cotizacion-toggle small { color: #607087; display: block; font-size: 12px; line-height: 1.3; }
 .cotizacion-toggle.is-on { background: #f3f6ff; border-color: var(--app-blue-700); }
 .cotizacion-toggle input { flex: 0 0 auto; margin: 0; }
+
+.detail-stock-warning {
+  display: block;
+  margin-top: 0.35rem;
+  color: #b42318;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.detail-table tbody tr.insufficient-stock-row,
+.detail-table tbody tr.insufficient-stock-row:hover {
+  background: #fff1f2;
+  box-shadow: inset 4px 0 #e57373;
+}
+
+.detail-table tbody tr.insufficient-stock-row td {
+  border-bottom-color: #f5c2c7;
+}

@@ -666,6 +666,10 @@ public class EmpaqueServiceImpl implements IEmpaqueService {
             linea.setMotivoFaltante(detalle.getMotivoFaltante());
             linea.setObservacionFaltante(detalle.getObservacionFaltante());
             linea.setLineaEliminada(detalle.isLineaEliminada());
+            if (Empaque.ABIERTO.equals(empaque.getEstado()) && empaque.getSucursal() != null) {
+                linea.setExistenciaSucursal(inventarioService.obtenerStock(empaque.getSucursal().getIdSucursal(),
+                        detalle.getProducto().getIdProducto()));
+            }
             linea.setObservacion(detalle.getObservacionLinea() != null ? detalle.getObservacionLinea() : observacionActual(pedido, detalle));
             dto.getLineas().add(linea);
         }

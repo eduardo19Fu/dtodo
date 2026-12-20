@@ -12,6 +12,7 @@ import { BultoService } from '../../services/bulto.service';
 import { EmpaqueService } from '../../services/empaque.service';
 
 import Swal from 'sweetalert2';
+import { mostrarAlertaExistencias } from '../../utils/alerta-existencias';
 
 interface Operacion {
   peticion: () => Observable<EmpaqueDto>;
@@ -87,6 +88,27 @@ export class EmpaquePedidoComponent implements OnInit, OnDestroy {
     if (empaque.cajasEstimadas !== null && empaque.cajasEstimadas !== undefined) {
       this.cajas = empaque.cajasEstimadas;
     }
+  }
+
+  /** La línea pide más de lo que hay hoy en la sucursal (solo mientras el empaque está abierto). */
+  sinExistencias(linea: LineaEmpaqueDto): boolean {
+    return this.abierto && !linea.lineaEliminada && linea.existenciaSucursal !== null && linea.existenciaSucursal !== undefined
+      && linea.existenciaSucursal < linea.cantidadPedida;
+  }
+
+  /** Al abrir el empaque avisa qué productos no tienen existencias para lo pedido; se empaca menos y se registra el faltante. */
+  private avisarSinExistencias(): void {
+    if (!this.empaque) {
+      return;
+    }
+    mostrarAlertaExistencias(this.empaque.lineas.filter(linea => this.sinExistencias(linea)).map(linea => ({
+      codigo: linea.codigo,
+      nombre: linea.producto,
+      solicitadas: linea.cantidadPedida,
+      disponibles: Number(linea.existenciaSucursal)
+    })),
+    'Este pedido tiene productos sin las existencias necesarias en esta sucursal.',
+    'Las filas afectadas están en rojo. Empaque solo lo que haya y registre el faltante con su motivo.');
   }
 
   get ocupado(): boolean {
@@ -199,6 +221,7 @@ export class EmpaquePedidoComponent implements OnInit, OnDestroy {
     this.empaqueService.abrir(id).subscribe(empaque => {
       this.mostrar(empaque);
       this.cargando = false;
+      this.avisarSinExistencias();
       this.enfocarEscaner();
     }, error => {
       this.cargando = false;

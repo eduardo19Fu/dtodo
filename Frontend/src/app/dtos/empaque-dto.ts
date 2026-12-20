@@ -19,6 +19,8 @@ export class LineaEmpaqueDto {
   observacionFaltante: string | null;
   lineaEliminada: boolean;
   observacion: string | null;
+  /** Existencia actual en la sucursal; solo viene mientras el empaque está abierto. */
+  existenciaSucursal?: number | null;
 }
 
 import { BultoDto } from './bulto-dto';

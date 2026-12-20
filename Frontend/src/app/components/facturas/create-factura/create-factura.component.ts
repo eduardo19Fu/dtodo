@@ -21,6 +21,7 @@ import { Proforma } from '../../../models/proforma';
 import { DetalleProforma } from '../../../models/detalle-proforma';
 
 import swal from 'sweetalert2';
+import { mostrarAlertaExistencias } from '../../../utils/alerta-existencias';
 
 type CampoDetalleEditable = 'cantidad' | 'descuento';
 
@@ -655,45 +656,14 @@ export class CreateFacturaComponent implements OnInit {
       return;
     }
 
-    const listado = productos.map(item => {
-      const codigo = this.escaparHtml(item.producto.codProducto);
-      const solicitadas = this.cantidadSolicitada(item);
-      return `<article class="stock-alert-product">
-        <div class="stock-alert-product-code">
-          <span>Código de producto</span>
-          <strong>${codigo}</strong>
-        </div>
-        <div class="stock-alert-quantities">
-          <span><small>Solicitadas</small><strong>${solicitadas}</strong></span>
-          <i class="fas fa-long-arrow-alt-right" aria-hidden="true"></i>
-          <span><small>Disponibles</small><strong>${item.producto.stock}</strong></span>
-        </div>
-      </article>`;
-    }).join('');
-
-    swal.fire({
-      title: 'Revisa las existencias',
-      html: `<p class="stock-alert-intro">
-          Esta proforma solicita más unidades de las disponibles en tu sucursal.
-        </p>
-        <div class="stock-alert-products">${listado}</div>
-        <p class="stock-alert-note">
-          <i class="fas fa-info-circle" aria-hidden="true"></i>
-          Los renglones afectados están resaltados en rojo dentro del detalle.
-        </p>`,
-      icon: 'warning',
-      confirmButtonText: 'Revisar productos',
-      width: 560,
-      buttonsStyling: false,
-      customClass: {
-        popup: 'stock-alert-popup',
-        icon: 'stock-alert-icon',
-        title: 'stock-alert-title',
-        htmlContainer: 'stock-alert-content',
-        actions: 'stock-alert-actions',
-        confirmButton: 'stock-alert-confirm'
-      }
-    });
+    mostrarAlertaExistencias(productos.map(item => ({
+      codigo: item.producto.codProducto,
+      nombre: item.producto.nombre,
+      solicitadas: this.cantidadSolicitada(item),
+      disponibles: Number(item.producto.stock)
+    })),
+    'Esta proforma solicita más unidades de las disponibles en tu sucursal.',
+    'Los renglones afectados están resaltados en rojo dentro del detalle.');
   }
 
   private escaparHtml(valor: string): string {

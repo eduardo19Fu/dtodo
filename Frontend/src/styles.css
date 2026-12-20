@@ -956,6 +956,16 @@ select.page-size-select:focus {
   overflow-wrap: anywhere;
 }
 
+.stock-alert-product-name {
+  color: #4b5a70;
+  display: block;
+  font-size: 0.8rem;
+  font-style: normal;
+  font-weight: 600;
+  margin-top: 0.15rem;
+  overflow-wrap: anywhere;
+}
+
 .stock-alert-quantities {
     justify-content: space-between;
   }

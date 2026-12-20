@@ -65,15 +65,15 @@ describe('CreateProformaComponent - edición de detalle', () => {
     expect(origen.focus).toHaveBeenCalled();
   }));
 
-  it('rechaza una cantidad mayor al stock disponible', () => {
+  it('acepta una cantidad mayor al stock y deja la línea marcada sin existencias', () => {
     component.abrirEdicionDetalle(0, 'cantidad', document.createElement('button'));
     component.valorDetalleNuevo = 21;
 
     component.confirmarEdicionDetalle();
 
-    expect(item.cantidad).toBe(2);
-    expect(component.edicionDetalleAbierta).toBeTrue();
-    expect(component.errorEdicionDetalle).toContain('stock disponible');
+    expect(item.cantidad).toBe(21);
+    expect(component.errorEdicionDetalle).toBe('');
+    expect(component.sinExistencias(item)).toBeTrue();
   });
 
   it('conserva la cantidad y sus cálculos cuando el nuevo valor está vacío', () => {
@@ -382,7 +382,9 @@ describe('CreateProformaComponent - descuentos del cliente mayorista', () => {
     expect(component.proforma.itemsProforma[0].cantidad).toBe(14);
   });
 
-  it('el stock se reparte entre las líneas del mismo producto', () => {
+  it('permite agregar más que el stock, advierte y marca las líneas sin existencias', () => {
+    const aviso = swal.fire as jasmine.Spy;
+    aviso.calls.reset();
     component.cliente = new Cliente();
     elegirResma(20);
     component.cantidadProducto = 15;
@@ -394,9 +396,11 @@ describe('CreateProformaComponent - descuentos del cliente mayorista', () => {
     component.descuentoProducto = 12;
     component.agregarLinea();
 
-    expect(component.proforma.itemsProforma.length).toBe(1);
-    expect(component.cantidadEnLineas(1)).toBe(15);
-    expect(component.cantidadEnLineas(1, 0)).toBe(0);
+    expect(component.proforma.itemsProforma.length).toBe(2);
+    expect(component.cantidadEnLineas(1)).toBe(25);
+    expect(component.cantidadEnLineas(1, 0)).toBe(10);
+    expect(aviso).toHaveBeenCalledTimes(1);
+    expect(component.sinExistencias(component.proforma.itemsProforma[0])).toBeTrue();
   });
 
   it('con más unidades que fardos cerrados propone dividir y agrega dos líneas, fardos y resto por ciento', () => {
@@ -795,7 +799,7 @@ describe('CreateProformaComponent - stock de una proforma guardada', () => {
     expect(component.errorEdicionDetalle).toBe('');
   });
 
-  it('rechaza una cantidad mayor a las existencias reales aunque el stock legado sea más alto', () => {
+  it('marca sin existencias según las existencias reales aunque el stock legado sea más alto', () => {
     component.proforma.itemsProforma = [nuevaLinea('7891040321230', 23, 1)];
     productoService.getProductoByCode.and.returnValue(of(productoConStock('7891040321230', 6)));
 
@@ -804,8 +808,8 @@ describe('CreateProformaComponent - stock de una proforma guardada', () => {
     component.valorDetalleNuevo = 10;
     component.confirmarEdicionDetalle();
 
-    expect(component.proforma.itemsProforma[0].cantidad).toBe(1);
-    expect(component.errorEdicionDetalle).toContain('(6)');
+    expect(component.proforma.itemsProforma[0].cantidad).toBe(10);
+    expect(component.sinExistencias(component.proforma.itemsProforma[0])).toBeTrue();
   });
 
   it('actualiza el stock de cada línea al cargar una proforma guardada', () => {

@@ -6,6 +6,11 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## [Unreleased]
 
+### Cambiado — Proformas sin existencias y aviso al facturar o empacar
+- La proforma (documento que no descuenta inventario) ya permite agregar un producto o subir su cantidad aunque no haya existencias: avisa que, para despacharlo o facturarlo, se debe asegurar contar con ellas, y marca la fila en rojo.
+- Al facturar una proforma y al abrir el empaque de un pedido, el aviso de existencias lista código y nombre de cada producto sin existencias y señala la fila en rojo. El empaque ahora recibe la existencia actual de cada línea (`existenciaSucursal`, solo con el empaque abierto).
+- Los despachos y devoluciones de bodega siguen exigiendo existencias al registrarlos, porque reservan el stock en ese momento.
+
 ### Cambiado — Precio de venta en despachos y bodega; el costo solo para el administrador
 - Despachos y devoluciones de bodega, inventario de bodega y los reportes de existencias y despachos muestran el **precio de venta** a todos los roles; el costo (precio de compra), sus subtotales y el total al costo siguen solo para el administrador.
 - El precio de venta de cada línea y el total a precio de venta se guardan al registrar el despacho o la devolución. Script nuevo `sql/bodegas/09_precio_venta_despachos_devoluciones.sql`: agrega las columnas y completa lo ya registrado con el precio de venta actual (el histórico no existía). Aplicarlo antes del jar.
