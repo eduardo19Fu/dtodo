@@ -14,10 +14,15 @@ import org.springframework.transaction.annotation.Transactional;
 import xyz.pangosoft.dtodo.dto.InventarioSucursalDto;
 import xyz.pangosoft.dtodo.error.exceptions.BadRequestException;
 import xyz.pangosoft.dtodo.model.InventarioSucursal;
+import xyz.pangosoft.dtodo.model.MovimientoProducto;
 import xyz.pangosoft.dtodo.model.Producto;
 import xyz.pangosoft.dtodo.model.Sucursal;
+import xyz.pangosoft.dtodo.model.Usuario;
+import xyz.pangosoft.dtodo.model.enums.TipoMovimientoEnum;
 import xyz.pangosoft.dtodo.repository.IInventarioSucursalRepository;
+import xyz.pangosoft.dtodo.repository.IMovimientoProductoRepository;
 import xyz.pangosoft.dtodo.service.IInventarioSucursalService;
+import xyz.pangosoft.dtodo.util.Utils;
 
 @Service
 @RequiredArgsConstructor
@@ -25,6 +30,8 @@ import xyz.pangosoft.dtodo.service.IInventarioSucursalService;
 public class InventarioSucursalServiceImpl implements IInventarioSucursalService {
 
 	private final IInventarioSucursalRepository inventarioRepo;
+
+	private final IMovimientoProductoRepository movimientoRepo;
 
 	@Transactional(readOnly = true)
 	@Override
@@ -92,13 +99,32 @@ public class InventarioSucursalServiceImpl implements IInventarioSucursalService
 		}
 
 		InventarioSucursal inventario = inventarioRepo
-				.findBySucursal_IdSucursalAndProducto_IdProducto(idSucursal, idProducto)
+				.findByProductoParaActualizar(idSucursal, idProducto)
 				.orElseThrow(() -> new xyz.pangosoft.dtodo.error.exceptions.NotFoundException(
 						"El producto " + idProducto + " no tiene inventario registrado en la sucursal " + idSucursal));
 
+		registrarAjuste(inventario, nuevoStock);
 		inventario.setStock(nuevoStock);
 		inventario.setStockMinimo(stockMinimo);
 		return guardar(inventario);
+	}
+
+	/** Deja el rastro de un cambio directo de existencia; no registra nada si la existencia no cambia. */
+	private void registrarAjuste(InventarioSucursal inventario, int nuevoStock) {
+		int anterior = inventario.getStock();
+		if (nuevoStock == anterior) {
+			return;
+		}
+		Integer idUsuario = Utils.idUsuarioAutenticado();
+		movimientoRepo.save(MovimientoProducto.builder()
+				.tipoMovimiento(nuevoStock > anterior
+						? TipoMovimientoEnum.AJUSTE_ENTRADA : TipoMovimientoEnum.AJUSTE_SALIDA)
+				.cantidad(Math.abs(nuevoStock - anterior))
+				.stockInicial(anterior)
+				.producto(inventario.getProducto())
+				.sucursal(inventario.getSucursal())
+				.usuario(idUsuario == null ? null : Usuario.builder().idUsuario(idUsuario).build())
+				.build());
 	}
 
 	@Transactional(readOnly = true)

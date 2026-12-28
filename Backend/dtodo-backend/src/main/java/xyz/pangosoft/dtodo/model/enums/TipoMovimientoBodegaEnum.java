@@ -29,7 +29,11 @@ public enum TipoMovimientoBodegaEnum {
     /** Ingreso de producto por una compra cuyo lugar de entrada es esta bodega. */
     INGRESO_COMPRA(true),
     /** Salida del producto que ingresó por una compra a bodega que luego se anuló. */
-    ANULACION_COMPRA(false);
+    ANULACION_COMPRA(false),
+    /** Sobrante encontrado en un conteo de inventario. */
+    AJUSTE_ENTRADA(true),
+    /** Faltante encontrado en un conteo de inventario. */
+    AJUSTE_SALIDA(false);
 
     private final boolean incrementaStock;
 

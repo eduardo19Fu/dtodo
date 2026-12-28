@@ -85,6 +85,8 @@ import { CreateDespachoBodegaComponent } from './components/despachos-bodega/cre
 import { DetailDespachoBodegaComponent } from './components/despachos-bodega/detail-despacho-bodega/detail-despacho-bodega.component';
 import { ModalBuscarProductoBodegaComponent } from './components/despachos-bodega/modal-buscar-producto-bodega/modal-buscar-producto-bodega.component';
 import { DevolucionesBodegaComponent } from './components/devoluciones-bodega/devoluciones-bodega.component';
+import { ConteosComponent } from './components/conteos/conteos.component';
+import { DetailConteoComponent } from './components/conteos/detail-conteo/detail-conteo.component';
 import { CreateDevolucionBodegaComponent } from './components/devoluciones-bodega/create-devolucion-bodega/create-devolucion-bodega.component';
 import { DetailDevolucionBodegaComponent } from './components/devoluciones-bodega/detail-devolucion-bodega/detail-devolucion-bodega.component';
 import { DetailClienteComponent } from './components/clientes/detail-cliente/detail-cliente.component';
@@ -176,6 +178,8 @@ import { ReporteSelectorComponent } from './components/reportes/reporte-selector
     DetailDespachoBodegaComponent,
     ModalBuscarProductoBodegaComponent,
     DevolucionesBodegaComponent,
+    ConteosComponent,
+    DetailConteoComponent,
     CreateDevolucionBodegaComponent,
     DetailDevolucionBodegaComponent,
     DetailClienteComponent,

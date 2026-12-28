@@ -1,0 +1,156 @@
+<section class="content-header" *ngIf="conteo">
+  <div class="container-fluid">
+    <h1>Conteo #{{conteo.idConteo}}
+      <span class="listing-status-pill" [ngClass]="clases[conteo.estado]">{{etiquetas[conteo.estado]}}</span>
+    </h1>
+    <p class="text-muted">
+      {{conteo.tipoUbicacion === 'SUCURSAL' ? 'Sucursal' : 'Bodega'}} {{conteo.ubicacion}} &middot; {{conteo.descripcionAlcance}}
+      &middot; corte {{conteo.fechaCorte | date: 'dd/MM/yyyy HH:mm'}} &middot; {{conteo.lineasContadas}} de {{conteo.totalLineas}} contados
+      <span *ngIf="conteo.observaciones">&middot; {{conteo.observaciones}}</span>
+    </p>
+    <div class="header-actions flex-wrap">
+      <a [routerLink]="['/conteos/index']" class="btn listing-page-action listing-secondary-action">
+        <i class="fas fa-arrow-left"></i> Conteos
+      </a>
+      <ng-container *ngIf="esAdmin">
+        <button type="button" class="btn listing-page-action listing-primary-action" *ngIf="conteo.estado === 'ABIERTO'"
+          [disabled]="procesando || conteo.lineasContadas === 0" (click)="cambiarEstado('revision')">
+          <i class="fas fa-search"></i> Enviar a revisi&oacute;n
+        </button>
+        <button type="button" class="btn listing-page-action listing-primary-action" *ngIf="conteo.estado === 'EN_REVISION'"
+          [disabled]="procesando" (click)="cambiarEstado('aprobar')">
+          <i class="fas fa-check"></i> Aprobar y ajustar
+        </button>
+        <button type="button" class="btn listing-page-action listing-secondary-action" *ngIf="conteo.estado === 'EN_REVISION'"
+          [disabled]="procesando" (click)="cambiarEstado('reabrir')">
+          <i class="fas fa-undo"></i> Reabrir
+        </button>
+        <button type="button" class="btn listing-page-action listing-secondary-action"
+          *ngIf="conteo.estado === 'ABIERTO' || conteo.estado === 'EN_REVISION'" [disabled]="procesando" (click)="cambiarEstado('anular')">
+          <i class="fas fa-ban"></i> Anular
+        </button>
+      </ng-container>
+    </div>
+  </div>
+</section>
+
+<div class="card listing-card" *ngIf="capturando">
+  <div class="card-header listing-card-header">Captura con lector o c&oacute;digo</div>
+  <div class="card-body">
+    <div class="form-row align-items-end">
+      <div class="form-group col-md-6 mb-0">
+        <label for="codigo">C&oacute;digo de producto</label>
+        <input #campoCodigo id="codigo" type="text" class="form-control" [(ngModel)]="codigo" (keyup.enter)="irACantidad()" autocomplete="off">
+      </div>
+      <div class="form-group col-md-3 mb-0">
+        <label for="cantidad">Cantidad contada</label>
+        <input #campoCantidad id="cantidad" type="number" min="0" step="1" class="form-control" [(ngModel)]="cantidad"
+          (keyup.enter)="guardarPorCodigo()">
+      </div>
+      <div class="col-md-3">
+        <button type="button" class="btn listing-page-action listing-primary-action btn-block"
+          [disabled]="guardando || !codigo.trim() || !cantidadValida(cantidad)" (click)="guardarPorCodigo()">
+          <i class="fas fa-save"></i> Guardar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row" *ngIf="revisando && resumen">
+  <div class="col-md-4">
+    <div class="card listing-card"><div class="card-body">
+      <small class="text-muted">Faltante</small>
+      <h4 class="mb-0 text-danger">{{resumen.faltanteUnidades}} u &middot; {{resumen.faltanteCosto | currency: 'Q'}}</h4>
+    </div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card listing-card"><div class="card-body">
+      <small class="text-muted">Sobrante</small>
+      <h4 class="mb-0 text-success">{{resumen.sobranteUnidades}} u &middot; {{resumen.sobranteCosto | currency: 'Q'}}</h4>
+    </div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card listing-card"><div class="card-body">
+      <small class="text-muted">Sin contar (no se ajustan)</small>
+      <h4 class="mb-0">{{resumen.noContados}}</h4>
+    </div></div>
+  </div>
+</div>
+
+<div class="card listing-card" *ngIf="conteo">
+  <div class="card-header listing-card-header">{{ revisando ? 'Diferencias' : 'Productos' }}</div>
+  <div class="card-body table-responsive">
+    <div class="d-flex flex-wrap justify-content-end mb-2" style="gap: 8px">
+      <select class="form-control form-control-sm w-auto" [(ngModel)]="vista" (ngModelChange)="cargar(0)" aria-label="Filtrar productos">
+        <option value="TODAS">Todos</option>
+        <ng-container *ngIf="!revisando">
+          <option value="PENDIENTES">Sin contar</option>
+          <option value="CONTADAS">Contados</option>
+        </ng-container>
+        <ng-container *ngIf="revisando">
+          <option value="FALTANTES">Faltantes</option>
+          <option value="SOBRANTES">Sobrantes</option>
+          <option value="NO_CONTADOS">Sin contar</option>
+        </ng-container>
+      </select>
+      <div class="listing-search-control">
+        <input type="text" class="form-control form-control-sm" [(ngModel)]="filtro" (keyup.enter)="cargar(0)"
+          placeholder="Nombre o código, y Enter">
+      </div>
+    </div>
+
+    <table class="table table-hover table-striped table-bordered table-sm catalog-table mobile-data-table" *ngIf="!revisando">
+      <thead>
+        <tr><th>C&oacute;digo</th><th>Producto</th><th>Contado</th><th>Por</th><th *ngIf="capturando">Cantidad</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let linea of lineas">
+          <td data-label="Código">{{linea.codigo}}</td>
+          <td data-label="Producto" class="mobile-primary-cell">{{linea.nombre}}</td>
+          <td data-label="Contado">{{linea.cantidadContada === null ? '—' : linea.cantidadContada}}</td>
+          <td data-label="Por">{{linea.contadoPor}} <small *ngIf="linea.fechaConteo">{{linea.fechaConteo | date: 'dd/MM HH:mm'}}</small></td>
+          <td data-label="Cantidad" *ngIf="capturando" class="mobile-actions-cell">
+            <div class="input-group input-group-sm">
+              <input type="number" min="0" step="1" class="form-control" [(ngModel)]="linea.captura" (keyup.enter)="guardarLinea(linea)"
+                [attr.aria-label]="'Cantidad contada de ' + linea.nombre">
+              <div class="input-group-append">
+                <button type="button" class="btn btn-sm listing-table-action listing-action-approve" aria-label="Guardar cantidad"
+                  [disabled]="guardando || !cantidadValida(linea.captura)" (click)="guardarLinea(linea)"><i class="fas fa-save"></i></button>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table class="table table-hover table-striped table-bordered table-sm catalog-table mobile-data-table" *ngIf="revisando">
+      <thead>
+        <tr><th>C&oacute;digo</th><th>Producto</th><th>Al corte</th><th>Sistema al contar</th><th>Contado</th><th>Diferencia</th><th>Valor al costo</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let d of diferencias">
+          <td data-label="Código">{{d.codigo}}</td>
+          <td data-label="Producto" class="mobile-primary-cell">{{d.nombre}}</td>
+          <td data-label="Al corte">{{d.existenciaCorte}}</td>
+          <td data-label="Sistema al contar">{{d.existenciaAlContar === null ? '—' : d.existenciaAlContar}}</td>
+          <td data-label="Contado">{{d.cantidadContada === null ? '—' : d.cantidadContada}}</td>
+          <td data-label="Diferencia" [class.text-danger]="d.diferencia < 0" [class.text-success]="d.diferencia > 0">
+            <strong>{{d.diferencia === null ? '—' : d.diferencia}}</strong>
+          </td>
+          <td data-label="Valor al costo">{{d.diferencia === null ? '—' : (d.diferencia * d.costoUnitario | currency: 'Q')}}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="text-center text-muted" *ngIf="paginacion.totalElementos === 0">No hay productos en esta vista.</p>
+
+    <nav class="listing-pagination" *ngIf="paginacion.totalPaginas > 1" aria-label="Paginación de productos">
+      <ul class="pagination justify-content-center mt-3 mb-0">
+        <li class="page-item" [ngClass]="{'disabled': paginacion.isFirst}"><a class="page-link" href="javascript:void(0)" (click)="!paginacion.isFirst && cargar(paginacion.paginaActual - 1)"><i class="fas fa-angle-left"></i></a></li>
+        <li class="page-item" *ngFor="let pagina of paginacion.paginasVisibles" [ngClass]="{'active': pagina === paginacion.paginaActual}"><a class="page-link" href="javascript:void(0)" (click)="cargar(pagina)">{{pagina + 1}}</a></li>
+        <li class="page-item" [ngClass]="{'disabled': paginacion.isLast}"><a class="page-link" href="javascript:void(0)" (click)="!paginacion.isLast && cargar(paginacion.paginaActual + 1)"><i class="fas fa-angle-right"></i></a></li>
+      </ul>
+    </nav>
+  </div>
+</div>

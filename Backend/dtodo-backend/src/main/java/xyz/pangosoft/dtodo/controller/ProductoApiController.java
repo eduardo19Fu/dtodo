@@ -35,7 +35,6 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import xyz.pangosoft.dtodo.model.Estado;
-import xyz.pangosoft.dtodo.model.InventarioSucursal;
 import xyz.pangosoft.dtodo.model.Producto;
 import xyz.pangosoft.dtodo.model.Sucursal;
 import xyz.pangosoft.dtodo.service.IDescuentoService;
@@ -201,9 +200,9 @@ public class ProductoApiController {
 		} else {
 			for (SucursalStockDto item : sucursales) {
 				Sucursal sucursal = serviceSucursal.findById(item.getIdSucursal());
-				InventarioSucursal inventario = serviceInventarioSucursal.obtenerOCrear(sucursal, newProducto);
-				inventario.setStock(item.getStock() == null ? 0 : item.getStock());
-				serviceInventarioSucursal.guardar(inventario);
+				serviceInventarioSucursal.obtenerOCrear(sucursal, newProducto);
+				serviceInventarioSucursal.ajustarStock(sucursal.getIdSucursal(), newProducto.getIdProducto(),
+						item.getStock() == null ? 0 : item.getStock(), null);
 			}
 		}
 
