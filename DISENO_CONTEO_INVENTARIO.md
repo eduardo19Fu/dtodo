@@ -1,6 +1,6 @@
 # Diseño: inventario de corte con movimientos paralelos
 
-Estado: propuesta, sin código. Aplica a sucursales y bodegas.
+Estado: diseño aprobado (2026-12-28), sin código. Aplica a sucursales y bodegas.
 
 ## 1. Objetivo
 
@@ -113,9 +113,9 @@ Pantallas: listado de conteos, captura (buscador y lector, pendientes primero) y
 - Doble aprobación simultánea: solo una aplica.
 - Producto no contado: no cambia.
 
-## 12. Decisiones pendientes
+## 12. Decisiones tomadas
 
-Entre paréntesis, lo que asume este diseño.
+Confirmadas el 2026-12-28; la respuesta va entre paréntesis.
 
 1. ¿Quién aprueba? (solo administrador)
 2. ¿Conteo ciego? (sí)
