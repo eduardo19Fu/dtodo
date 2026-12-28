@@ -1,6 +1,6 @@
 # Diseño: inventario de corte con movimientos paralelos
 
-Estado: diseño aprobado (2026-12-28), sin código. Aplica a sucursales y bodegas.
+Estado: diseño aprobado (2026-12-28); etapa 1 implementada. Aplica a sucursales y bodegas.
 
 ## 1. Objetivo
 
@@ -47,7 +47,7 @@ La captura posterior solo es correcta si **todo** cambio de existencias deja mov
 
 1. `InventarioSucursalServiceImpl.ajustarStock` sobrescribe la existencia sin registrar movimiento. Debe crear un `MovimientoProducto` (`AJUSTE_ENTRADA` o `AJUSTE_SALIDA`) cuando cambie el stock.
 2. El stock inicial al crear un producto (`ProductoApiController.create`) tampoco deja movimiento. Debe registrarlo igual.
-3. `calcularStock` captura las excepciones que no son de validación y solo devuelve `false`; hay que revisar que ningún llamador ignore ese resultado.
+3. `calcularStock` devuelve `false` ante errores que no son de validación. Revisado: su único llamador (`save`) lanza excepción en ese caso; no requiere cambio.
 
 El clonado de inventario no requiere cambio: solo escribe en ubicaciones vacías.
 

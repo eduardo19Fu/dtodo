@@ -308,34 +308,14 @@ public class MovimientoProductoServiceImpl implements IMovimientoProductoService
 			int tmpStock = inventario.getStock();
 			movimientoProducto.setStockInicial(tmpStock);
 
-			switch (movimientoProducto.getTipoMovimiento()) {
-				case VENTA:
-				case SALIDA:
-				case ELIMINAR_COMPRA:
-				case ENTREGA_PRODUCTO_NOTA:
-				case ENTREGA_PROFORMA:
-				case ANULACION_DEVOLUCION_CLIENTE:
-				case EMPAQUE_PEDIDO:
-					log.debug("Operando salidas al stock por operaciones de tipo VENTA, SALIDA");
-					if (tmpStock < movimientoProducto.getCantidad()) {
-						throw stockInsuficiente(
-								movimientoProducto.getProducto(), tmpStock, movimientoProducto.getCantidad());
-					}
-					inventario.setStock(tmpStock - movimientoProducto.getCantidad());
-					break;
-				case COMPRA:
-				case ENTRADA:
-				case ANULACION_FACTURA:
-				case ANULACION_NOTA:
-				case ANULACION_ENTREGA_PROFORMA:
-				case ANULACION_EMPAQUE_PEDIDO:
-				case DEVOLUCION_CLIENTE:
-					log.debug("Operando suma al stock por operaciones de tipo COMPRA, ENTRADA");
-					inventario.setStock(tmpStock + movimientoProducto.getCantidad());
-					break;
-				default:
-					log.debug("No existe la operación deseada");
-					break;
+			if (movimientoProducto.getTipoMovimiento().incrementaStock()) {
+				inventario.setStock(tmpStock + movimientoProducto.getCantidad());
+			} else {
+				if (tmpStock < movimientoProducto.getCantidad()) {
+					throw stockInsuficiente(
+							movimientoProducto.getProducto(), tmpStock, movimientoProducto.getCantidad());
+				}
+				inventario.setStock(tmpStock - movimientoProducto.getCantidad());
 			}
 
 			inventarioSaved = inventarioSucursalService.guardar(inventario);

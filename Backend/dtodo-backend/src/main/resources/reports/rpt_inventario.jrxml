@@ -58,12 +58,12 @@
 		(
 			SELECT IFNULL(SUM(mp.cantidad),0)
             FROM movimientos_producto AS mp
-            WHERE mp.tipo_movimiento IN ('ENTRADA','ANULACION FACTURA') AND DATE(mp.fecha_movimiento) BETWEEN $P{fechaIni} AND $P{fechaFin} AND mp.id_producto = p.id_producto AND mp.id_sucursal = $P{idSucursal}
+            WHERE mp.tipo_movimiento IN ('ENTRADA','ANULACION FACTURA','AJUSTE_ENTRADA') AND DATE(mp.fecha_movimiento) BETWEEN $P{fechaIni} AND $P{fechaFin} AND mp.id_producto = p.id_producto AND mp.id_sucursal = $P{idSucursal}
         ) AS entradas,
         (
 			SELECT IFNULL(SUM(mp.cantidad),0)
             FROM movimientos_producto AS mp
-            WHERE mp.tipo_movimiento IN ('SALIDA','VENTA') AND DATE(mp.fecha_movimiento) BETWEEN $P{fechaIni} AND $P{fechaFin} AND mp.id_producto = p.id_producto AND mp.id_sucursal = $P{idSucursal}
+            WHERE mp.tipo_movimiento IN ('SALIDA','VENTA','AJUSTE_SALIDA') AND DATE(mp.fecha_movimiento) BETWEEN $P{fechaIni} AND $P{fechaFin} AND mp.id_producto = p.id_producto AND mp.id_sucursal = $P{idSucursal}
         ) AS salidas,
         (
 			SELECT IFNULL((STOCK_INICIAL + ENTRADAS) - SALIDAS,0)
@@ -128,12 +128,12 @@ INNER JOIN marcas_producto AS map ON map.id_marca_producto = p.id_marca_producto
 		(
 			SELECT IFNULL(SUM(mp.cantidad),0)
             FROM movimientos_producto AS mp
-            WHERE mp.tipo_movimiento IN ('ENTRADA','ANULACION FACTURA') AND DATE(mp.fecha_movimiento) BETWEEN $P{fechaIni} AND $P{fechaFin} AND mp.id_producto = p.id_producto AND mp.id_sucursal = $P{idSucursal}
+            WHERE mp.tipo_movimiento IN ('ENTRADA','ANULACION FACTURA','AJUSTE_ENTRADA') AND DATE(mp.fecha_movimiento) BETWEEN $P{fechaIni} AND $P{fechaFin} AND mp.id_producto = p.id_producto AND mp.id_sucursal = $P{idSucursal}
         ) AS entradas,
         (
 			SELECT IFNULL(SUM(mp.cantidad),0)
             FROM movimientos_producto AS mp
-            WHERE mp.tipo_movimiento IN ('SALIDA','VENTA') AND DATE(mp.fecha_movimiento) BETWEEN $P{fechaIni} AND $P{fechaFin} AND mp.id_producto = p.id_producto AND mp.id_sucursal = $P{idSucursal}
+            WHERE mp.tipo_movimiento IN ('SALIDA','VENTA','AJUSTE_SALIDA') AND DATE(mp.fecha_movimiento) BETWEEN $P{fechaIni} AND $P{fechaFin} AND mp.id_producto = p.id_producto AND mp.id_sucursal = $P{idSucursal}
         ) AS salidas,
         (
 			SELECT IFNULL((STOCK_INICIAL + ENTRADAS) - SALIDAS,0)
