@@ -55,6 +55,8 @@ import { DespachosBodegaComponent } from './components/despachos-bodega/despacho
 import { CreateDespachoBodegaComponent } from './components/despachos-bodega/create-despacho-bodega/create-despacho-bodega.component';
 import { DevolucionesBodegaComponent } from './components/devoluciones-bodega/devoluciones-bodega.component';
 import { CreateDevolucionBodegaComponent } from './components/devoluciones-bodega/create-devolucion-bodega/create-devolucion-bodega.component';
+import { ConteosComponent } from './components/conteos/conteos.component';
+import { DetailConteoComponent } from './components/conteos/detail-conteo/detail-conteo.component';
 import { ReportesComponent } from './components/reportes/reportes.component';
 
 const appRoutes: Routes = [
@@ -183,6 +185,10 @@ const appRoutes: Routes = [
     { path: 'despachos-bodega/create', component: CreateDespachoBodegaComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN', 'ROLE_BODEGA'] } },
     { path: 'devoluciones-bodega/index', component: DevolucionesBodegaComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN', 'ROLE_BODEGA'] } },
     { path: 'devoluciones-bodega/create', component: CreateDevolucionBodegaComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN', 'ROLE_BODEGA'] } },
+
+    /****** MÓDULO DE CONTEO DE INVENTARIO ******/
+    { path: 'conteos/index', component: ConteosComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN', 'ROLE_INVENTARIO', 'ROLE_BODEGA'] } },
+    { path: 'conteos/:id', component: DetailConteoComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN', 'ROLE_INVENTARIO', 'ROLE_BODEGA'] } },
 
     /****** MÓDULO DE REPORTES ******/
     {

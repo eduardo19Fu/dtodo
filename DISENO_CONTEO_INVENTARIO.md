@@ -1,6 +1,6 @@
 # Diseño: inventario de corte con movimientos paralelos
 
-Estado: diseño aprobado (2026-12-28); etapa 1 implementada. Aplica a sucursales y bodegas.
+Estado: diseño aprobado (2026-12-28); etapas 1 y 2 implementadas. Aplica a sucursales y bodegas.
 
 ## 1. Objetivo
 
@@ -90,9 +90,10 @@ En una sola transacción:
 |---|---|---|
 | POST | `/api/conteos` | ADMIN |
 | GET | `/api/conteos`, `/api/conteos/{id}` | ADMIN, INVENTARIO, BODEGA |
-| PUT | `/api/conteos/{id}/lineas/{idProducto}` | ADMIN, INVENTARIO (sucursal), BODEGA (bodega) |
+| PUT | `/api/conteos/{id}/lineas` (por id o código) | ADMIN, INVENTARIO (sucursal), BODEGA (bodega) |
 | POST | `/api/conteos/{id}/lineas/excel` | igual que arriba |
 | POST | `/api/conteos/{id}/revision`, `/reabrir`, `/aprobar`, `/anular` | ADMIN |
+| GET | `/api/conteos/{id}/diferencias`, `/resumen` | ADMIN |
 | GET | `/api/conteos/{id}/reporte` (hoja de conteo y diferencias) | según la vista |
 
 Las respuestas para quien cuenta no incluyen existencias ni costos. Los errores de negocio van con 422.

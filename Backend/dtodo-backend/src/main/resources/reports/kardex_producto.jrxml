@@ -61,6 +61,7 @@
                    WHEN 'EMPAQUE_PEDIDO' THEN CONCAT('Empaque de pedido #', mp.id_documento_origen)
                    WHEN 'DEVOLUCION_BODEGA' THEN CONCAT('Devolución a bodega #', mp.id_documento_origen)
                    WHEN 'DEVOLUCION_CLIENTE' THEN CONCAT('Devolución de cliente #', mp.id_documento_origen)
+                   WHEN 'CONTEO_INVENTARIO' THEN CONCAT('Conteo de inventario #', mp.id_documento_origen)
                    ELSE CASE WHEN mp.tipo_movimiento IN ('ENTRADA', 'SALIDA', 'AJUSTE_ENTRADA', 'AJUSTE_SALIDA')
                        THEN CONCAT('Ajuste manual #', mp.id_movimiento) END
                END, 'No registrado') AS documento,
@@ -75,6 +76,7 @@
                        THEN 'Nota de crédito'
                    WHEN mp.tipo_documento_origen = 'COMPRA' OR mp.tipo_movimiento IN ('COMPRA', 'ELIMINAR_COMPRA')
                        THEN 'Compra'
+                   WHEN mp.tipo_documento_origen = 'CONTEO_INVENTARIO' THEN 'Conteo de inventario'
                    WHEN mp.tipo_documento_origen = 'DESPACHO_BODEGA' THEN 'Despacho de bodega'
                    WHEN mp.tipo_documento_origen = 'DEVOLUCION_BODEGA' THEN 'Devolución a bodega'
                    WHEN mp.tipo_documento_origen = 'DEVOLUCION_CLIENTE' THEN 'Devolución de cliente'
