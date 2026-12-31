@@ -76,6 +76,14 @@ public class CompraApiController {
 	}
 
 	@Secured(value = { "ROLE_ADMIN" })
+	@PutMapping(value = "/compras/{id}/{idusuario}")
+	public ResponseEntity<Compra> update(@PathVariable("id") Long idCompra, @PathVariable("idusuario") Integer idUsuario,
+			@RequestBody Compra compra) {
+		log.info("Corrigiendo compra: {}", idCompra);
+		return ResponseEntity.ok(serviceCompra.actualizar(idCompra, compra, idUsuario));
+	}
+
+	@Secured(value = { "ROLE_ADMIN" })
 	@PutMapping(value = "/compras/anular/{id}/{idusuario}")
 	public ResponseEntity<Compra> anular(@PathVariable("id") Long idCompra, @PathVariable("idusuario") Integer idUsuario) {
 		log.info("Anulando compra: {}", idCompra);

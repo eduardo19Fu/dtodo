@@ -59,6 +59,15 @@ export class CompraService {
     );
   }
 
+  actualizar(compra: Compra, idUsuario: number): Observable<Compra> {
+    return this.http.put<Compra>(`${this.url}/compras/${compra.idCompra}/${idUsuario}`, compra).pipe(
+      catchError(e => {
+        swal.fire(e.error.status, e.error.message, 'error');
+        return throwError(e);
+      })
+    );
+  }
+
   anular(idCompra: number, idUsuario: number): Observable<Compra> {
     return this.http.put<Compra>(`${this.url}/compras/anular/${idCompra}/${idUsuario}`, {}).pipe(
       catchError(e => {

@@ -1,7 +1,11 @@
 package xyz.pangosoft.dtodo.service.impl;
 
 import java.math.BigDecimal;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.domain.Page;
@@ -155,28 +159,7 @@ public class CompraServiceImpl implements ICompraService {
 			compra.setCostoEnvio(BigDecimal.ZERO);
 		}
 
-		BigDecimal totalCompra = BigDecimal.ZERO;
-		for (CompraDetalle item : compra.getItems()) {
-			if (item.getProducto() == null || item.getCantidad() == null || item.getCantidad() <= 0
-					|| item.getPrecioUnitario() == null || item.getPrecioUnitario().compareTo(BigDecimal.ZERO) <= 0) {
-				throw new BadRequestException(
-						"El detalle de la compra contiene un producto, cantidad o precio unitario inválido.", null);
-			}
-
-			boolean productoNuevo = item.getProducto().getIdProducto() == null;
-			Producto producto = productoNuevo
-					? productoService.save(item.getProducto())
-					: productoService.findById(item.getProducto().getIdProducto());
-			if (productoNuevo && bodega != null) {
-				// Todo producto debe tener al menos una fila de inventario de sucursal, igual que al crearlo desde Productos
-				inventarioSucursalService.obtenerOCrear(sucursalParaProductosNuevos(bodega, usuario), producto);
-			}
-
-			item.setProducto(producto);
-			item.setSubTotal(item.getPrecioUnitario().multiply(BigDecimal.valueOf(item.getCantidad())));
-			totalCompra = totalCompra.add(item.getSubTotal());
-		}
-		compra.setTotal(totalCompra.add(compra.getCostoEnvio()));
+		compra.setTotal(prepararDetalle(compra.getItems(), bodega, usuario).add(compra.getCostoEnvio()));
 
 		Compra compraGuardada = compraRepository.save(compra);
 
@@ -203,8 +186,118 @@ public class CompraServiceImpl implements ICompraService {
 
 	@Transactional(rollbackFor = { Exception.class, DataAccessException.class })
 	@Override
+	public Compra actualizar(Long idCompra, Compra cambios, Integer idUsuario) {
+		Compra compra = findByIdParaActualizar(idCompra);
+
+		if (EstadoCompraEnum.ANULADA.equals(compra.getEstado())) {
+			throw new BadRequestException("No se puede editar una compra anulada.", null);
+		}
+		if (cambios.getItems() == null || cambios.getItems().isEmpty()) {
+			throw new BadRequestException("La compra debe incluir al menos un producto en el detalle.", null);
+		}
+		if (cambios.getProveedor() == null || cambios.getProveedor().getIdProveedor() == null) {
+			throw new BadRequestException("La compra debe indicar el proveedor.", null);
+		}
+
+		Usuario usuario = usuarioService.findById(idUsuario);
+		// El lugar de entrada no cambia: para moverla a otra sucursal o bodega se anula y se registra de nuevo
+		Bodega bodega = compra.getBodega();
+		List<CompraDetalle> nuevos = cambios.getItems();
+		BigDecimal costoEnvio = cambios.getCostoEnvio() == null ? BigDecimal.ZERO : cambios.getCostoEnvio();
+		BigDecimal total = prepararDetalle(nuevos, bodega, usuario).add(costoEnvio);
+
+		// Diferencia de unidades por producto: solo eso se mueve en el inventario
+		Map<Integer, Integer> diferencias = new TreeMap<>();
+		Map<Integer, Producto> productos = new HashMap<>();
+		acumular(compra.getItems(), -1, diferencias, productos);
+		acumular(nuevos, 1, diferencias, productos);
+
+		compra.setProveedor(proveedorService.findById(cambios.getProveedor().getIdProveedor()));
+		compra.setFechaCompra(cambios.getFechaCompra());
+		compra.setNoComprobante(cambios.getNoComprobante());
+		compra.setTipoComprobante(cambios.getTipoComprobante());
+		compra.setObservaciones(cambios.getObservaciones());
+		compra.setCostoEnvio(costoEnvio);
+		compra.setTotal(total);
+		compra.getItems().clear();
+		nuevos.forEach(item -> {
+			item.setIdDetalle(null);
+			compra.getItems().add(item);
+		});
+
+		Compra compraGuardada = compraRepository.save(compra);
+
+		String motivo = "Corrección de la compra #" + idCompra;
+		diferencias.forEach((idProducto, diferencia) -> {
+			if (diferencia == 0) {
+				return;
+			}
+			boolean entra = diferencia > 0;
+			int cantidad = Math.abs(diferencia);
+			if (bodega != null) {
+				inventarioBodegaService.registrarMovimiento(bodega, productos.get(idProducto),
+						entra ? TipoMovimientoBodegaEnum.INGRESO_COMPRA : TipoMovimientoBodegaEnum.ANULACION_COMPRA,
+						cantidad, motivo, usuario, DOCUMENTO_ORIGEN, idCompra);
+			} else {
+				movimientoProductoService.save(MovimientoProducto.builder()
+						.tipoMovimiento(entra ? TipoMovimientoEnum.COMPRA : TipoMovimientoEnum.ELIMINAR_COMPRA)
+						.tipoDocumentoOrigen(DOCUMENTO_ORIGEN)
+						.idDocumentoOrigen(idCompra)
+						.usuario(usuario)
+						.producto(productos.get(idProducto))
+						.sucursal(compra.getSucursal())
+						.cantidad(cantidad)
+						.build());
+			}
+		});
+
+		return compraGuardada;
+	}
+
+	/** Valida cada línea, registra los productos nuevos, calcula subtotales y devuelve la suma del detalle. */
+	private BigDecimal prepararDetalle(List<CompraDetalle> items, Bodega bodega, Usuario usuario) {
+		BigDecimal totalDetalle = BigDecimal.ZERO;
+		for (CompraDetalle item : items) {
+			if (item.getProducto() == null || item.getCantidad() == null || item.getCantidad() <= 0
+					|| item.getPrecioUnitario() == null || item.getPrecioUnitario().compareTo(BigDecimal.ZERO) <= 0) {
+				throw new BadRequestException(
+						"El detalle de la compra contiene un producto, cantidad o precio unitario inválido.", null);
+			}
+
+			boolean productoNuevo = item.getProducto().getIdProducto() == null;
+			Producto producto = productoNuevo
+					? productoService.save(item.getProducto())
+					: productoService.findById(item.getProducto().getIdProducto());
+			if (productoNuevo && bodega != null) {
+				// Todo producto debe tener al menos una fila de inventario de sucursal, igual que al crearlo desde Productos
+				inventarioSucursalService.obtenerOCrear(sucursalParaProductosNuevos(bodega, usuario), producto);
+			}
+
+			item.setProducto(producto);
+			item.setSubTotal(item.getPrecioUnitario().multiply(BigDecimal.valueOf(item.getCantidad())));
+			totalDetalle = totalDetalle.add(item.getSubTotal());
+		}
+		return totalDetalle;
+	}
+
+	private void acumular(List<CompraDetalle> items, int signo, Map<Integer, Integer> diferencias,
+			Map<Integer, Producto> productos) {
+		items.forEach(item -> {
+			Integer idProducto = item.getProducto().getIdProducto();
+			diferencias.merge(idProducto, signo * item.getCantidad(), Integer::sum);
+			productos.putIfAbsent(idProducto, item.getProducto());
+		});
+	}
+
+	private Compra findByIdParaActualizar(Long idCompra) {
+		return compraRepository.findByIdParaActualizar(idCompra).orElseThrow(() -> new NotFoundException(
+				"La compra: " + idCompra + ", no se encuentra registrada en la base de datos"));
+	}
+
+	@Transactional(rollbackFor = { Exception.class, DataAccessException.class })
+	@Override
 	public Compra anular(Long idCompra, Integer idUsuario) {
-		Compra compra = findById(idCompra);
+		Compra compra = findByIdParaActualizar(idCompra);
 
 		if (EstadoCompraEnum.ANULADA.equals(compra.getEstado())) {
 			throw new BadRequestException("La compra ya se encuentra anulada.", null);

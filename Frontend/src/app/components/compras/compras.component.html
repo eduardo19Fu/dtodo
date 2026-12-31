@@ -104,6 +104,11 @@
                       (click)="abrirDetalle(compra)">
                 <i class="fas fa-eye"></i>
               </button>
+              <a *ngIf="auth.hasRole('ROLE_ADMIN') && compra.estado !== 'ANULADA'"
+                 class="btn btn-sm listing-table-action listing-action-edit" [routerLink]="['/compras/edit', compra.idCompra]"
+                 appTooltip="Editar compra" aria-label="Editar compra">
+                <i class="fas fa-pencil-alt"></i>
+              </a>
               <button *ngIf="auth.hasRole('ROLE_ADMIN')"
                       class="btn btn-sm listing-table-action listing-action-delete" type="button"
                       appTooltip="Anular compra" aria-label="Anular compra"

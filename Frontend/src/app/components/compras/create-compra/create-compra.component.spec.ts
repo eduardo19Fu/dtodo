@@ -1,4 +1,5 @@
 import { fakeAsync, tick } from '@angular/core/testing';
+import { of } from 'rxjs';
 
 import { CreateCompraComponent } from './create-compra.component';
 import { DetalleCompra } from 'src/app/models/detalle-compra';
@@ -9,7 +10,7 @@ describe('CreateCompraComponent - totales', () => {
   let component: CreateCompraComponent;
 
   beforeEach(() => {
-    component = new CreateCompraComponent(null, null, null, null, null, null, null, null);
+    component = new CreateCompraComponent(null, null, null, null, null, null, null, null, null);
   });
 
   function detalle(cantidad: number, precioUnitario: number): DetalleCompra {
@@ -45,7 +46,7 @@ describe('CreateCompraComponent - agregarLinea', () => {
   let component: CreateCompraComponent;
 
   beforeEach(() => {
-    component = new CreateCompraComponent(null, null, null, null, null, null, null, null);
+    component = new CreateCompraComponent(null, null, null, null, null, null, null, null, null);
   });
 
   it('inicia sin cantidad y muestra el placeholder hasta que se ingrese un valor', () => {
@@ -161,7 +162,7 @@ describe('CreateCompraComponent - edicion de detalle', () => {
   let item: DetalleCompra;
 
   beforeEach(() => {
-    component = new CreateCompraComponent(null, null, null, null, null, null, null, null);
+    component = new CreateCompraComponent(null, null, null, null, null, null, null, null, null);
     const producto = new Producto();
     producto.idProducto = 1;
     producto.nombre = 'Producto de prueba';
@@ -253,7 +254,7 @@ describe('CreateCompraComponent - edicion de detalle', () => {
 describe('CreateCompraComponent - lugar de entrada', () => {
   it('al elegir bodega se limpia la sucursal y al volver a sucursal se limpia la bodega', () => {
     const auth: any = { usuario: { sucursal: { idSucursal: 2 } } };
-    const component = new CreateCompraComponent(null, null, null, null, null, null, auth, null);
+    const component = new CreateCompraComponent(null, null, null, null, null, null, auth, null, null);
     component.sucursales = [{ idSucursal: 1, esPrincipal: true } as any, { idSucursal: 2 } as any];
     component.compra.sucursal = component.sucursales[1];
 
@@ -264,5 +265,26 @@ describe('CreateCompraComponent - lugar de entrada', () => {
     component.cambiarTipoEntrada('SUCURSAL');
     expect(component.compra.bodega).toBeUndefined();
     expect(component.compra.sucursal.idSucursal).toBe(2);
+  });
+});
+
+describe('CreateCompraComponent - corregir una compra', () => {
+  it('guarda con actualizar en lugar de registrar una compra nueva', () => {
+    const compraService: any = jasmine.createSpyObj('compraService', ['create', 'actualizar']);
+    compraService.actualizar.and.returnValue(of({}));
+    const router: any = jasmine.createSpyObj('router', ['navigate']);
+    const auth: any = { usuario: { idUsuario: 7 } };
+    spyOn(swal, 'fire');
+    const component = new CreateCompraComponent(compraService, null, null, null, null, null, auth, router, null);
+    component.idCompraEdicion = 3;
+    component.compra.proveedor = {} as any;
+    component.compra.sucursal = {} as any;
+    component.compra.items = [new DetalleCompra()];
+
+    component.crear();
+
+    expect(compraService.actualizar).toHaveBeenCalledWith(component.compra, 7);
+    expect(compraService.create).not.toHaveBeenCalled();
+    expect(router.navigate).toHaveBeenCalledWith(['/compras/index']);
   });
 });

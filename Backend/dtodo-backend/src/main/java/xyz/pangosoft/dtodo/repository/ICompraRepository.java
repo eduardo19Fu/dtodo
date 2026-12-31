@@ -1,8 +1,13 @@
 package xyz.pangosoft.dtodo.repository;
 
+import java.util.Optional;
+
+import jakarta.persistence.LockModeType;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -10,6 +15,11 @@ import xyz.pangosoft.dtodo.dto.CompraDto;
 import xyz.pangosoft.dtodo.model.Compra;
 
 public interface ICompraRepository extends JpaRepository<Compra, Long> {
+
+	/** Bloquea la compra mientras se corrige o anula, para no revertir dos veces el mismo stock. */
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("SELECT c FROM Compra c WHERE c.idCompra = :idCompra")
+	Optional<Compra> findByIdParaActualizar(@Param("idCompra") Long idCompra);
 
 	@Query(value = "SELECT new xyz.pangosoft.dtodo.dto.CompraDto(" +
 			"c.idCompra, c.fechaCompra, c.fechaRegistro, c.noComprobante, c.tipoComprobante, " +
