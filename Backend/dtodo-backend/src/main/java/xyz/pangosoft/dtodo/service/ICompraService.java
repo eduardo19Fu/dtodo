@@ -19,6 +19,8 @@ public interface ICompraService {
 
 	public Compra crear(Compra compra);
 
+	public Compra actualizar(Long idCompra, Compra cambios, Integer idUsuario);
+
 	public Compra anular(Long idCompra, Integer idUsuario);
 
 }

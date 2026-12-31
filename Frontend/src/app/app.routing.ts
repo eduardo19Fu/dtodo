@@ -175,6 +175,7 @@ const appRoutes: Routes = [
     /****** MENUS DE COMPRAS ******/
     { path: 'compras/index', component: ComprasComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN'] } },
     { path: 'compras/create', component: CreateCompraComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN'] } },
+    { path: 'compras/edit/:id', component: CreateCompraComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN'] } },
 
     /****** MÓDULO DE BODEGAS ******/
     { path: 'bodegas/index', component: BodegasComponent, canActivate: [AuthGuard, RoleGuard], data: { role: ['ROLE_ADMIN', 'ROLE_BODEGA'] } },

@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { AuthService } from 'src/app/services/auth.service';
 import { CompraService } from 'src/app/services/compra.service';
@@ -33,6 +33,8 @@ export class CreateCompraComponent implements OnInit {
 
   title = 'Registrar nueva compra';
   compra: Compra;
+  /** Id de la compra que se corrige; null al registrar una nueva. */
+  idCompraEdicion: number = null;
 
   proveedores: Proveedor[] = [];
   sucursales: Sucursal[] = [];
@@ -69,7 +71,8 @@ export class CreateCompraComponent implements OnInit {
     private productoService: ProductoService,
     private usuarioService: UsuarioService,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private route: ActivatedRoute
   ) {
     this.compra = new Compra();
     this.compra.fechaCompra = new Date().toISOString().substring(0, 10) as unknown as Date;
@@ -78,11 +81,44 @@ export class CreateCompraComponent implements OnInit {
   ngOnInit(): void {
     this.proveedorService.getProveedores().subscribe(proveedores => this.proveedores = proveedores);
     this.bodegaService.getBodegas(true).subscribe(bodegas => this.bodegas = bodegas);
+    const id = Number(this.route.snapshot.paramMap.get('id'));
+    if (id) {
+      this.cargarCompraParaEditar(id);
+    }
     this.sucursalService.getSucursales().subscribe(sucursales => {
       this.sucursales = sucursales;
+      if (this.idCompraEdicion) {
+        return;
+      }
       const idSucursalActiva = this.authService.usuario?.sucursal?.idSucursal;
       this.compra.sucursal = sucursales.find(s => s.idSucursal === idSucursalActiva) || sucursales.find(s => s.esPrincipal);
     });
+  }
+
+  get esEdicion(): boolean {
+    return this.idCompraEdicion !== null;
+  }
+
+  private cargarCompraParaEditar(id: number): void {
+    this.idCompraEdicion = id;
+    this.title = `Editar compra #${id}`;
+    this.compraService.getCompra(id).subscribe(
+      compra => {
+        if (compra.estado === 'ANULADA') {
+          this.router.navigate(['/compras/index']);
+          swal.fire('Compra anulada', 'No se puede editar una compra anulada.', 'warning');
+          return;
+        }
+        compra.items = compra.items.map(item => {
+          const detalle = Object.assign(new DetalleCompra(), item);
+          detalle.subTotal = detalle.calcularSubTotal();
+          return detalle;
+        });
+        this.tipoEntrada = compra.bodega ? 'BODEGA' : 'SUCURSAL';
+        this.compra = compra;
+      },
+      () => this.router.navigate(['/compras/index'])
+    );
   }
 
   compararProveedor(o1: Proveedor, o2: Proveedor): boolean {
@@ -312,20 +348,30 @@ export class CreateCompraComponent implements OnInit {
     }
 
     this.guardando = true;
+    if (this.esEdicion) {
+      this.compraService.actualizar(this.compra, this.authService.usuario.idUsuario).subscribe(
+        () => this.finalizarGuardado('Compra actualizada', 'La compra fue corregida y el inventario fue ajustado.'),
+        () => this.guardando = false
+      );
+      return;
+    }
     this.usuarioService.getUsuario(this.authService.usuario.idUsuario).subscribe(
       usuario => {
         this.compra.usuario = usuario;
         this.compraService.create(this.compra).subscribe(
-          () => {
-            this.guardando = false;
-            this.router.navigate(['/compras/index']);
-            swal.fire('Compra registrada', 'La compra fue registrada con &eacute;xito y el inventario fue actualizado.', 'success');
-          },
+          () => this.finalizarGuardado('Compra registrada',
+            'La compra fue registrada con &eacute;xito y el inventario fue actualizado.'),
           () => this.guardando = false
         );
       },
       () => this.guardando = false
     );
+  }
+
+  private finalizarGuardado(titulo: string, mensaje: string): void {
+    this.guardando = false;
+    this.router.navigate(['/compras/index']);
+    swal.fire(titulo, mensaje, 'success');
   }
 
 }

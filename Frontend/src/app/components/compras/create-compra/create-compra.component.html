@@ -6,7 +6,9 @@
     <div>
       <span class="page-eyebrow">Compras</span>
       <h1>{{ title }}</h1>
-      <p>Registra el ingreso de mercader&iacute;a de un proveedor y actualiza el inventario autom&aacute;ticamente.</p>
+      <p>{{ esEdicion
+        ? 'Corrige los datos o productos de la compra; el inventario se ajusta solo en la diferencia.'
+        : 'Registra el ingreso de mercader&iacute;a de un proveedor y actualiza el inventario autom&aacute;ticamente.' }}</p>
     </div>
     <div class="heading-icon" aria-hidden="true"><i class="fas fa-shopping-basket"></i></div>
   </header>
@@ -15,12 +17,12 @@
     <div class="card-hero">
       <div class="hero-icon" aria-hidden="true"><i class="fas fa-dolly-flatbed"></i></div>
       <div>
-        <h2>Nueva compra</h2>
+        <h2>{{ esEdicion ? 'Editar compra' : 'Nueva compra' }}</h2>
         <p>Los campos marcados con <span aria-hidden="true">*</span> son obligatorios.</p>
       </div>
       <span class="status-pill">
         <i class="fas fa-circle" aria-hidden="true"></i>
-        Nuevo registro
+        {{ esEdicion ? 'Edición' : 'Nuevo registro' }}
       </span>
     </div>
 
@@ -41,7 +43,7 @@
       <button type="button" class="primary-action" (click)="crear()"
         [disabled]="!compraForm.form.valid || compra.items.length === 0 || guardando">
         <i class="fas" [ngClass]="guardando ? 'fa-spinner fa-spin' : 'fa-save'" aria-hidden="true"></i>
-        {{ guardando ? 'Guardando...' : 'Guardar compra' }}
+        {{ guardando ? 'Guardando...' : (esEdicion ? 'Guardar cambios' : 'Guardar compra') }}
       </button>
     </div>
 
@@ -79,7 +81,7 @@
             <div class="select-control">
               <i class="fas fa-dolly" aria-hidden="true"></i>
               <select id="tipoEntrada" name="tipoEntrada" class="form-control" [ngModel]="tipoEntrada"
-                (ngModelChange)="cambiarTipoEntrada($event)">
+                (ngModelChange)="cambiarTipoEntrada($event)" [disabled]="esEdicion">
                 <option value="SUCURSAL">Sucursal</option>
                 <option value="BODEGA">Bodega</option>
               </select>
@@ -91,7 +93,7 @@
             <div class="select-control">
               <i class="fas fa-store" aria-hidden="true"></i>
               <select id="sucursal" [compareWith]="compararSucursal" name="sucursal" class="form-control"
-                [(ngModel)]="compra.sucursal" required>
+                [(ngModel)]="compra.sucursal" required [disabled]="esEdicion">
                 <option [ngValue]="undefined">Seleccionar sucursal</option>
                 <option *ngFor="let sucursal of sucursales" [ngValue]="sucursal">{{ sucursal.nombre }}</option>
               </select>
@@ -103,7 +105,7 @@
             <div class="select-control">
               <i class="fas fa-warehouse" aria-hidden="true"></i>
               <select id="bodega" [compareWith]="compararBodega" name="bodega" class="form-control"
-                [(ngModel)]="compra.bodega" required>
+                [(ngModel)]="compra.bodega" required [disabled]="esEdicion">
                 <option [ngValue]="undefined">Seleccionar bodega</option>
                 <option *ngFor="let bodega of bodegas" [ngValue]="bodega">{{ bodega.nombre }}</option>
               </select>
