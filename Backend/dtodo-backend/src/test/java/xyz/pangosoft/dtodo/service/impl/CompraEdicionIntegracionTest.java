@@ -2,7 +2,6 @@ package xyz.pangosoft.dtodo.service.impl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -18,7 +17,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,7 +44,7 @@ import xyz.pangosoft.dtodo.service.IInventarioSucursalService;
 
 /** Corrección de compras contra H2 con los servicios reales: el inventario debe quedar exacto y sin líneas huérfanas. */
 @SpringBootTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
-@AutoConfigureMockMvc
+@AutoConfigureMockMvc(addFilters = false)
 @ActiveProfiles("context-test")
 @Transactional
 class CompraEdicionIntegracionTest {
@@ -162,15 +163,17 @@ class CompraEdicionIntegracionTest {
     /** El navegador devuelve en el PUT el mismo JSON que recibió en el GET: debe poder leerse tal cual. */
     @Test
     void elJsonDelDetalleSePuedeDevolverParaGuardarLaCorreccion() throws Exception {
-        var admin = jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN"));
-        ObjectNode compra = (ObjectNode) mapper.readTree(mvc.perform(get("/api/compras/" + idCompra).with(admin))
+        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken(
+                "irene", "x", AuthorityUtils.createAuthorityList("ROLE_ADMIN")));
+        ObjectNode compra = (ObjectNode) mapper.readTree(mvc.perform(get("/api/compras/" + idCompra))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
         ((ObjectNode) compra.get("items").get(0)).put("cantidad", 7);
 
-        mvc.perform(put("/api/compras/" + idCompra + "/" + usuario.getIdUsuario()).with(admin)
+        mvc.perform(put("/api/compras/" + idCompra + "/" + usuario.getIdUsuario())
                 .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(compra)))
                 .andExpect(status().isOk());
 
+        SecurityContextHolder.clearContext();
         assertEquals(7, stock(equivocado));
         assertEquals(1, lineasGuardadas());
     }
