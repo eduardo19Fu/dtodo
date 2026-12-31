@@ -248,7 +248,7 @@ class CompraServiceImplTest {
         compraExistente.setBodega(bodega);
         compraExistente.setItems(List.of(CompraDetalle.builder().producto(producto).cantidad(4).build()));
         Usuario usuarioAnula = Usuario.builder().idUsuario(2).build();
-        when(compraRepository.findById(1L)).thenReturn(Optional.of(compraExistente));
+        when(compraRepository.findByIdParaActualizar(1L)).thenReturn(Optional.of(compraExistente));
         when(usuarioService.findById(2)).thenReturn(usuarioAnula);
         when(compraRepository.save(any(Compra.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -274,7 +274,7 @@ class CompraServiceImplTest {
 
         Usuario usuarioAnula = Usuario.builder().idUsuario(2).build();
 
-        when(compraRepository.findById(1L)).thenReturn(Optional.of(compraExistente));
+        when(compraRepository.findByIdParaActualizar(1L)).thenReturn(Optional.of(compraExistente));
         when(usuarioService.findById(2)).thenReturn(usuarioAnula);
         when(compraRepository.save(any(Compra.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -292,7 +292,7 @@ class CompraServiceImplTest {
         Compra compraAnulada = new Compra();
         compraAnulada.setIdCompra(1L);
         compraAnulada.setEstado(EstadoCompraEnum.ANULADA);
-        when(compraRepository.findById(1L)).thenReturn(Optional.of(compraAnulada));
+        when(compraRepository.findByIdParaActualizar(1L)).thenReturn(Optional.of(compraAnulada));
 
         assertThrows(BadRequestException.class, () -> service.anular(1L, 2));
         verify(movimientoProductoService, never()).save(any());

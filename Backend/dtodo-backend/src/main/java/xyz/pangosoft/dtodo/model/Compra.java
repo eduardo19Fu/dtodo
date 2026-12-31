@@ -79,7 +79,7 @@ public class Compra implements Serializable {
 	@JsonIgnoreProperties({ "sucursal", "usuario", "estado", "hibernateLazyInitializer", "handler" })
 	private Bodega bodega;
 
-	@OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+	@OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
 	@JoinColumn(name = "id_compra")
 	@JsonIgnoreProperties({ "hibernateLazyInitializer", "handler" })
 	private List<CompraDetalle> items;
